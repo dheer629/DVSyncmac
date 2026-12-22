@@ -2,11 +2,11 @@
 
 Run on GitHub's macOS machines by [mac.yml](../../../.github/workflows/mac.yml), against real macOS OpenSSH servers. Key presses go through macOS, and results are checked outside the app: files on the host, the pasteboard, the Keychain and HTTP answers through a tunnel.
 
-| | Apple silicon |
-|---|---|
-| macOS | 15.8.3 |
-| Native window | 20/20 steps, 70 checks |
-| Installed app from the DMG | 15/15 checks |
+| | Apple silicon | Intel |
+|---|---|---|
+| macOS | 15.8.3 | 15.8.3 |
+| Native window | 20/20 steps, 70 checks | 20/20 steps, 70 checks |
+| Installed app from the DMG | 15/15 checks | 15/15 checks |
 
 ## Not covered
 
