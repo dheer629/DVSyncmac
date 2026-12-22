@@ -15,6 +15,7 @@ def _crash(exc: BaseException) -> int:
         traceback.format_exception(type(exc), exc, exc.__traceback__))
     paths = []
     for base in (os.path.join(os.environ.get("APPDATA", ""), "DVSynq", "logs") if os.environ.get("APPDATA") else "",
+                 os.path.expanduser("~/Library/Application Support/DVSynq/logs") if sys.platform == "darwin" else "",
                  tempfile.gettempdir()):
         if not base:
             continue
@@ -33,6 +34,12 @@ def _crash(exc: BaseException) -> int:
             ctypes.windll.user32.MessageBoxW(
                 None, f"{last}\n\nDetails were saved to:\n" + "\n".join(paths) + "\n\nPlease send that file to the developer.",
                 "DVSynq AI could not start", 0x10)
+        except Exception:
+            pass
+    if sys.platform == "darwin" and getattr(sys, "frozen", False) and not sys.argv[1:]:
+        try:
+            from dvsynq import mac
+            mac.alert("DVSynq AI could not start", f"{text.strip().splitlines()[-1]}\n\nDetails were saved to:\n" + "\n".join(paths))
         except Exception:
             pass
     return 3

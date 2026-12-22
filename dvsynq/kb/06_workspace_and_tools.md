@@ -1,27 +1,27 @@
 # Workspace layout, hot-button toolbar and Notepad++-style tools
 
-## Windows keyboard shortcuts
+## Mac keyboard shortcuts
 
-Press **Ctrl+/** for a searchable guide. In the desktop app, select **Edit → Pass Ctrl keys to shell** to restore terminal control sequences for shell editors. Browsers may reserve shortcuts such as Ctrl+W and Ctrl+T.
+Press **⌘/** for a searchable guide. ⌘ is for DVSynq. ⌃ (Control) always goes to the shell, so ⌃C, ⌃R, ⌃W and ⌃A work as in Terminal. Option is Meta; to type symbols with Option, turn off Edit → Option key is Meta.
 
 | Keys | Action |
 |---|---|
-| Ctrl+F, Ctrl+H | Find, replace. In a terminal, Replace opens a separate editable copy with Copy and Save actions. |
-| F3, Shift+F3 | Next or previous match, wrapping at either end |
-| Ctrl+Shift+H | Show the all-tabs search field even when the toolbar is hidden. Enter lists results. |
+| ⌘F, ⌥⌘F | Find, replace. In a terminal, Replace opens a separate editable copy with Copy and Save actions. |
+| ⌘G or F3, ⇧F3 | Next or previous match, wrapping at either end |
+| ⇧⌘H | Show the all-tabs search field even when the toolbar is hidden. Enter lists results. |
 | F4, Shift+F4 | Next or previous result in the Search panel |
-| Ctrl+G | Go to a line in output or an editor |
-| Ctrl+N, Ctrl+T, Ctrl+O | New session, quick connect, open a text file |
-| Ctrl+S | Save terminal output, the current file or the editable copy |
-| Ctrl+Tab, Ctrl+Shift+Tab | Next or previous tab. Ctrl+PgDn and Ctrl+PgUp also work. |
-| Ctrl+1 through Ctrl+8, Ctrl+9 | Jump to a numbered tab or the last tab |
-| Ctrl+W, Ctrl+F4 | Close the active terminal using its confirmation setting |
-| Ctrl+A, Ctrl+C, Ctrl+V | Select all, copy selection, paste. Ctrl+C without a terminal selection sends an interrupt. |
-| Ctrl+X, Ctrl+Z, Ctrl+Y | Cut, undo and redo in editable fields |
-| Ctrl+plus, Ctrl+minus, Ctrl+0 | Adjust terminal size or reset just the zoom |
-| Ctrl+comma | Settings |
+| ⌘L | Go to a line in output or an editor |
+| ⌘N, ⌘T, ⌘O | New session, quick connect, open a text file |
+| ⌘S | Save terminal output, the current file or the editable copy |
+| ⌃Tab, ⌃⇧Tab | Next or previous tab. ⇧⌘[ and ⇧⌘] also work. |
+| ⌘1 through ⌘8, ⌘9 | Jump to a numbered tab or the last tab |
+| ⌘W | Close the active terminal using its confirmation setting |
+| ⌘A, ⌘C, ⌘V | Select all, copy selection, paste. ⌃C sends an interrupt. |
+| ⌘X, ⌘Z, ⇧⌘Z | Cut, undo and redo in editable fields |
+| ⌘+, ⌘-, ⌘0 | Adjust terminal size or reset just the zoom |
+| ⌘, | Settings |
 
-Search supports case, whole words, match counts and JavaScript regular expressions. Enable Regex to use capture groups such as `$1` in a replacement. Escape dismisses search. The existing Ctrl+Shift+F shortcut still finds text in the active terminal.
+Search supports case, whole words, match counts and JavaScript regular expressions. Enable Regex to use capture groups such as `$1` in a replacement. Escape dismisses search. The existing ⇧⌘F shortcut still finds text in the active terminal.
 
 ## Dockable workspace
 - Every component is a panel: Sessions, Tunnels, Snippets, Tools, AI Agent, SFTP, Knowledge base, Documents and Search results.
@@ -32,26 +32,26 @@ Search supports case, whole words, match counts and JavaScript regular expressio
   - Drop it in the open area to float it as a window.
 - **Panel ⋮ menu** (or right-click a tab): Dock left / right / bottom, Add as tab, Split into its own pane, Float as window, Close, Reset view.
 - **Floating window:** drag the title bar to move it, drag the corner to resize it, and use ⇤ / ⤓ / ⇥ to dock it back.
-- **View ▾** menu: show or hide each panel, each dock, the hot-button toolbar, the button bar and the command bar. Focus terminals (Ctrl+Shift+Z) hides everything except the terminals.
-- **Reset view** (⟲ button, View menu, Settings → General, command palette, or **Ctrl+Shift+0**): restores the default layout when the alignment gets messed up.
+- **View ▾** menu: show or hide each panel, each dock, the hot-button toolbar, the button bar and the command bar. Focus terminals (⇧⌘Z) hides everything except the terminals.
+- **Reset view** (⟲ button, View menu, Settings → General, command palette, or **⇧⌘0**): restores the default layout when the alignment gets messed up.
 - The layout is saved automatically in `ui_layout.json` in the data folder and restored at the next launch.
 
 ## Hot-button toolbar (above the terminals)
 | Button | What it does | Shortcut |
 |---|---|---|
-| ＋ ⧉ ⟳ ✕ | new session, duplicate, reconnect, close tab | Ctrl+N / Ctrl+Shift+D / tab menu / Ctrl+W |
-| Find box + Aa W .* + scope | find next / previous in the active tab; **Find all** in all / active / ticked tabs | Ctrl+Shift+H, Enter = Find all, Shift+Enter = previous |
+| ＋ ⧉ ⟳ ✕ | new session, duplicate, reconnect, close tab | ⌘N / ⇧⌘D / tab menu / ⌘W |
+| Find box + Aa W .* + scope | find next / previous in the active tab; **Find all** in all / active / ticked tabs | ⇧⌘H, Enter = Find all, Shift+Enter = previous |
 | 🖍 ⌫ | mark all matches in every tab / clear marks | |
-| 🔖 ⇡ ⇣ ☰ | toggle bookmark, previous / next bookmark, list bookmarks | Ctrl+F2, Shift+F2 / F2 |
-| ⧩ | Filter lines (grep the output) | Ctrl+Shift+L |
-| ⇋ | Compare tabs (diff) | Ctrl+Shift+K |
-| Tт | Text workbench | Ctrl+Shift+Y |
+| 🔖 ⇡ ⇣ ☰ | toggle bookmark, previous / next bookmark, list bookmarks | ⌘F2, Shift+F2 / F2 |
+| ⧩ | Filter lines (grep the output) | ⇧⌘L |
+| ⇋ | Compare tabs (diff) | ⇧⌘K |
+| Tт | Text workbench | ⇧⌘Y |
 | .* | Regex tester | |
 | 📡 🔐 | Network tools, JWT decoder | |
 | 💾 📋 🧹 | save output to .txt, copy output, clear scrollback | |
-| A− A+ | font size | Ctrl+- / Ctrl+= |
-| 📢 | MultiExec | Ctrl+Shift+M |
-| ✦? ✦🔎 ✦🩺 | AI: explain selection, analyse search results, diagnose tab | Ctrl+Shift+E |
+| A− A+ | font size | ⌘- / ⌘= |
+| 📢 | MultiExec | ⇧⌘M |
+| ✦? ✦🔎 ✦🩺 | AI: explain selection, analyse search results, diagnose tab | ⇧⌘E |
 
 ## Search results panel
 - Works like Notepad++'s *Search results*: each search is one block, grouped by tab, with line numbers and highlighted matches.

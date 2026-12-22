@@ -1,12 +1,15 @@
 """DVSynq AI brand identity - one source for the app, CLI, installer texts, reports and MOPs."""
+import sys
+
 PRODUCT = "DVSynq AI"
 SHORT = "DVSynq"
 TAGLINE = "Think. Connect. Command."
 DEVELOPER = "Dheeraj Vishwakarma"
 LINKEDIN = "https://www.linkedin.com/in/dheeraj-vishwakarma-61350918"
-ARCHITECTURE = "Windows-native, local-first, AI-enabled"
+IS_MAC = sys.platform == "darwin"
+ARCHITECTURE = ("macOS-native" if IS_MAC else "Windows-native") + ", local-first, AI-enabled"
 COLOURS = {"midnight_black": "#07090D", "electric_cyan": "#00E5FF", "neon_violet": "#A855F7"}
-EXE = "DVSynq.exe"
+EXE = "DVSynq.app" if IS_MAC else "DVSynq.exe"
 CLI = "dvsynq"
 CONFIG = "dvsynq.yaml"
 DATABASE = "dvsynq.db"
@@ -21,7 +24,7 @@ MODULES = [
     ("flow", "Automation", "DVSynq Flow", "Workflow automation", "Flow panel: snippets, macros, Python scripts, button bar"),
     ("pulse", "Monitoring", "DVSynq Pulse", "Infrastructure monitoring", "Pulse panel: load, memory, disk, latency, tunnels; dvsynq monitor"),
     ("insight", "Troubleshooting", "DVSynq Insight", "AI root cause analysis", "Tunnel doctor, Analyze screen, log digest, trace ID"),
-    ("vault", "Credential manager", "DVSynq Vault", "Secure credential storage", "Credential vault (Windows DPAPI encrypted)"),
+    ("vault", "Credential manager", "DVSynq Vault", "Secure credential storage", "Credential vault (" + ("key in the macOS Keychain" if IS_MAC else "Windows DPAPI encrypted") + ")"),
     ("memory", "Knowledge base", "DVSynq Memory", "Local RAG and command history", "Memory panel: runbooks with citations + dvsynq.db history"),
     ("agents", "AI agents", "DVSynq Agents", "Assisted operations", "Approval-gated agent runs with impact warnings, MOPs"),
 ]

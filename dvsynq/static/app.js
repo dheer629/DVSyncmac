@@ -24,7 +24,7 @@ const post = (p, b) => api(p, { body: b ?? {} });
 function toast(msg, level = "info", link = "", ms = 6000) {
   const t = document.createElement("div");
   t.className = "toast " + level;
-  t.innerHTML = esc(msg) + (link ? ` <a href="#" data-l="${esc(link)}">open</a>` : "");
+  t.innerHTML = esc(macText(msg)) + (link ? ` <a href="#" data-l="${esc(link)}">${link.startsWith("reveal:") ? "Show in Finder" : "open"}</a>` : "");
   t.onclick = e => { if (e.target.dataset.l) { window.open(e.target.dataset.l, "_blank"); } t.remove(); };
   $("#toasts").append(t);
   setTimeout(() => t.remove(), level === "error" || link ? ms * 2 : ms);
@@ -106,9 +106,9 @@ THEMES.light = THEMES["one-half-light"];
 // app theme -> [label, isLight, default terminal scheme, swatch colours]
 const APP_THEMES = {
   "dvsynq": ["DVSynq (brand default) – midnight black, cyan, violet", false, "dvsynq", ["#0D1118", "#07090D", "#00E5FF", "#A855F7"]],
-  "system": ["System (follow Windows light/dark)", null, null, ["#ffffff", "#f3f3f3", "#0067c0", "#202020"]],
-  "windows-light": ["Windows light – white, system colours", true, "white", ["#ffffff", "#f3f3f3", "#0067c0", "#1b1b1b"]],
-  "windows-dark": ["Windows dark", false, "campbell", ["#2b2b2b", "#202020", "#4cc2ff", "#ffffff"]],
+  "system": [IS_MAC ? "System (follow macOS light/dark)" : "System (follow Windows light/dark)", null, null, ["#ffffff", "#f3f3f3", "#0067c0", "#202020"]],
+  "windows-light": [IS_MAC ? "Light – white, system colours" : "Windows light – white, system colours", true, "white", ["#ffffff", "#f3f3f3", "#0067c0", "#1b1b1b"]],
+  "windows-dark": [IS_MAC ? "Dark – system colours" : "Windows dark", false, "campbell", ["#2b2b2b", "#202020", "#4cc2ff", "#ffffff"]],
   "light": ["GitHub light", true, "one-half-light", ["#ffffff", "#f6f8fa", "#0969da", "#1f2328"]],
   "midnight": ["Midnight", false, "midnight", ["#161b22", "#0d1117", "#2f81f7", "#e6edf3"]],
   "solarized-light": ["Solarized light", true, "solarized-light", ["#fdf6e3", "#eee8d5", "#268bd2", "#586e75"]],
@@ -174,7 +174,7 @@ function ensureTab(info) {
     const st = S.settings;
     const term = new Terminal({
       fontSize: st.font_size, fontFamily: st.font_family, scrollback: st.scrollback, cursorBlink: st.cursor_blink,
-      theme: termTheme(), allowProposedApi: true, macOptionIsMeta: true, rightClickSelectsWord: false,
+      theme: termTheme(), allowProposedApi: true, macOptionIsMeta: localStorage.getItem("dvs-option-types") !== "1", rightClickSelectsWord: false,
     });
     const fit = new FitAddon.FitAddon(), search = new SearchAddon.SearchAddon();
     term.loadAddon(fit); term.loadAddon(search);
@@ -488,7 +488,7 @@ function askPassword(m) {
   modal(`Password for ${esc(m.session || t?.info.title || "")}`, `
     <p class="muted">${esc(m.reason)}</p>
     <div class="form"><label>Password / passphrase</label><input type="password" id="pw" autofocus>
-    <label></label><label class="chk"><input type="checkbox" id="pw-save"> save (DPAPI encrypted)</label></div>`,
+    <label></label><label class="chk"><input type="checkbox" id="pw-save"> ${macText("save (DPAPI encrypted)")}</label></div>`,
     [["Connect", "primary", async () => { await tabAction(m.tab, "password", { password: $("#pw").value, save: $("#pw-save").checked }); return true; }]],
     { onopen: () => $("#pw").focus() });
 }
@@ -553,7 +553,7 @@ function sessionMenu(e, s) {
     ["Duplicate", guard(async () => { const c = { ...s, id: "", name: s.name + " (copy)" }; await post("/api/sessions", c); })],
     ["Move to folder…", guard(async () => { const f = prompt("Folder (a/b, empty = root)", s.folder); if (f !== null) await post("/api/folders", { action: "move", session: s.id, new_path: f }); })],
     "-",
-    ["Open in PuTTY", () => launch("putty", s.id)], ["Open in WinSCP", () => launch("winscp", s.id)],
+    [IS_MAC ? "Open in Terminal" : "Open in PuTTY", () => launch("putty", s.id)], [IS_MAC ? "Open in SFTP app" : "Open in WinSCP", () => launch("winscp", s.id)],
     ["Copy as ssh command", () => { clipWrite(`ssh ${s.port && s.port !== 22 ? "-p " + s.port + " " : ""}${s.username ? s.username + "@" : ""}${s.host}`); toast("Copied", "ok"); }],
     ["Ask AI about this host", () => askAgent(`Open session "${s.name}" and give me a quick health overview (uptime, disk, memory, failed services, and Kubernetes status if kubectl exists).`)],
     "-",
@@ -644,7 +644,7 @@ function editSession(s, opt = {}) {
   ${pane("session", `<h4>Specify the destination you want to connect to</h4>
     <label>Host name (or IP)</label><div class="row"><input id="f-host" value="${esc(d.host || "")}" spellcheck="false" style="flex:1"><span>Port</span><input id="f-port" type="number" style="width:80px" value="${d.port || ""}"></div>
     <label>Connection type</label><div class="row">${radios("f-ct", [["ssh", "SSH"], ["serial", "Serial"], ["other", "Other:"]], ["ssh", "serial"].includes(d.protocol) ? d.protocol : "other")}
-      ${sel("f-protocol", [["telnet", "Telnet"], ["raw", "Raw TCP"], ["local", "Local shell"], ["rdp", "RDP (mstsc)"], ["vnc", "VNC (viewer)"], ["ssh", "SSH"], ["serial", "Serial"]], d.protocol)}</div>
+      ${sel("f-protocol", [["telnet", "Telnet"], ["raw", "Raw TCP"], ["local", "Local shell"], ["rdp", IS_MAC ? "RDP (Windows App)" : "RDP (mstsc)"], ["vnc", IS_MAC ? "VNC (Screen Sharing)" : "VNC (viewer)"], ["ssh", "SSH"], ["serial", "Serial"]], d.protocol)}</div>
     <h4>Load, save or delete a stored session</h4>
     <label>Saved session</label><div class="row"><input id="f-name" value="${esc(d.name || "")}" style="flex:1" placeholder="name"><input id="f-folder" value="${esc(d.folder || "")}" list="dl-folders" placeholder="folder (PROD/ALPHA)" style="width:170px"></div><datalist id="dl-folders">${S.state.sessions.folders.map(f => `<option value="${esc(f)}">`).join("")}</datalist>
     <label></label><div class="savedsess"><div class="col" style="flex:1"><input id="f-sfind" placeholder="Filter saved sessions…"><select id="f-slist" size="7"></select></div>
@@ -654,7 +654,7 @@ function editSession(s, opt = {}) {
     <label>Notes</label><textarea id="f-notes" rows="2">${esc(d.notes || "")}</textarea>`)}
   ${pane("logging", `<h4>Session logging</h4>
     <label></label><label class="chk"><input type="checkbox" id="f-log" ${d.log_session ? "checked" : ""}> log all session output to a file (Logs folder)</label>
-    <label></label><span class="small">Logs are written to %APPDATA%\\DVSynq\\logs. A tab can also start/stop logging from its right-click menu.</span>`)}
+    <label></label><span class="small">Logs are written to ${IS_MAC ? "~/Library/Application Support/DVSynq/logs" : "%APPDATA%\\DVSynq\\logs"}. A tab can also start/stop logging from its right-click menu.</span>`)}
   ${pane("terminal", `<h4>Options controlling the terminal emulation</h4>
     <label></label><label class="chk"><input type="checkbox" id="f-eol" ${d.convert_eol ? "checked" : ""}> implicit CR in every LF</label>
     <label></label><label class="chk"><input type="checkbox" id="f-hl" ${d.highlight !== false ? "checked" : ""}> keyword highlighting (errors, warnings, IPs)</label>
@@ -674,7 +674,7 @@ function editSession(s, opt = {}) {
     <label>Lines of scrollback</label><div class="row"><input id="f-sb" type="number" min="0" max="1000000" style="width:140px" value="${d.scrollback || st.scrollback}"><button type="button" onclick="document.getElementById('f-sb').value=1000000">Max</button><span class="small">global: ${st.scrollback.toLocaleString()}</span></div>
     <label>Window title</label><input id="f-wt" value="${esc(d.window_title || "")}" placeholder="(session name)">`)}
   ${pane("appearance", `<h4>Font and cursor</h4>
-    <label>Font</label><input id="f-font" value="${esc(d.font_family || "")}" placeholder="global: ${esc(st.font_family)}" list="dl-fonts"><datalist id="dl-fonts">${["Cascadia Mono", "Consolas", "Courier New", "Lucida Console", "JetBrains Mono", "DejaVu Sans Mono"].map(f => `<option value="${f}">`).join("")}</datalist>
+    <label>Font</label><input id="f-font" value="${esc(d.font_family || "")}" placeholder="global: ${esc(st.font_family)}" list="dl-fonts"><datalist id="dl-fonts">${[...(IS_MAC ? ["Menlo", "SF Mono", "Monaco"] : []), "Cascadia Mono", "Consolas", "Courier New", "Lucida Console", "JetBrains Mono", "DejaVu Sans Mono"].map(f => `<option value="${f}">`).join("")}</datalist>
     <label>Font size</label><input id="f-fs" type="number" min="0" max="40" value="${d.font_size || 0}" title="0 = global (${st.font_size})">
     <label>Cursor appearance</label>${radios("f-cur", [["", "Global"], ["block", "Block"], ["underline", "Underline"], ["bar", "Vertical line"]], d.cursor_style)}
     <label>Cursor blinks</label>${radios("f-blink", [["", "Global"], ["on", "Yes"], ["off", "No"]], d.cursor_blink)}`)}
@@ -752,7 +752,7 @@ function editSession(s, opt = {}) {
     <label>Stop bits</label>${sel("f-sbits", [["1", "1"], ["1.5", "1.5"], ["2", "2"]], d.stop_bits)}
 `)}
   ${pane("localsh", `<h4>Local shell</h4>
-    <label>Shell</label><input id="f-shell" value="${esc(d.shell || "")}" placeholder="pwsh.exe / powershell.exe / cmd.exe / wsl.exe / bash">`)}
+    <label>Shell</label><input id="f-shell" value="${esc(d.shell || "")}" placeholder="${IS_MAC ? "/bin/zsh (your login shell)" : "pwsh.exe / powershell.exe / cmd.exe / wsl.exe / bash"}">`)}
   </div></div>`;
   const saved = !!(d.id && S.state.sessions.sessions.some(x => x.id === d.id));
   const buttons = live ? [
@@ -889,7 +889,7 @@ function menu(e, items) {
   for (const it of items) {
     if (it === "-") { m.append(document.createElement("hr")); continue; }
     const d = document.createElement("div");
-    const [lab, key] = it[0].split(/\s{3,}/);        // "Label   Ctrl+Shift+X" -> label + right-aligned shortcut
+    const [lab, key] = macText(it[0]).split(/\s{3,}/);        // "Label   Ctrl+Shift+X" -> label + right-aligned shortcut
     d.textContent = lab;
     if (key) { const k = document.createElement("span"); k.className = "mk"; k.textContent = key; d.append(k); }
     d.onclick = () => { m.classList.add("hidden"); it[1](); };
@@ -1013,16 +1013,16 @@ function keyHandler(e, t) {
   }
   if (e.type !== "keydown") return true;
   const k = e.key.toLowerCase();
-  if (e.ctrlKey && e.shiftKey && e.code === "Digit0") { resetLayout(); return false; }
-  if (e.ctrlKey && e.shiftKey) {
+  if (modDown(e) && e.shiftKey && e.code === "Digit0") { resetLayout(); return false; }
+  if (modDown(e) && e.shiftKey) {
     if (k === "c") { clipWrite(t.term.getSelection()); return false; }
     if (k === "v") { pasteInto(t); return false; }
     if (["p", "n", "t", "h", "b"].includes(k)) t.term.blur();
     if (globalShortcut(e)) return false;
   }
   if (e.ctrlKey && k === "tab") { cycleTab(e.shiftKey ? -1 : 1); e.preventDefault(); return false; }
-  if (e.altKey && !e.ctrlKey && /^Digit[1-9]$/.test(e.code)) { const id = S.order[+e.code.slice(5) - 1]; if (id) { activate(id); return false; } }
-  if (e.ctrlKey && (k === "=" || k === "+" || k === "-")) { changeFont(k === "-" ? -1 : 1); e.preventDefault(); return false; }
+  if (!IS_MAC && e.altKey && !e.ctrlKey && /^Digit[1-9]$/.test(e.code)) { const id = S.order[+e.code.slice(5) - 1]; if (id) { activate(id); return false; } }
+  if (modDown(e) && (k === "=" || k === "+" || k === "-")) { changeFont(k === "-" ? -1 : 1); e.preventDefault(); return false; }
   return true;
 }
 const globalShortcutsExtra = {};   // filled by tools.js
@@ -1039,8 +1039,8 @@ function globalShortcut(e) {
   return false;
 }
 document.addEventListener("keydown", e => {
-  if (e.altKey && !e.ctrlKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code)) { const id = S.order[+e.code.slice(5) - 1]; if (id) { e.preventDefault(); activate(id); } return; }
-  if (e.ctrlKey && e.shiftKey && !e.target.closest(".xterm")) globalShortcut(e);
+  if (!IS_MAC && e.altKey && !e.ctrlKey && !e.shiftKey && /^Digit[1-9]$/.test(e.code)) { const id = S.order[+e.code.slice(5) - 1]; if (id) { e.preventDefault(); activate(id); } return; }
+  if (modDown(e) && e.shiftKey && !e.target.closest(".xterm")) globalShortcut(e);
   else if (e.ctrlKey && e.key === "Tab" && !e.target.closest(".xterm")) { e.preventDefault(); cycleTab(e.shiftKey ? -1 : 1); }
 });
 function cycleTab(d) { if (!S.order.length) return; const i = S.order.indexOf(S.active); activate(S.order[(i + d + S.order.length) % S.order.length]); }
@@ -1348,7 +1348,7 @@ async function editRemote(tid, p) {
   const d = await api(`/api/sftp/${tid}/read?path=${encodeURIComponent(p)}${via('&')}`);
   const m = modal(`✎ ${esc(p)}`, `${d.truncated ? '<p class="fail-t">File truncated at 5 MB - saving is disabled.</p>' : ""}<textarea id="ed" style="width:100%;height:60vh" spellcheck="false">${esc(d.content)}</textarea>`,
     d.truncated ? [] : [["Save (Ctrl+S)", "primary", async () => { await post(`/api/sftp/${tid}/write${via('?')}`, { path: p, content: $("#ed").value }); toast("Saved " + p, "ok"); return false; }]], { wide: true });
-  $("#ed", m.el).onkeydown = e => { if (e.ctrlKey && e.key === "s") { e.preventDefault(); $(".mf .primary", m.el)?.click(); } };
+  $("#ed", m.el).onkeydown = e => { if (modDown(e) && e.key === "s") { e.preventDefault(); $(".mf .primary", m.el)?.click(); } };
 }
 
 // ---- KB
@@ -1735,7 +1735,7 @@ function importDlg() {
         <br><span class="muted">Export: <code>reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty.reg</code></span></li>
       <li><b>MobaXterm</b> <code>.mxtsessions</code> / <code>MobaXterm.ini</code>, <b>SecureCRT</b> <code>.ini</code> or zipped Sessions folder, <b>OpenSSH</b> config (LocalForward/RemoteForward/DynamicForward), DVSynq JSON</li></ul>
     <p class="row"><input type="file" id="imp-file" multiple accept=".xml,.reg,.ini,.mxtsessions,.zip,.json,.conf,config,*">
-      ${S.state.is_windows ? `<button class="btn" data-src="putty_registry">PuTTY (this PC's registry)</button><button class="btn" data-src="securecrt_dir">SecureCRT (default folder)</button>` : ""}<button class="btn" data-src="ssh_config">~/.ssh/config</button></p>
+      ${S.state.is_windows ? `<button class="btn" data-src="putty_registry">PuTTY (this PC's registry)</button><button class="btn" data-src="securecrt_dir">SecureCRT (default folder)</button>` : IS_MAC ? `<button class="btn" data-src="securecrt_dir">SecureCRT (default folder)</button>` : ""}<button class="btn" data-src="ssh_config">~/.ssh/config</button></p>
     <div id="imp-res" class="out" style="margin-top:8px">Waiting…</div><div id="imp-table" class="tblwrap"></div>
     <h4 style="margin:14px 0 4px">DVSynq configuration (from ⤒ Export configuration)</h4>
     <p class="row"><input type="file" id="cfg-imp-file" accept=".json">
@@ -1912,8 +1912,8 @@ function settingsDlg() {
     <label></label><label class="chk"><input type="checkbox" id="s-confirm" ${st.confirm_close_tab ? "checked" : ""}> confirm before closing connected tabs</label>
     <label></label><label class="chk"><input type="checkbox" id="s-logall" ${st.log_all_sessions ? "checked" : ""}> log all sessions</label>
     <label></label><label class="chk"><input type="checkbox" id="s-logts" ${st.log_timestamps ? "checked" : ""}> timestamp every log line</label>
-    <label>PuTTY path</label><input id="s-putty" value="${esc(st.putty_path)}" placeholder="C:\\Program Files\\PuTTY\\putty.exe">
-    <label>WinSCP path</label><input id="s-winscp" value="${esc(st.winscp_path)}" placeholder="C:\\Program Files (x86)\\WinSCP\\WinSCP.exe">
+    <label>${IS_MAC ? "Terminal app" : "PuTTY path"}</label><input id="s-putty" value="${esc(st.putty_path)}" placeholder="${IS_MAC ? "empty = default app for ssh:// (Terminal)" : "C:\\Program Files\\PuTTY\\putty.exe"}">
+    <label>${IS_MAC ? "SFTP app" : "WinSCP path"}</label><input id="s-winscp" value="${esc(st.winscp_path)}" placeholder="${IS_MAC ? "e.g. Cyberduck (empty = default app for sftp://)" : "C:\\Program Files (x86)\\WinSCP\\WinSCP.exe"}">
   </div></div>
   <div class="mtab" data-mt="t"><div class="form">
     <label>Font family</label><input id="s-font" value="${esc(st.font_family)}">

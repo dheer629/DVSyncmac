@@ -1,0 +1,56 @@
+/* Platform layer, loaded first. On a Mac: Command replaces Ctrl for app shortcuts (Ctrl stays with the shell),
+   labels show Mac keys, and downloads / links work inside the native window (WKWebView has no tabs or downloads bar). */
+"use strict";
+const IS_MAC = /Mac/.test(navigator.platform);
+const IS_MAC_APP = IS_MAC && !/Safari\/|Chrome\//.test(navigator.userAgent);       // the native window, not a browser
+const modDown = e => IS_MAC ? e.metaKey : e.ctrlKey;
+if (IS_MAC) document.documentElement.classList.add("mac");
+
+const MAC_KEYS = [
+  [/Send Ctrl\+C/g, "Send ⌃C"], [/Ctrl\+Shift\+Tab/g, "⌃⇧Tab"], [/Ctrl\+Tab/g, "⌃Tab"], [/Ctrl\+F1\b/g, "⌥⌘T"],
+  [/Ctrl\+Shift\+([CV])\b/g, "⌘$1"], [/Ctrl\+H\b/g, "⌥⌘F"], [/Ctrl\+G\b/g, "⌘L"], [/Alt\+(\d)/g, "⌘$1"], [/Shift\+F3\b/g, "⇧F3"], [/(^|\s)F3\b/g, "$1⌘G"], [/(^|\s)F1\b/g, "$1⌘?"],
+  [/Ctrl\+Shift\+/g, "⇧⌘"], [/Ctrl\+/g, "⌘"], [/Ctrl ([+−-])/g, "⌘$1"], [/Ctrl\/Shift/g, "⌘/⇧"],
+  [/\bWindows Explorer\b|\bExplorer\b/g, "Finder"], [/\b[Tt]his PC\b/g, m => m[0] + "his Mac"], [/DPAPI encrypted/g, "encrypted, key in the macOS Keychain"],
+];
+const macText = s => IS_MAC && s ? MAC_KEYS.reduce((t, [rx, to]) => t.replace(rx, to), String(s)) : s;
+
+if (IS_MAC) {
+  const fix = (el, a) => { const v = el.getAttribute(a), n = macText(v); if (v && n !== v) el.setAttribute(a, n); };
+  document.addEventListener("mouseover", e => { const el = e.target.closest?.("[title]"); if (el) fix(el, "title"); }, true);
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[placeholder]").forEach(el => fix(el, "placeholder")));
+  document.addEventListener("focusin", e => { if (e.target.placeholder) fix(e.target, "placeholder"); });
+}
+
+if (IS_MAC_APP) {
+  const send = async (path, opts) => {
+    const r = await fetch(path, { method: "POST", ...opts }), d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return d;
+  };
+  const json = b => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+  const saved = d => { if (d.saved) toast("Saved to " + d.shown, "ok", "reveal:" + d.saved); };
+  const fail = e => toast(e.message, "error");
+  window.open = url => {
+    url = String(url || "");
+    if (url.startsWith("reveal:")) send("/api/native/reveal", json({ path: url.slice(7) })).catch(fail);
+    else {
+      const u = new URL(url, location.href);
+      if (u.origin === location.origin) {
+        const view = ["inline", "raw"].some(k => u.searchParams.get(k) === "1");
+        send("/api/native/fetch", json({ path: u.pathname + u.search, view })).then(saved, fail);
+      } else send("/api/native/open_url", json({ url: u.href })).catch(fail);
+    }
+    return null;
+  };
+  // <a download> clicked by script: hand the bytes to the app, which saves them in ~/Downloads
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.download || !this.href.startsWith("blob:")) return click.call(this);
+    const name = this.download;
+    fetch(this.href).then(r => r.blob()).then(b => send("/api/native/save?name=" + encodeURIComponent(name), { body: b })).then(saved, fail);
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.("a[target=_blank]");
+    if (a) { e.preventDefault(); window.open(a.href); }
+  }, true);
+}

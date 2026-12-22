@@ -1,5 +1,25 @@
 # Changelog
 
+## DVSynq AI 1.1.31 · Mac edition
+
+First release for macOS, built from DVSynq 1.1.30 (dheer629/DVSynq 75c95cf). Same features, sessions, exports and settings format.
+
+- Native window (WKWebView), a menu bar at the top of the screen, `DVSynq.app` in a DMG for Apple silicon and Intel.
+- **⌘ is for DVSynq, ⌃ belongs to the shell.** Copy and paste are ⌘C / ⌘V, so ⌃C, ⌃R, ⌃W and ⌃A always reach the host.
+  Menus, tooltips and the shortcut guide show Mac keys. Option acts as Meta, or types symbols (Edit menu).
+- Saved passwords, API keys and sign-in tokens are encrypted with AES-256-GCM. The key is kept in the login Keychain.
+  If the Keychain is locked, saving fails with a message instead of storing the password unprotected.
+- Data folder: `~/Library/Application Support/DVSynq`. An older `~/.config/dvsynq` folder is copied over on first start.
+- Apps started from Finder get a bare PATH, no UTF-8 locale and 256 open files. DVSynq loads your login shell's PATH
+  (kubectl, helm, Homebrew), sets UTF-8 and raises the file limit, so 100 sessions fit.
+- Downloads and exports are saved in Downloads with **Show in Finder**. Reports and logs open in their default app.
+- Pulse reads load, memory, disk and uptime from Mac hosts as well as Linux.
+- Port checks and Tunnel Doctor use `lsof` / `netstat`, and refuse a port that another program holds on all interfaces
+  (macOS would otherwise let both bind and hide one).
+- RDP opens Windows App, VNC opens Screen Sharing, SSH opens Terminal, SFTP opens Cyberduck or the app you choose.
+- SSH keepalives are exempt from App Nap, so hidden windows keep their tunnels.
+- `dvsynq` command: File → Install the dvsynq command.
+
 ## DVSynq AI 1.1.30 · Candidate
 
 - Brought into DVSynq from DSyncGPT (1.1.19 to 1.1.30, commit 23e3c66). DVSynq keeps publishing each passing

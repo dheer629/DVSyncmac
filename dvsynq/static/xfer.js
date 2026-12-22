@@ -47,7 +47,7 @@ function xfSelect(side, name, e) {
   const sel = S.xsel[side], list = side === "local" ? S.local.entries.map(x => x.name) : (S.sftp.entries || []).map(x => x.name);
   if (e.shiftKey && xfLastClick[side]) {
     const a = list.indexOf(xfLastClick[side]), b = list.indexOf(name);
-    if (!e.ctrlKey) sel.clear();
+    if (!modDown(e)) sel.clear();
     list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(n => sel.add(n));
   } else if (e.ctrlKey || e.metaKey) { sel.has(name) ? sel.delete(name) : sel.add(name); xfLastClick[side] = name; }
   else { sel.clear(); sel.add(name); xfLastClick[side] = name; }

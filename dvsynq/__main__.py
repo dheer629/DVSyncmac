@@ -1,6 +1,6 @@
 """DVSynq AI launcher.
 
-  DVSynq.exe                 native window (pywebview / Edge WebView2)
+  DVSynq.app / DVSynq.exe    native window (WKWebView on macOS, Edge WebView2 on Windows)
   dvsynq <command> ...       command line (connect, sessions, kube, monitor, sftp, ai, ask, history, config) - see cli.py
   DVSynq.exe --open ALPHA9     open the window with a session tab
   DVSynq.exe --browser       open in Edge/Chrome app window instead
@@ -25,6 +25,8 @@ T_START = time.time()
 import webbrowser
 
 from . import APP_NAME, __version__
+from . import mac
+from .mac import IS_MAC
 
 
 def _free_port() -> int:
@@ -71,6 +73,14 @@ def start_server(port: int, data_dir: str | None = None):
 
 
 def _app_window(url: str) -> bool:
+    if IS_MAC:
+        for app in ("Google Chrome", "Microsoft Edge"):
+            for base in ("/Applications", os.path.expanduser("~/Applications")):
+                path = f"{base}/{app}.app/Contents/MacOS/{app}"
+                if os.path.exists(path):
+                    subprocess.Popen([path, f"--app={url}", "--new-window"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    return True
+        return webbrowser.open(url)
     for exe in ("msedge", "msedge.exe", "chrome", "chrome.exe", "google-chrome", "chromium", "chromium-browser"):
         path = shutil.which(exe)
         if not path and sys.platform.startswith("win"):
@@ -91,7 +101,8 @@ def _app_window(url: str) -> bool:
 def _stage(msg: str) -> None:
     """Start-up trail in %APPDATA%\\DVSynq\\logs\\startup.log - shows how far a start got when no window appears."""
     try:
-        base = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "DVSynq", "logs")
+        base = (str(mac.data_dir() / "logs") if IS_MAC
+                else os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "DVSynq", "logs"))
         os.makedirs(base, exist_ok=True)
         p = os.path.join(base, "startup.log")
         if os.path.exists(p) and os.path.getsize(p) > 512_000:
@@ -114,7 +125,12 @@ def _window_watchdog(core, url: str, wait: float = 40) -> None:
         if core.clients:
             _stage(f"window connected (watchdog ok after {wait:.0f}s)")
             return
-        _stage(f"NO WINDOW after {wait:.0f}s - WebView2 did not show the page; offering the Edge app window")
+        _stage(f"NO WINDOW after {wait:.0f}s - the web view did not show the page; offering a browser window")
+        if IS_MAC:
+            if mac.alert("The DVSynq AI window did not appear", f"DVSynq is running, but its window did not load within {wait:.0f} seconds.\n\n"
+                         f"Start-up log: {mac.data_dir()}/logs/startup.log", ("Keep Waiting", "Open in Browser")) == "Open in Browser":
+                _app_window(url)
+            return
         if not sys.platform.startswith("win"):
             _app_window(url)
             return
@@ -191,7 +207,9 @@ def _attach_console() -> bool:
 
 
 def main(argv=None) -> int:
-    argv = list(sys.argv[1:] if argv is None else argv)
+    argv = [a for a in (sys.argv[1:] if argv is None else argv) if not a.startswith("-psn_")]     # added by old Finder versions
+    if IS_MAC:
+        mac.fix_environment()
     console = _attach_console()
     from .cli import COMMANDS
     if argv and (argv[0] in COMMANDS or (argv[0] == "--data-dir" and len(argv) > 2 and argv[2] in COMMANDS)):
@@ -279,12 +297,19 @@ def main(argv=None) -> int:
                 try:
                     win.restore()
                     win.show()
+                    if IS_MAC:
+                        mac.activate()
                 except Exception:
                     pass
             core.on_focus = _focus
-            _stage(f"opening WebView2 window (pywebview {getattr(webview, '__version__', '?')})")
+            opts = {}
+            if IS_MAC:
+                webview.settings["ALLOW_DOWNLOADS"] = True
+                opts["menu"] = mac.native_menu(win.evaluate_js)
+                core.activity = mac.keep_awake_in_background()
+            _stage(f"opening {'WKWebView' if IS_MAC else 'WebView2'} window (pywebview {getattr(webview, '__version__', '?')})")
             _window_watchdog(core, url, float(os.environ.get("DVSYNQ_WINDOW_WAIT") or 40))
-            webview.start(private_mode=False, storage_path=os.path.join(core.store.root, "webview"))
+            webview.start(private_mode=False, storage_path=os.path.join(core.store.root, "webview"), **opts)
             _stage("window closed - exiting")
             stop()
             return 0

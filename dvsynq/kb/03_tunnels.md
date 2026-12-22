@@ -1,9 +1,9 @@
 # SSH Tunnels and Port Forwarding
 
 ## Types
-- Local (-L): listen on this PC `listen_host:listen_port`, traffic goes through SSH to `dest_host:dest_port` as seen FROM THE SSH SERVER. Example: kube-apiserver on a director host: L 16443 -> 127.0.0.1:6443.
+- Local (-L): listen on this Mac `listen_host:listen_port`, traffic goes through SSH to `dest_host:dest_port` as seen FROM THE SSH SERVER. Example: kube-apiserver on a director host: L 16443 -> 127.0.0.1:6443.
 - Remote (-R): listen on the SSH server `listen_port`, traffic comes back to `dest_host:dest_port` as seen FROM THIS PC.
-- Dynamic (-D): SOCKS5/SOCKS4a proxy on this PC; configure the browser or tools to use `127.0.0.1:port`.
+- Dynamic (-D): SOCKS5/SOCKS4a proxy on this Mac; configure the browser or tools to use `127.0.0.1:port`.
 
 ## Tunnel port already in use
 Symptom: "Address already in use" / bind error on start. Cause: another program (or an old tunnel, PuTTY, a local service) listens on the local port. Tunnel Doctor shows the owning process and PID and proposes a free port. Fix: move the tunnel to the free port (update your client URL / kubeconfig `server:`), or stop the other process if it is not needed.
@@ -26,7 +26,7 @@ sshd binds remote forwards to 127.0.0.1 unless `GatewayPorts clientspecified` (o
 Need root on Linux for remote listeners. Use a high port (e.g. 10000 + port).
 
 ## Other machines cannot use my local tunnel
-Bind listen_host to 0.0.0.0 and allow the port in Windows Firewall: `netsh advfirewall firewall add rule name="DVSynq tunnel 16443" dir=in action=allow protocol=TCP localport=16443` (admin).
+Bind listen_host to 0.0.0.0 and allow incoming connections for DVSynq in System Settings → Network → Firewall if the firewall is on.
 
 ## Kubernetes API through a tunnel
 - Tunnel: L 127.0.0.1:16443 -> 127.0.0.1:6443 via the director host.
@@ -49,7 +49,7 @@ spec validity → SSH reachability (TCP + DNS) → login → sshd AllowTcpForwar
 
 
 ## Importing tunnels from PuTTY / SuperPuTTY
-- **PuTTY:** on the old PC run `reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg`, then use Tools → Import → choose `putty.reg`. On Windows you can also use "PuTTY (this PC's registry)".
+- **PuTTY:** on the old PC run `reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg`, then use Tools → Import → choose `putty.reg`.
   - Every saved session keeps its tunnels (Connection → SSH → Tunnels), key, keepalive, X11 / agent forwarding and SSH proxy (as jump host).
   - "Local ports accept connections from other hosts" becomes bind address 0.0.0.0.
 - **SuperPuTTY:** import `Documents\SuperPuTTY\Sessions.XML`, together with `putty.reg` if your sessions load PuTTY saved sessions; the order doesn't matter.

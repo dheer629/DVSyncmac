@@ -192,7 +192,7 @@ def diagnose(spec: dict, store, client=None, running_tunnel=None) -> dict:
                                   "why": "Frees the original port; only if that process is not needed.",
                                   "impact": impact(kill), "kind": "local_command", "command": kill})
             if lp < 1024 and not IS_WINDOWS:
-                causes.append(f"Port {lp} is privileged (<1024) and needs root on Linux/macOS.")
+                causes.append(f"Port {lp} is privileged (<1024) and needs administrator rights on Linux/macOS.")
             if lh in ("0.0.0.0", "", "*"):
                 _check(checks, "bind address", True, "listening on all interfaces - other machines can use this tunnel")
                 if IS_WINDOWS:

@@ -2,6 +2,7 @@
 
 Everything lives in one data directory:
   Windows : %APPDATA%\\DVSynq
+  macOS   : ~/Library/Application Support/DVSynq
   other   : ~/.config/dvsynq
 Override with env DVSYNQ_HOME. A DheerTerm data folder (%APPDATA%\\DheerTerm, ~/.config/dheerterm,
 DHEERTERM_HOME) is copied over on first start, so sessions, vault, KB and history carry across.
@@ -22,6 +23,9 @@ from typing import Any
 
 IS_WINDOWS = sys.platform.startswith("win")
 
+from .mac import IS_MAC  # noqa: E402
+from . import mac  # noqa: E402
+
 
 def _legacy_dir() -> Path | None:
     env = os.environ.get("DHEERTERM_HOME")
@@ -29,6 +33,8 @@ def _legacy_dir() -> Path | None:
         return Path(env)
     if IS_WINDOWS:
         return Path(os.environ.get("APPDATA", str(Path.home()))) / "DheerTerm"
+    if IS_MAC:
+        return next((d for d in mac.legacy_dirs() if d.is_dir()), None)
     return Path.home() / ".config" / "dheerterm"
 
 
@@ -48,6 +54,8 @@ def data_dir() -> Path:
         p = Path(env)
     elif IS_WINDOWS:
         p = Path(os.environ.get("APPDATA", str(Path.home()))) / "DVSynq"
+    elif IS_MAC:
+        p = mac.data_dir()
     else:
         p = Path.home() / ".config" / "dvsynq"
     if not env:
@@ -64,7 +72,7 @@ def data_dir() -> Path:
 DEFAULT_SETTINGS: dict[str, Any] = {
     "theme": "dvsynq",        # dvsynq (brand: midnight black, electric cyan, neon violet) | system | windows-light | windows-dark | light | midnight | solarized-* | dracula | nord | high-contrast | matrix
     "term_theme": "auto",     # auto (match app) | white | one-half-light | campbell | putty | ...
-    "font_family": "Cascadia Mono, Consolas, 'DejaVu Sans Mono', monospace",
+    "font_family": mac.DEFAULT_FONT if IS_MAC else "Cascadia Mono, Consolas, 'DejaVu Sans Mono', monospace",
     "font_size": 14,
     "scrollback": 100000,     # lines kept per tab (Max button: 1,000,000)
     "cursor_blink": True,
@@ -275,7 +283,8 @@ def default_snippets() -> list[dict]:
 
 # ---------------------------------------------------------------- secrets
 class SecretStore:
-    """Passwords / API keys. DPAPI (current Windows user) on Windows, base64 elsewhere."""
+    """Passwords / API keys. DPAPI (current Windows user) on Windows, AES-256-GCM with a key held in the
+    login Keychain on macOS, base64 elsewhere."""
 
     def __init__(self, path: Path):
         self.path = path
@@ -286,9 +295,19 @@ class SecretStore:
                 self._data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:
                 self._data = {}
+        if IS_MAC and any(str(v).startswith("b64:") for v in self._data.values()):
+            try:                                        # secrets from a pre-Mac-edition data folder: encrypt them now
+                self._data = {k: mac.protect_text(base64.b64decode(v[4:])) if str(v).startswith("b64:") else v
+                              for k, v in self._data.items()}
+                _atomic_write(self.path, self._data)
+                os.chmod(self.path, 0o600)
+            except Exception:
+                pass
 
     @staticmethod
     def _protect(raw: bytes) -> str:
+        if IS_MAC:
+            return mac.protect_text(raw)                # no silent fallback to unencrypted storage
         if IS_WINDOWS:
             try:
                 return "dpapi:" + base64.b64encode(_dpapi(raw, True)).decode()
@@ -302,6 +321,8 @@ class SecretStore:
         blob = base64.b64decode(val)
         if kind == "dpapi":
             return _dpapi(blob, False)
+        if kind == "keychain":
+            return mac.unprotect(blob)
         return blob
 
     def get(self, key: str) -> str | None:

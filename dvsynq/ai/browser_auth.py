@@ -17,7 +17,7 @@ import aiohttp
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from ..config import IS_WINDOWS, PROVIDER_DEFAULT_URLS, _dpapi
+from ..config import IS_MAC, IS_WINDOWS, PROVIDER_DEFAULT_URLS, _dpapi, mac
 from .llm import LLMError
 
 AUTH = "https://auth.openai.com"
@@ -39,7 +39,7 @@ PORTALS = {
     "cerebras": "https://cloud.cerebras.ai/",
     "ollama": "https://docs.ollama.com/api/authentication",
     "lmstudio": "https://lmstudio.ai/docs/developer/core/authentication",
-    "custom": "https://github.com/dheer629/DVSynq/blob/main/docs/BROWSER_SIGN_IN.md",
+    "custom": "https://github.com/dheer629/DVSyncmac/blob/main/docs/BROWSER_SIGN_IN.md",
 }
 SETUP = {"gemini": "https://console.cloud.google.com/apis/credentials",
          "azure": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade"}
@@ -52,13 +52,15 @@ def read(store, provider):
     if not path.exists():
         return {}
     data = path.read_bytes()
-    return json.loads(_dpapi(data, False) if IS_WINDOWS else data)
+    return json.loads(_dpapi(data, False) if IS_WINDOWS else mac.unprotect(data) if IS_MAC else data)
 
 
 def write(store, provider, data):
     raw = json.dumps(data).encode()
     if IS_WINDOWS:
         raw = _dpapi(raw, True)  # Fail closed if Windows protection is unavailable.
+    elif IS_MAC:
+        raw = mac.protect(raw)  # Fail closed if the Keychain is unavailable.
     with tempfile.NamedTemporaryFile(dir=store.root, delete=False) as tmp:
         tmp.write(raw)
     os.replace(tmp.name, store.root / ("oauth-" + provider + ".bin"))

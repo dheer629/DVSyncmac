@@ -17,6 +17,13 @@ class _Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    def server_bind(self):
+        from .nettools import IS_MAC, port_answers
+        if IS_MAC and self.server_address[1] and port_answers(self.server_address[1], self.server_address[0]):
+            import errno
+            raise OSError(errno.EADDRINUSE, "Address already in use")     # BSD would silently shadow the other program
+        super().server_bind()
+
 
 class Tunnel:
     def __init__(self, spec: dict, client=None, owner: str = "", store=None):

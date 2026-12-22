@@ -22,7 +22,7 @@ from .ai.agent import Agent
 from .ai import browser_auth as authn
 from .ai.privacy import Masker, decode_jwt
 from .attachments import AttachmentStore
-from .config import IS_WINDOWS, PROVIDERS, Store
+from .config import IS_MAC, IS_WINDOWS, PROVIDERS, Store, mac
 from .history import History
 from .kb import KnowledgeBase
 from .scripting import ScriptRunner
@@ -298,7 +298,8 @@ class App:
         if source == "putty_registry":
             items = importers.import_putty_registry()
         elif source == "securecrt_dir":
-            items = importers.import_securecrt(path or os.path.expandvars(r"%APPDATA%\VanDyke\Config\Sessions"))
+            items = importers.import_securecrt(path or (str(Path.home() / "Library/Application Support/VanDyke/SecureCRT/Config/Sessions") if IS_MAC
+                                                      else os.path.expandvars(r"%APPDATA%\VanDyke\Config\Sessions")))
         elif source == "ssh_config":
             p = Path(path or Path.home() / ".ssh" / "config").expanduser()
             items = importers.import_ssh_config(p.read_text("utf-8", "replace"))
@@ -401,7 +402,7 @@ class App:
             if IS_WINDOWS:
                 os.startfile(str(p))  # type: ignore[attr-defined]
             else:
-                subprocess.Popen(["xdg-open", str(p)])
+                subprocess.Popen(["/usr/bin/open" if IS_MAC else "xdg-open", str(p)])
             return str(p)
         if target == "browser":
             url = s["host"] if s else str(session)
@@ -410,6 +411,8 @@ class App:
         if not s:
             raise ValueError("session required")
         host, port, user = s["host"], s["port"], s.get("username", "")
+        if IS_MAC and target in mac.NEEDS:
+            return mac.launch(target, host, port, user, {"putty": st.get("putty_path"), "winscp": st.get("winscp_path")}.get(target) or "")
         if target == "rdp":
             args = ["mstsc", f"/v:{host}:{port or 3389}"] if IS_WINDOWS else ["xfreerdp", f"/v:{host}:{port or 3389}"]
         elif target == "vnc":
@@ -469,7 +472,7 @@ footer{{text-align:center;opacity:.6;font-size:11px;padding:16px}}</style></head
             "macros": [{"name": k, "steps": len(v["steps"])} for k, v in self.store.macros.items()],
             "scripts": self.scripts.list(), "kb": self.kb.list_docs(), "documents": self.documents(),
             "serial_ports": list_serial_ports(), "providers": PROVIDERS, "data_dir": str(self.store.root),
-            "is_windows": IS_WINDOWS, "brand": brand.info(__version__), "history": self.history.stats(),
+            "is_windows": IS_WINDOWS, "is_mac": IS_MAC, "brand": brand.info(__version__), "history": self.history.stats(),
             "config_error": self.store.config_error,
         }
 
@@ -1356,7 +1359,7 @@ def build_app(core: App) -> web.Application:
         res = core.store.update_settings({"ai": {"provider": "openrouter", "base_url": ""}})
         core.emit({"t": "settings", "settings": res})
         core.emit({"t": "browser_auth", "provider": "openrouter", "ok": True})
-        core.emit({"t": "toast", "level": "ok", "msg": "Signed in with OpenRouter - key saved (DPAPI)."})
+        core.emit({"t": "toast", "level": "ok", "msg": "Signed in with OpenRouter - key saved" + (" (encrypted, key in the macOS Keychain)." if IS_MAC else " (DPAPI).") + ""})
         return web.Response(content_type="text/html", text="<html><body style='font-family:Segoe UI;padding:40px'>"
                             "<h2>Signed in to OpenRouter</h2><p>You can close this tab and return to DVSynq.</p></body></html>")
 
@@ -1494,6 +1497,72 @@ def build_app(core: App) -> web.Application:
         core.emit({"t": "toast", "level": "ok", "msg": f"Opened {url}"})
         return J({"opened": url})
 
+    # ---- the native Mac window has no download bar or tabs: the app saves, opens and reveals files itself
+    downloads = Path(os.environ.get("DVSYNQ_DOWNLOADS") or Path.home() / "Downloads")
+    made: set[str] = set()
+
+    def saved(p: Path) -> dict:
+        made.add(str(p))
+        return {"saved": str(p), "shown": str(p).replace(str(Path.home()), "~", 1)}
+
+    async def native_save(req):
+        p = await io(mac.unique_path, downloads, req.query.get("name", "dvsynq.txt"))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "wb") as fh:
+            async for chunk in req.content.iter_chunked(262144):
+                fh.write(chunk)
+        return J(saved(p))
+
+    async def native_fetch(req):
+        """Fetch one of this server's own downloads to disk. view=true opens it in the default app instead."""
+        import aiohttp
+        b = await body(req)
+        path = str(b.get("path", ""))
+        if not path.startswith("/api/") or path.startswith("/api/native/"):
+            raise ValueError("only DVSynq downloads can be saved")
+        host, port = req.transport.get_extra_info("sockname")[:2]
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10)) as c:
+            async with c.get(f"http://{host}:{port}{path}", headers={"X-DT-Token": core.token}) as r:
+                if r.status != 200:
+                    raise ValueError((await r.text())[:300])
+                name = (r.content_disposition.filename if r.content_disposition else "") or Path(path.split("?")[0]).name
+                if "." not in name:
+                    name += {"text/html": ".html", "application/pdf": ".pdf", "image/png": ".png", "application/json": ".json"}.get(r.content_type, ".txt")
+                folder = core.store.root / "opened" if b.get("view") else downloads
+                folder.mkdir(parents=True, exist_ok=True)
+                p = await io(mac.unique_path, folder, name)
+                tmp = p.with_name("." + p.name + ".part")
+                try:
+                    with open(tmp, "wb") as fh:
+                        async for chunk in r.content.iter_chunked(262144):
+                            fh.write(chunk)
+                    os.replace(tmp, p)
+                finally:
+                    tmp.unlink(missing_ok=True)
+        if b.get("view"):
+            made.add(str(p))
+            await io(mac.open_path, p)
+            return J({"opened": str(p)})
+        return J(saved(p))
+
+    async def native_reveal(req):
+        p = (await body(req)).get("path", "")
+        if p not in made:
+            raise ValueError("not a file DVSynq saved")
+        await io(mac.reveal, p)
+        return J({"ok": True})
+
+    async def native_open_url(req):
+        url = (await body(req)).get("url", "")
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("only web links can be opened")
+        if not os.environ.get("DVSYNQ_NO_BROWSER"):
+            await io(webbrowser.open, url)
+        return J({"opened": url})
+
+    async def install_cli(req):
+        return J({"installed": await io(mac.install_cli)})
+
     async def focus(req):
         b = await body(req)
         if b.get("session"):
@@ -1624,6 +1693,12 @@ def build_app(core: App) -> web.Application:
     r.add_get("/api/brand", brand_get)
     r.add_post("/api/open_url", open_url)
     r.add_post("/api/focus", focus)
+    if IS_MAC:
+        r.add_post("/api/native/save", native_save)
+        r.add_post("/api/native/fetch", native_fetch)
+        r.add_post("/api/native/reveal", native_reveal)
+        r.add_post("/api/native/open_url", native_open_url)
+        r.add_post("/api/native/install_cli", install_cli)
     r.add_get("/ws", ws_handler)
     r.add_static("/static/", STATIC)
     app.on_startup.append(core.startup)

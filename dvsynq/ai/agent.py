@@ -17,7 +17,7 @@ from typing import Any, Awaitable, Callable
 
 from .. import mop as mopmod
 from .. import nettools, tunnel_doctor
-from ..config import IS_WINDOWS, PROVIDER_DEFAULT_URLS
+from ..config import IS_MAC, IS_WINDOWS, PROVIDER_DEFAULT_URLS
 
 from . import logtools
 from .llm import LLMClient, LLMError, model_gone, rank_models
@@ -25,7 +25,7 @@ from .policy import classify, decide, impact
 from .privacy import decode_jwt
 
 SYSTEM_PROMPT = """You are DVSynq Brain, the AI of DVSynq AI ("Think. Connect. Command."; built by Dheeraj Vishwakarma - say so only when asked who made it) -
-an intelligent terminal (SuperPuTTY + MobaXterm + SecureCRT features) running on the user's {os} PC. Your approval-gated
+an intelligent terminal (SuperPuTTY + MobaXterm + SecureCRT features) running on the user's {os} computer. Your approval-gated
 tool runs are DVSynq Agents. Modules: Connect (sessions), Transfer (SFTP/SCP), Kube, Flow (snippets/macros/scripts),
 Pulse (monitoring), Insight (root cause), Vault (credentials), Memory (local RAG + command history in dvsynq.db). Each tab has its own colour.
 Multi-tab work (the user's sites are tabs): run_on_many runs one command on many tabs (tabs / folder='PROD/ALPHA' / selected) and
@@ -236,7 +236,7 @@ class Agent:
         from .browser_auth import endpoint_ok
         account = profile.get("account")
         if profile.get("auth_error"):
-            raise LLMError("Unable to read browser credentials. Check the Windows user and data folder.")
+            raise LLMError("Unable to read browser credentials. Check the signed-in user, the macOS Keychain and the data folder.")
         if account and not endpoint_ok(prov, url):
             raise LLMError("Use the official provider endpoint for browser sign-in. For Azure use the resource /openai/v1 URL.")
         key = None if account else (draft.get("api_key") or "").strip() or st.ai_api_key(prov)
@@ -401,7 +401,7 @@ class Agent:
                 if self.stop_flag:
                     break
                 step += 1
-                sysmsg = SYSTEM_PROMPT.format(os="Windows" if IS_WINDOWS else "Linux/macOS", mode=self.cfg.get("mode", "ask"),
+                sysmsg = SYSTEM_PROMPT.format(os="Windows" if IS_WINDOWS else "macOS" if IS_MAC else "Linux", mode=self.cfg.get("mode", "ask"),
                                               context=self._context(ui))
                 mid = uuid.uuid4().hex[:8]
                 self.emit("thinking", step=step, id=mid)
@@ -996,7 +996,7 @@ class Agent:
             t = await A.open_session({"protocol": "local", "name": "Local · AI"})
             _focus(t)
             return await self._run_approved(t, command, timeout)
-        add("run_local_command", "Run a command on THIS Windows PC (PowerShell) / local shell.", {"command": S, "timeout": I}, ["command"], "cmd",
+        add("run_local_command", "Run a command on THIS " + ("Windows PC (PowerShell)." if IS_WINDOWS else "Mac (zsh, BSD userland; kubectl/helm/brew if installed)." if IS_MAC else "computer (shell)."), {"command": S, "timeout": I}, ["command"], "cmd",
             run_local_command, risk=lambda a: "normal" if classify(a.get("command", "")) == "safe" else classify(a.get("command", "")))
 
         # ---------------- logs
@@ -1373,7 +1373,7 @@ class Agent:
 
         async def launch_external(target: str, session: str = ""):
             return await self._io(A.launch_external, target, session)
-        add("launch_external", "Launch external apps: target rdp|vnc|putty|winscp|browser(url in session)|explorer(downloads|logs|data).",
+        add("launch_external", "Launch external apps: target rdp|vnc|putty (Terminal on macOS)|winscp (SFTP app on macOS)|browser(url in session)|explorer(downloads|logs|data).",
             {"target": S, "session": S}, ["target"], "write", launch_external)
 
         # ---------------- knowledge base / docs
@@ -1621,7 +1621,8 @@ class Agent:
             try:
                 data = await self._io(grab)
             except Exception as e:
-                return {"error": f"screen capture unavailable here ({e}). Ask the user to paste a screenshot (Win+Shift+S, Ctrl+V)."}
+                return {"error": f"screen capture unavailable here ({e}). Ask the user to paste a screenshot " + ("(Control+Shift+Command+4, then Command+V). For automatic capture allow DVSynq in System Settings, "
+                                 "Privacy & Security, Screen Recording" if IS_MAC else "(Win+Shift+S, Ctrl+V") + ")."}
             m = A.attachments.add(time.strftime("screen_%Y%m%d_%H%M%S.png"), data, source="screen")
             self.conv_attachments.append(m["id"])
             if view:

@@ -1,0 +1,52 @@
+name: mac
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: {group: "mac-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, name: AppleSilicon}
+          - {os: macos-15-intel, name: Intel}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PIP_DISABLE_PIP_VERSION_CHECK: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - name: Install
+        run: python -m pip install -q -r requirements-dev.txt pytest-timeout && python -m pip list | grep -iE "pywebview|onnxruntime|pyobjc-core|pyinstaller "
+      - name: Lint
+        run: python -m pyflakes dvsynq tests tools
+      - name: Unit and integration tests
+        run: python -m pytest -q -rs --timeout=120 tests
+      - name: Build DVSynq.app and DMG
+        run: bash tools/build_mac.sh
+      - name: Real SSH hosts on this Mac
+        run: sudo CI=1 bash tests/mac/setup_host.sh
+      - name: Native window end to end (real keys, SSH, SFTP/SCP, tunnels, Keychain)
+        if: always()
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.DHEERTERM }}
+        run: python tests/mac/native_e2e.py --out e2e_out/native
+      - name: Installed app end to end (DMG, Finder start, CLI, quit, restart)
+        if: always()
+        run: bash tests/mac/app_e2e.sh dist/DVSynq-*.dmg e2e_out/app
+      - name: Capacity - 100 SSH sessions for 60 s
+        run: python -m tools.session_probe --sessions 100 --seconds 60 --output e2e_out/load-${{ matrix.name }}.jsonl
+      - name: No keys in reports
+        if: always()
+        run: "! grep -rlE 'sk-or-v1-[0-9a-f]{20,}' e2e_out"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: {name: "e2e-${{ matrix.name }}", path: e2e_out, retention-days: 30}
+      - uses: actions/upload-artifact@v5
+        with: {name: "dmg-${{ matrix.name }}", path: "dist/*.dmg*", retention-days: 30}

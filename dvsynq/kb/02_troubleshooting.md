@@ -1,14 +1,14 @@
 # Troubleshooting
 
 ## SSH: authentication failed
-- Check username and authentication method in the session. "auto" tries agent/Pageant, keys in `~/.ssh`, then password.
+- Check username and authentication method in the session. "auto" tries agent, keys in `~/.ssh`, then password.
 - RHEL hosts with PAM often use keyboard-interactive; DVSynq falls back to it automatically when a password is known.
 - Private key in PuTTY `.ppk` format: convert with PuTTYgen → Conversions → Export OpenSSH key.
 - Encrypted key: you are asked for the passphrase.
 - Account locked / expired password: log in once with PuTTY to change it.
 
 ## SSH: HOST KEY MISMATCH
-The server key differs from the one stored in `%APPDATA%\DVSynq\known_hosts`. Possible man-in-the-middle, or the server was rebuilt. Verify the fingerprint with the server owner, then remove the line for that host from known_hosts.
+The server key differs from the one stored in `~/Library/Application Support/DVSynq/known_hosts`. Possible man-in-the-middle, or the server was rebuilt. Verify the fingerprint with the server owner, then remove the line for that host from known_hosts.
 
 ## SSH: connection timed out / refused
 - Timeout: firewall, VPN not connected, wrong IP. Tools → Network → TCP check host:22.
@@ -28,7 +28,7 @@ Set the session encoding (utf-8 default; some old devices need latin-1) and term
 Another program (PuTTY, device manager tool) holds the COM port. Close it. Check the baud rate / parity / stop bits.
 
 ## X11 forwarding shows nothing
-Start an X server on Windows (VcXsrv with "Disable access control", or Xming), set display `localhost:0`, enable X11 on the session, and make sure the server has `X11Forwarding yes` and `xauth` installed.
+Install XQuartz (`brew install --cask xquartz`), log out and in, start it, set display `localhost:0`, enable X11 on the session, and make sure the server has `X11Forwarding yes` and `xauth` installed.
 
 ## Local shell has no colors / prompt on Windows
 Install pywinpty (bundled in the exe). Without it the local shell runs in basic pipe mode.

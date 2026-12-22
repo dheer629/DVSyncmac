@@ -1,15 +1,15 @@
 # DVSynq AI User Guide
 
-DVSynq AI ("Think. Connect. Command.", by Dheeraj Vishwakarma) is an intelligent terminal for Windows (SuperPuTTY-style)
+DVSynq AI ("Think. Connect. Command.", by Dheeraj Vishwakarma) is an intelligent terminal for macOS (SuperPuTTY-style)
 with MobaXterm/SecureCRT features and a built-in AI brain. Modules: DVSynq Connect (sessions), Transfer (SFTP/SCP),
 Kube (Kubernetes), Flow (snippets, macros, scripts), Pulse (monitoring), Insight (AI root cause), Vault (credentials),
 Memory (local RAG + command history), Brain (natural language to CLI) and Agents (approval-gated operations).
 
 ## Tab colours
 Every tab gets its own colour (tab, terminal frame, pane header, status bar). Tab menu -> Colour... for swatches, custom, Auto or none.
-Settings -> Tab colours: every tab its own colour, one colour per site folder, or off. Alt+1..Alt+9 jump to tabs 1-9.
+Settings -> Tab colours: every tab its own colour, one colour per site folder, or off. ⌘1..⌘9 jump to tabs 1-9.
 
-## Multi-tab command mode (Ctrl+Shift+B)
+## Multi-tab command mode (⇧⌘B)
 The Multi-tab bar above the command bar picks target tabs: coloured chips, All, None, Invert, or a site folder (PROD/ALPHA).
 Type mode: Enter types the command into every selected terminal. Collect mode: Enter runs it on every selected tab in parallel
 and shows the results side by side in the Multi-run panel (differences highlighted, copy/save/compare with Brain).
@@ -28,8 +28,8 @@ tunnel state. Warn at load 1.0/CPU, 85% memory or disk; critical at 2.0/CPU or 9
 "Insight" asks DVSynq Brain for the root cause of anything not OK. CLI: `dvsynq monitor ALPHA9 BRAVO9 --watch 30`.
 
 ## DVSynq Transfer (SFTP and SCP) - WinSCP style
-Two panes: Local (this PC) and Remote (the tab's host). Drag files/folders between them (recursive), drop files from Explorer onto either
-pane, drag remote files out to Explorer. Ctrl/Shift multi-select, Upload -> / <- Download buttons, F5, double-click to open a folder or
+Two panes: Local (this Mac) and Remote (the tab's host). Drag files/folders between them (recursive), drop files from Finder onto either
+pane. ⌘/⇧ multi-select, Upload -> / <- Download buttons, F5, double-click to open a folder or
 transfer a file. Wide view docks Transfer full-width. Existing files are never overwritten without asking.
 Protocol selector: Auto (SFTP, falling back to SCP when the server has no SFTP subsystem), SFTP, or SCP.
 CLI: `dvsynq sftp ALPHA9 ls|get|put ...`, `dvsynq scp ...` forces SCP.
@@ -45,35 +45,35 @@ CLI: `dvsynq history <words> [--source agent|cmdbar|kube|transfer|cli|flow] [--u
 `dvsynq config` shows dvsynq.yaml. AI shell commands require interactive approval even with `--yes`. That flag covers eligible non-terminal steps only.
 
 ## Configuration
-Settings live in `dvsynq.yaml` in the data folder (`%APPDATA%\DVSynq`). Edit it while DVSynq is closed, or use Settings.
+Settings live in `dvsynq.yaml` in the data folder (`~/Library/Application Support/DVSynq`). Edit it while DVSynq is closed, or use Settings.
 Secrets are never written there (they stay encrypted in secrets.json).
 
 ## Layout of the window
 - Left dock: Connect (session tree, folders), Tunnels, Flow (snippets, macros, scripts), Tools (Vault, Insight, network, JWT...).
 - Center: terminal tabs. View modes (toolbar): Tabs, Grid (all tabs tiled), Split vertical, Split horizontal.
 - Bottom: command bar (SecureCRT "chat window" / SuperPuTTY command bar) and button bar.
-- Right dock: Brain (AI, Ctrl+Shift+A), Transfer (SFTP/SCP, Ctrl+Shift+S), Kube, Pulse, Memory (knowledge base + command history), Documents.
+- Right dock: Brain (AI, ⇧⌘A), Transfer (SFTP/SCP, ⇧⌘S), Kube, Pulse, Memory (knowledge base + command history), Documents.
 - Footer status bar: connection status, latency (SSH keepalive RTT), bytes, log/recording indicators.
 
 ## Quick connect
 Type `user@host:port` in the quick connect box and press Enter. Prefix with `telnet://`, `raw://`, `serial://COM3@115200` or `local://` for other protocols. Tick "save" to store it as a session.
 
 ## Sessions and folders
-- New session: sidebar "+" button or Ctrl+N. Fields: name, folder (use `/` for nesting, e.g. `PROD/ALPHA`), protocol, host, port, username, authentication (auto, password, key, agent/Pageant), key file (.pem/.key/OpenSSH; convert .ppk with PuTTYgen), identity (credential vault), jump host (another saved SSH session used as bastion).
+- New session: sidebar "+" button or ⌘N. Fields: name, folder (use `/` for nesting, e.g. `PROD/ALPHA`), protocol, host, port, username, authentication (auto, password, key, agent), key file (.pem/.key/OpenSSH; convert .ppk with PuTTYgen), identity (credential vault), jump host (another saved SSH session used as bastion).
 - Advanced: startup commands (one per line, sent after login), logon actions (SecureCRT expect/send pairs), SSH tunnels started with the session, X11 forwarding (needs VcXsrv/Xming on the PC, display `localhost:0`), agent forwarding, auto-reconnect, session logging, keyword highlighting, tab color, environment variables, terminal type, encoding.
-- Right-click a session: Connect, Connect in new window, Edit, Duplicate, Delete, Move to folder, Open in PuTTY/WinSCP, Copy as ssh command.
+- Right-click a session: Connect, Connect in new window, Edit, Duplicate, Delete, Move to folder, Open in Terminal / SFTP app, Copy as ssh command.
 - Drag & drop sessions between folders.
-- Passwords are stored only if "save password" is ticked; they are encrypted with Windows DPAPI for your Windows user.
+- Passwords are stored only if "save password" is ticked; they are encrypted (AES-256) with a key kept in your macOS login Keychain. macOS may ask once to let DVSynq use it: choose Always Allow.
 
 ## Credential vault (identities)
 Tools → Identities. An identity holds username + password or key file. Point many sessions to one identity; change the password once.
 
 ## Importing sessions
 Tools → Import:
-- PuTTY saved sessions (Windows registry) including port forwardings, X11, agent forwarding.
+- PuTTY saved sessions (a `.reg` export from the Windows PC) including port forwardings, X11, agent forwarding.
 - SuperPuTTY `Sessions.XML` (folders preserved).
 - MobaXterm `.mxtsessions` or `MobaXterm.ini` (SSH, Telnet, RDP, VNC, serial, folders).
-- SecureCRT: the Sessions folder (`%APPDATA%\VanDyke\Config\Sessions`) or a zip of it.
+- SecureCRT: the Sessions folder (`~/Library/Application Support/VanDyke/SecureCRT/Config/Sessions`) or a zip of it.
 - OpenSSH `~/.ssh/config` (HostName, User, Port, IdentityFile, ProxyJump, Local/Remote/DynamicForward).
 - DVSynq JSON export.
 ## Export / import the configuration (backup, new PC)
@@ -82,18 +82,18 @@ Tools → Import:
   - Saved passwords and API keys are added only when you set a passphrase, and are then encrypted.
 - Tools → **Import / restore** → DVSynq configuration: Merge (default) or Replace.
   - Enter the passphrase if the file has passwords. A wrong one imports nothing.
-  - The current configuration is first saved to `%APPDATA%\DVSynq\backups\`.
+  - The current configuration is first saved to `~/Library/Application Support/DVSynq/backups/`.
 - CLI: `dvsynq config --export FILE [--passphrase P]`, `dvsynq config --import FILE [--replace] [--passphrase P | --skip-secrets]`.
 - Other formats: sessions-only JSON and an OpenSSH config (Export dialog links).
 
 ## Tabs
 - Right-click a tab: Duplicate, Reconnect, Rename, Color, Start/stop logging, Record macro, Save scrollback, Save as session, Close.
-- Ctrl+Tab / Ctrl+Shift+Tab switch tabs, Ctrl+W closes, Ctrl+Shift+D duplicates, Ctrl+F searches the scrollback.
+- ⌃Tab / ⌃⇧Tab switch tabs, ⌘W closes, ⇧⌘D duplicates, ⌘F searches the scrollback.
 - Tick the checkbox on tabs to put them in the broadcast group.
 - Copy on select and right-click paste work like PuTTY (configurable).
 
 ## MultiExec (MobaXterm) and command bar
-- Check the current terminal and at least one other connected terminal. Press Ctrl+Shift+M and confirm the list. MultiExec mirrors typing only to that group. Changing selection, leaving the group, losing a connection or reloading stops mirroring. Disable it before typing credentials.
+- Check the current terminal and at least one other connected terminal. Press ⇧⌘M and confirm the list. MultiExec mirrors typing only to that group. Changing selection, leaving the group, losing a connection or reloading stops mirroring. Disable it before typing credentials.
 - A snippet keeps its initial destinations. If delivery stops, inspect each terminal before retrying. Earlier commands can already have run.
 - Command bar: type a command, choose target (Active / Selected / All) and press Enter. History with Up/Down.
 - Start the command bar line with `#` to ask the AI to write the command for you (it is inserted, not executed).
@@ -109,10 +109,10 @@ Tab menu → Record macro, type, then Stop and name it. Replay from the Snippets
 ## Scripts (SecureCRT style)
 Tools → Scripts. Python scripts with the `dt` object:
 `dt.open(session)`, `dt.send(tab, text)`, `dt.sendline(tab, text)`, `dt.wait_for(tab, regex, timeout)`, `dt.run(tab, command)`, `dt.screen(tab, lines)`, `dt.broadcast(text)`, `dt.log(...)`, `dt.sleep(s)`, `dt.tabs()`.
-Scripts are stored in `%APPDATA%\DVSynq\scripts`.
+Scripts are stored in `~/Library/Application Support/DVSynq/scripts`.
 
 ## SFTP browser
-Opens automatically for SSH tabs (setting "SFTP side panel on connect"). Navigate, upload (button or drag files in), download, rename, delete, mkdir, chmod, open a file in the built-in editor (Ctrl+S saves back), "Tail in terminal", "Analyze with AI".
+Opens automatically for SSH tabs (setting "SFTP side panel on connect"). Navigate, upload (button or drag files in), download, rename, delete, mkdir, chmod, open a file in the built-in editor (⌘S saves back), "Tail in terminal", "Analyze with AI".
 
 ## Tunnels (MobaSSHTunnel)
 Sidebar → Tunnels. Types: Local (-L), Remote (-R), Dynamic SOCKS5 (-D). Start/stop, autostart at launch, Diagnose (Tunnel Doctor). Tunnels can also be attached to a session (start with the tab).
@@ -124,13 +124,13 @@ Tools → Network: ping, TCP port check, port scanner (ranges like `8000-8100`),
 Settings → Highlighting. Regex rules with ANSI colors (`1;31` bold red, `1;33` yellow, `32` green, `36` cyan, `35` magenta). Not applied inside full-screen apps (vim, top, less).
 
 ## Logging
-Per session or global. Logs go to `%APPDATA%\DVSynq\logs` with optional timestamp per line. File → Session logs lists and opens them.
+Per session or global. Logs go to `~/Library/Application Support/DVSynq/logs` with optional timestamp per line. File → Session logs lists and opens them.
 
 ## Layouts
 Toolbar → Layouts: save the open tabs and view, restore later. The last layout is restored at startup (setting).
 
 ## External tools
-RDP and VNC sessions launch mstsc / vncviewer. Configure PuTTY and WinSCP paths in Settings to open sessions there.
+RDP and VNC sessions open in Windows App (App Store) and Screen Sharing. Sessions can also open in Terminal and in an SFTP app such as Cyberduck: Settings → General.
 
 ## JWT decoder
 Tools → JWT: paste a token (Keycloak / Entra / OIDC). Shows header, claims, expiry, roles, groups. Signature is not verified (offline).
@@ -139,31 +139,31 @@ Tools → JWT: paste a token (Keycloak / Entra / OIDC). Shows header, claims, ex
 Documents panel lists MOPs and reports. Formats: `.txt` (Notepad++ friendly, CRLF), `.pdf`, `.html` (print / open in Word), `.md`, `.sh`, `.ps1`. Ask the agent "make a MOP of what we just did".
 
 ## Command line
-`DVSynq.exe --browser` (Edge app window), `--port N`, `--data-dir PATH`, `--smoke` (installation checks), `--selftest` (end-to-end tests), `--version`.
+Install the `dvsynq` command with File → Install the dvsynq command. Options: `dvsynq --browser` (browser window), `--port N`, `--data-dir PATH`, `--smoke` (installation checks), `--selftest` (end-to-end tests), `--version`.
 
 ## Review and format output
-Use − and + to zoom all open and future tabs, including previous output. Ctrl+0 resets zoom. Choose Sans serif, emphasis and spacing from the toolbar. Page view displays a snapshot with natural spacing. Use Format → Save default to retain changes. Reset clears overrides and Save default persists the reset.
+Use − and + to zoom all open and future tabs, including previous output. ⌘0 resets zoom. Choose Sans serif, emphasis and spacing from the toolbar. Page view displays a snapshot with natural spacing. Use Format → Save default to retain changes. Reset clears overrides and Save default persists the reset.
 
 ## Keyboard shortcuts
 | Keys | Action |
 |---|---|
-| Ctrl+Shift+P | Command palette (all actions, sessions, snippets) |
-| Ctrl+T | Quick connect |
-| Ctrl+N | New session |
-| Ctrl+W | Close tab |
-| Ctrl+Shift+D | Duplicate tab |
-| Ctrl+Tab | Next tab |
-| Ctrl+F | Find in scrollback |
-| Ctrl+H | Replace in an editable copy of terminal output |
-| Ctrl+Shift+H | Find across all terminal tabs |
+| ⇧⌘P | Command palette (all actions, sessions, snippets) |
+| ⌘T | Quick connect |
+| ⌘N | New session |
+| ⌘W | Close tab |
+| ⇧⌘D | Duplicate tab |
+| ⌃Tab | Next tab |
+| ⌘F | Find in scrollback |
+| ⌥⌘F | Replace in an editable copy of terminal output |
+| ⇧⌘H | Find across all terminal tabs |
 | F3 / Shift+F3 | Next / previous match |
-| Ctrl+/ | Search keyboard shortcuts |
-| Ctrl+Shift+M | MultiExec on/off |
-| Ctrl+Shift+A | AI agent panel |
-| Ctrl+Shift+S | SFTP panel |
-| Ctrl+Shift+G | Grid view |
-| Ctrl+Shift+E | Explain selection with AI |
-| Ctrl+= / Ctrl+- | Font size |
+| ⌘/ | Search keyboard shortcuts |
+| ⇧⌘M | MultiExec on/off |
+| ⇧⌘A | AI agent panel |
+| ⇧⌘S | SFTP panel |
+| ⇧⌘G | Grid view |
+| ⇧⌘E | Explain selection with AI |
+| ⌘= / ⌘- | Font size |
 
 
 ## Knowledge base (local document RAG)

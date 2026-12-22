@@ -7,9 +7,16 @@ from __future__ import annotations
 
 import re
 
-PROBE = ("cat /proc/loadavg; echo @; nproc 2>/dev/null || getconf _NPROCESSORS_ONLN; echo @; "
+_LINUX = ("cat /proc/loadavg; echo @; nproc 2>/dev/null || getconf _NPROCESSORS_ONLN; echo @; "
          "free -m | awk 'NR==2{print $2, $3, $7}'; echo @; df -P / /var 2>/dev/null | awk 'NR>1{print $6, $5}'; echo @; "
          "cat /proc/uptime; echo @; systemctl list-units --state=failed --no-legend --plain 2>/dev/null | awk '{print $1}' | head -10; echo @; hostname")
+# macOS host (this Mac's local shell, or a Mac over SSH): same seven fields from sysctl / vm_stat / df
+_MACOS = ("export LC_ALL=C; sysctl -n vm.loadavg | tr -d '{}'; echo @; sysctl -n hw.ncpu; echo @; "
+          "{ sysctl -n hw.memsize; vm_stat; } | awk 'NR==1{t=$1/1048576} /page size of/{for(i=1;i<=NF;i++)if($i==\"of\")p=$(i+1)} "
+          "/^Pages (free|inactive|speculative|purgeable)/{gsub(/\\./,\"\",$NF); a+=$NF} END{a=a*p/1048576; printf \"%d %d %d\\n\", t, t-a, a}'; echo @; "
+          "df -P / /System/Volumes/Data 2>/dev/null | awk 'NR>1{print $6, $5}'; echo @; "
+          "echo $(( $(date +%s) - $(sysctl -n kern.boottime | sed 's/^{ sec = \\([0-9]*\\).*/\\1/') )); echo @; echo @; hostname")
+PROBE = f'if [ "$(uname -s)" = Darwin ]; then {_MACOS}; else {_LINUX}; fi'
 
 WARN = {"load": 1.0, "mem": 85, "disk": 85}
 CRIT = {"load": 2.0, "mem": 95, "disk": 95}
