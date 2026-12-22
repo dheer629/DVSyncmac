@@ -72,6 +72,10 @@ class Run:
     def sees(self, rx, tid=None, timeout=15):
         return bool(self.wait(lambda: re.search(rx, self.text(tid), re.M), timeout))
 
+    def screen(self):
+        """What the user sees: the terminal's own buffer, after cursor movement and redraws."""
+        return self.js("(() => { const b = S.tabs.get(S.active).term.buffer.active; let o = ''; for (let y = Math.max(0, b.length - 80); y < b.length; y++) o += b.getLine(y).translateToString(true) + '\\n'; return o; })()")
+
     # ---- real input
     def key(self, name, *mods):
         import Quartz as Q
@@ -151,6 +155,29 @@ def pbpaste() -> str:
     return subprocess.run(["pbpaste"], capture_output=True, env={**os.environ, "LC_ALL": "en_US.UTF-8"}).stdout.decode()
 
 
+def bigger_display():
+    """CI Macs start at 1024x768; use the largest mode up to 1920 wide."""
+    try:
+        import Quartz as Q
+        d = Q.CGMainDisplayID()
+        modes = [m for m in Q.CGDisplayCopyAllDisplayModes(d, None) if 1280 <= Q.CGDisplayModeGetWidth(m) <= 1920]
+        best = max(modes, key=lambda m: (Q.CGDisplayModeGetWidth(m), Q.CGDisplayModeGetHeight(m)), default=None)
+        print("display modes:", sorted({(Q.CGDisplayModeGetWidth(m), Q.CGDisplayModeGetHeight(m)) for m in Q.CGDisplayCopyAllDisplayModes(d, None)}), flush=True)
+        if best:
+            Q.CGDisplaySetDisplayMode(d, best, None)
+            time.sleep(2)
+    except Exception as e:
+        print("display mode unchanged:", e, flush=True)
+
+
+def answer_permission_prompts(stop):
+    """macOS asks once whether test programs may use the local network."""
+    while not stop.is_set():
+        subprocess.run(["osascript", "-e", 'tell application "System Events" to tell process "UserNotificationCenter" to if exists window 1 then click button "Allow" of window 1'],
+                       capture_output=True, timeout=20)
+        stop.wait(3)
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -177,7 +204,7 @@ def scenario(R: Run):
         ok("open-file limit raised for many sessions", resource.getrlimit(resource.RLIMIT_NOFILE)[0] >= 10240)
         import AppKit
         titles = [str(i.submenu().title()) for i in AppKit.NSApplication.sharedApplication().mainMenu().itemArray() if i.submenu()]
-        ok("macOS menu bar has the app's menus", {"File", "Session", "Tools", "AI", "Help"} <= set(titles), titles)
+        ok("macOS menu bar in the usual order", titles[1:] == ["File", "Edit", "View", "Session", "Tools", "AI", "Window", "Help"], titles)
         R.shot("desktop-menu-bar", screen=True)
     R.step("Start: native window and menu bar", s, "start")
 
@@ -234,7 +261,7 @@ def scenario(R: Run):
         R.key("a", "ctrl")
         R.type("#")
         R.key("return")
-        ok("Control+A moves to the start of the line (not Select All)", R.sees(r"#echo one two three"), R.text()[-120:])
+        ok("Control+A moves to the start of the line (not Select All)", R.wait(lambda: "$ #echo one two three" in R.screen(), 6), R.screen()[-300:])
     R.step("Copy, paste and Control keys", s)
 
     def s(ok):
@@ -243,18 +270,19 @@ def scenario(R: Run):
         R.key("f", "cmd")
         ok("Command+F opens Find", R.wait(lambda: js("!!$('.search-box #fr-query')"), 5))
         js("$('#fr-query').value = ''; $('#fr-query').focus(); 0")
-        R.type("installd")
+        word = max(re.findall(r"[a-zA-Z]{6,}", R.text(n=20)), key=len)
+        R.type(word)
         R.key("return")
-        ok("a match is selected in the terminal", R.wait(lambda: js("$('.search-box output').value") == "Match selected", 5), js("$('.search-box output')?.value"))
+        ok("a match is selected in the terminal", R.wait(lambda: js("$('.search-box output').value") == "Match selected", 5), word)
     R.step("Find in a real macOS log", s)
 
     def s(ok):
-        R.key("esc")
+        js("SearchUI.close(); 0")
         R.focus_term()
         R.key("f", "cmd", "opt")
         ok("Option+Command+F opens Find and Replace", R.wait(lambda: js("!!$('.fr-replace') && !$('.fr-replace').hidden"), 5))
         R.close_dialogs()
-        R.key("esc")
+        js("SearchUI.close(); 0")
         R.focus_term()
         f0 = js("S.tabs.get(S.active).term.options.fontSize")
         R.key("=", "cmd")
@@ -381,10 +409,10 @@ def scenario(R: Run):
         from dvsynq import nettools
         L, D = free_port(), free_port()
         sess = core.store.find_session("ops-host")
-        core.store.secrets.set("pw:" + sess["id"], PW)
         core.store.upsert_session({**sess, "auth": "password", "tunnels": [
             {"type": "L", "listen_host": "127.0.0.1", "listen_port": L, "dest_host": "127.0.0.1", "dest_port": web.server_port},
             {"type": "D", "listen_host": "127.0.0.1", "listen_port": D}]})
+        core.store.secrets.set("pw:" + sess["id"], PW)
         n = len(core.tabs.tabs)
         R.later(f"openSession({json.dumps(sess['id'])})")
         R.wait(lambda: len(core.tabs.tabs) > n and core.tabs.get(R.active()).status == "connected", 25)
@@ -563,6 +591,8 @@ def main():
         print(f"NATIVE E2E: {len(R.steps) - len(bad)}/{len(R.steps)} steps, {res['checks']} checks, macOS {res['macos']} {res['arch']}", flush=True)
         done.set()
         os._exit(1 if bad else 0)
+    bigger_display()
+    threading.Thread(target=answer_permission_prompts, args=(done,), daemon=True).start()
     threading.Thread(target=drive, daemon=True).start()
     threading.Timer(900, lambda: (R.shot("timeout", screen=True), print("TIMEOUT", flush=True), os._exit(2))).start()
     app.main(["--gui"])

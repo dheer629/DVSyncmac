@@ -22,6 +22,7 @@ P
 waitfor() { for _ in $(seq 1 "$1"); do eval "$2" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
 security delete-generic-password -s "DVSynq AI" -a vault-key >/dev/null 2>&1   # a key made by another program would raise a prompt
+( while sleep 3; do osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to if exists window 1 then click button "Allow" of window 1' >/dev/null 2>&1; done ) & PROMPTS=$!
 MNT=$(hdiutil attach -nobrowse "$DMG" | awk -F'\t' '/Volumes/{print $NF}')
 check "DMG mounts with the app and an Applications shortcut" test -d "$MNT/DVSynq.app" -a -L "$MNT/Applications"
 open "$MNT"; sleep 3; shot app-01-dmg
@@ -62,4 +63,5 @@ check "saved password still works after a restart (Keychain read)" python3 -c "i
 shot app-06-second-start
 pkill -f DVSynq.app/Contents/MacOS/DVSynq; tail -n 30 "$DATA/logs/startup.log" > "$OUT/startup.log" 2>/dev/null
 echo "APP E2E: $((N-FAIL))/$N checks passed on macOS $(sw_vers -productVersion) $(uname -m)" | tee -a "$OUT/results.txt"
+kill $PROMPTS 2>/dev/null
 exit $((FAIL > 0))

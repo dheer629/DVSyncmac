@@ -9,7 +9,7 @@ for u in opsuser alpha bravo charlie delta; do
   createhomedir -c -u "$u" >/dev/null 2>&1 || true
   dseditgroup -o edit -a "$u" -t user com.apple.access_ssh       # macOS "Remote Login: allow access for"
   mkdir -p "/Users/$u/logs" "/Users/$u/prod"
-  printf 'export PS1="\\u@\\h:\\W\\$ "\nexport BASH_SILENCE_DEPRECATION_WARNING=1\n' > "/Users/$u/.bash_profile"
+  printf 'export LANG=en_US.UTF-8 PS1="\\u@mac:\\W\\$ "\nexport BASH_SILENCE_DEPRECATION_WARNING=1\n' > "/Users/$u/.bash_profile"
   printf 'site=%s\nrole=production\ntls_min_version=1.3\nmax_sftp_sessions=200\n' "$(echo "$u" | tr a-z A-Z)" > "/Users/$u/prod/app.conf"
 done
 sed -i '' 's/tls_min_version=1.3/tls_min_version=1.2/' /Users/charlie/prod/app.conf
