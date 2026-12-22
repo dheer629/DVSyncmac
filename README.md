@@ -6,8 +6,9 @@
   <p>
     <a href="https://github.com/dheer629/DVSyncmac/releases/latest"><strong>Download</strong></a> &nbsp;·&nbsp;
     <a href="docs/USER_GUIDE.md">User guide</a> &nbsp;·&nbsp;
+    <a href="docs/GALLERY.md">Feature gallery</a> &nbsp;·&nbsp;
     <a href="docs/SCREENSHOTS.md">Screenshots</a> &nbsp;·&nbsp;
-    <a href="docs/validation/1.1.31/README.md">Test report</a> &nbsp;·&nbsp;
+    <a href="docs/validation/1.1.36/README.md">Test report</a> &nbsp;·&nbsp;
     <a href="CHANGELOG.md">Changelog</a>
   </p>
   <a href="https://github.com/dheer629/DVSyncmac/actions/workflows/mac.yml"><img alt="Mac build and tests" src="https://github.com/dheer629/DVSyncmac/actions/workflows/mac.yml/badge.svg?branch=main"></a>
@@ -15,14 +16,14 @@
 
 ![Four sites side by side in DVSynq on macOS](docs/images/mac/four-sites-grid.png)
 
-The Mac edition of [DVSynq](https://github.com/dheer629/DVSynq) 1.1.30, with the same features, sessions and export files.
+The Mac edition of [DVSynq](https://github.com/dheer629/DVSynq) 1.1.36, with the same features, sessions and export files.
 
 ## Install
 
 | Your Mac | File on the [release page](https://github.com/dheer629/DVSyncmac/releases/latest) |
 |---|---|
-| Apple silicon (M1 and later) | `DVSynq-1.1.31-AppleSilicon.dmg` |
-| Intel | `DVSynq-1.1.31-Intel.dmg` |
+| Apple silicon (M1 and later) | `DVSynq-1.1.36-AppleSilicon.dmg` |
+| Intel | `DVSynq-1.1.36-Intel.dmg` |
 
 Built for macOS 14 or later, tested on macOS 15.
 
@@ -42,14 +43,16 @@ Moving from Windows? Choose **File → Export configuration** on the PC, then **
 | ![Tunnels carrying traffic](docs/images/mac/tunnels.png) | ![Load, memory and disk of a Mac host](docs/images/mac/pulse.png) |
 | **Tunnel** with -L, -R and SOCKS. Tunnel Doctor finds the cause of a failure. | **Monitor** load, memory, disk and uptime of Linux and Mac hosts. |
 
+- Log in with your PuTTY `.ppk` keys (v2 and v3), OpenSSH or PEM keys.
 - Import sessions from SuperPuTTY, PuTTY (`.reg`), MobaXterm, SecureCRT and `~/.ssh/config`.
 - Run one command on many hosts and see which result differs.
 - Check Kubernetes health, logs and events through your own `kubectl`.
-- Search runbooks and past commands, read text in screenshots offline, and export MOPs.
+- Search runbooks and past commands, and read text in screenshots offline.
+- Write MOPs and cheat sheets. Each one is also saved in your local Memory folder, so the AI can find and cite it.
 
 ## Made for the Mac
 
-- **⌘ is for DVSynq and ⌃ is for the shell.** ⌘C copies; ⌃C always interrupts. [All shortcuts](docs/USER_GUIDE.md#keyboard-shortcuts)
+- **⌘ is for DVSynq and ⌃ is for the shell.** ⌘C copies; ⌃C always interrupts. [All shortcuts](docs/USER_GUIDE.md#20-mac-keyboard-shortcuts)
 - **Saved passwords are encrypted** with a key kept in your login Keychain.
 - **Local tabs use your own shell setup**, so `brew`, `kubectl` and `helm` are found.
 - **Tunnels stay up** when the window is hidden.

@@ -79,7 +79,7 @@ def build(st, sections=SECTIONS, passphrase: str = "") -> dict:
         for sid, v in proxy_pw.items():
             secrets["proxypw:" + sid] = v
         for k in list(getattr(st.secrets, "_data", {}) or {}):
-            if k.startswith("ai_key:") and k[7:] in PROVIDERS and st.secrets.get(k):
+            if k.startswith("ai_key:") and (k[7:] in PROVIDERS or k[7:].startswith("custom:")) and st.secrets.get(k):
                 secrets[k] = st.secrets.get(k)
         from cryptography.fernet import Fernet
         salt = os.urandom(16)
@@ -223,7 +223,7 @@ def apply(st, doc: dict, mode: str = "merge", passphrase: str = "", sections=Non
                 ss.setdefault("proxy", {})["password"] = v
                 st.save_sessions()
                 rep["passwords"] += 1
-        elif k.startswith("ai_key:") and k[7:] in PROVIDERS:
+        elif k.startswith("ai_key:") and (k[7:] in PROVIDERS or k[7:].startswith("custom:")):
             st.secrets.set(k, v)
             rep["passwords"] += 1
     return rep

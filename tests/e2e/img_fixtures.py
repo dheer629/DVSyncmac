@@ -11,8 +11,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 def _font(size, mono=True):
     pats = ["/usr/share/fonts/**/DejaVuSansMono.ttf", "/usr/share/fonts/**/DejaVuSans.ttf", "/usr/share/fonts/**/*.ttf",
-            "C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/arial.ttf"]
-    for p in pats if mono else pats[1:]:
+            "C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/arial.ttf",
+            "/System/Library/Fonts/Menlo.ttc", "/System/Library/Fonts/Supplemental/Arial.ttf"]
+    for p in pats if mono else [pats[1], *pats[2:5:2], pats[-1], *pats]:
         f = glob.glob(p, recursive=True)
         if f:
             return ImageFont.truetype(f[0], size)

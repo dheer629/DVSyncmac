@@ -6,6 +6,7 @@ Internal message format = OpenAI chat format.
 """
 from __future__ import annotations
 
+import os
 import json
 import re
 import ssl
@@ -47,8 +48,17 @@ def _anthropic_parts(content):
 
 class LLMClient:
     def __init__(self, provider: str, base_url: str, api_key: str | None, model: str, temperature: float = 0.2,
-                 proxy: str = "", ca_file: str = "", timeout: float = 300, max_tokens: int = 0, browser=None):
+                 proxy: str = "", ca_file: str = "", timeout: float = 300, max_tokens: int = 0, browser=None,
+                 protocol: str = "", auth: str = "", header_name: str = "", extra_headers: dict | None = None,
+                 verify_tls: bool = True, label: str = "", token_fn=None):
         self.browser = browser
+        self.token_fn = token_fn          # async () -> token, for browser sign-in (SSO) or a token command
+        # Custom APIs: wire protocol (openai | anthropic), how the key is sent, extra headers, TLS checking.
+        self.protocol = "anthropic" if provider == "anthropic" or protocol == "anthropic" else "openai"
+        self.auth = auth or ("api-key" if provider == "azure" else "x-api-key" if self.protocol == "anthropic" else "bearer")
+        self.header_name = header_name
+        self.extra_headers = dict(extra_headers or {})
+        self.label = label or provider
         self.project = ""
         self.provider = provider
         self.base_url = base_url.rstrip("/")
@@ -61,10 +71,15 @@ class LLMClient:
         self.ssl: Any = None
         if ca_file:
             ctx = ssl.create_default_context()
-            ctx.load_verify_locations(ca_file)
+            ctx.load_verify_locations(os.path.expanduser(ca_file))
             self.ssl = ctx
+        elif not verify_tls:
+            self.ssl = False          # the user chose it for a self-signed company or lab endpoint
 
     async def _authorize(self):
+        if self.token_fn:
+            self.api_key = await self.token_fn()
+            return
         if self.browser:
             from .browser_auth import access, endpoint_ok
             if not endpoint_ok(self.provider, self.base_url):
@@ -85,10 +100,10 @@ class LLMClient:
             raise LLMError("No base URL configured for the AI provider (Settings → AI).")
         # an explicit answer budget: with none, OpenRouter reserves the model's maximum (e.g. 65,536 tokens) and refuses
         # the request with HTTP 402 on accounts that have only a little credit left
-        mt = max_tokens or self.max_tokens or (8192 if self.provider in ("anthropic", "openrouter") else 0)
+        mt = max_tokens or self.max_tokens or (8192 if self.protocol == "anthropic" or self.provider == "openrouter" else 0)
         for attempt in range(3):
             try:
-                if self.provider == "anthropic":
+                if self.protocol == "anthropic":
                     return await self._anthropic(messages, tools, mt or 8192)
                 if on_delta is not None:
                     return await self._openai_stream(messages, tools, mt, on_delta, stop or (lambda: False))
@@ -116,7 +131,8 @@ class LLMClient:
                             continue
                         return self._check(r.status, txt)
             except (aiohttp.ClientConnectionError, _a.TimeoutError) as e:
-                last = LLMError(f"{self.provider} network error: {e}")
+                last = LLMError(f"{self.label} network error: {e}" + (
+                    f" - is the model server running at {self.base_url}?" if re.match(r"https?://(127\.0\.0\.1|localhost|\[::1\])[:/]", self.base_url) else ""))
                 if attempt < 3:
                     await _a.sleep(1.5 * 2 ** attempt)
                     continue
@@ -127,27 +143,37 @@ class LLMClient:
             hint = "sign in again" if self.browser else "check the API key"
             if status == 403:
                 hint = "check project, model and endpoint permissions"
-            raise LLMError(f"{self.provider} HTTP {status}: {hint} for this provider.")
+            raise LLMError(f"{self.label} HTTP {status}: {hint} for this provider.")
         if self.api_key and status >= 400:
             txt = txt.replace(self.api_key, "[redacted]")
         if status == 402:
             hint = ("Add credit at https://openrouter.ai/settings/credits or pick a :free model."
                     if self.provider == "openrouter" else "Check this provider's billing settings.")
-            raise LLMError(f"{self.provider} HTTP 402: not enough credit ({txt[:300]}). {hint}")
+            raise LLMError(f"{self.label} HTTP 402: not enough credit ({txt[:300]}). {hint}")
         if status >= 400:
-            raise LLMError(f"{self.provider} HTTP {status}: {txt[:800]}")
+            raise LLMError(f"{self.label} HTTP {status}: {txt[:800]}")
         try:
             return json.loads(txt)
         except json.JSONDecodeError:
-            raise LLMError(f"Invalid JSON from {self.provider}. Check the API base URL.")
+            raise LLMError(f"Invalid JSON from {self.label}. Check the API base URL.")
 
     # ------------------------------------------------------------------ OpenAI-compatible
+    def _key_headers(self) -> dict:
+        """How the key is sent: Authorization: Bearer, api-key (Azure, many gateways), x-api-key, a named header, none."""
+        if not self.api_key or self.auth == "none":
+            return {}
+        if self.browser:
+            return {"Authorization": f"Bearer {self.api_key}"}
+        if self.auth == "api-key":
+            return {"api-key": self.api_key}
+        if self.auth == "x-api-key":
+            return {"x-api-key": self.api_key}
+        if self.auth == "header" and self.header_name:
+            return {self.header_name: self.api_key}
+        return {"Authorization": f"Bearer {self.api_key}"}
+
     def _oa_headers(self) -> dict:
-        headers = {"Content-Type": "application/json"}
-        if self.api_key and self.provider == "azure" and not self.browser:
-            headers["api-key"] = self.api_key
-        elif self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
+        headers = {"Content-Type": "application/json", **self.extra_headers, **self._key_headers()}
         if self.browser and self.provider == "gemini":
             headers["x-goog-user-project"] = self.project
         if self.provider == "openrouter":
@@ -321,8 +347,8 @@ class LLMClient:
         if tools:
             body["tools"] = [{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]}
                              for t in tools]
-        headers = {"Content-Type": "application/json", "x-api-key": self.api_key or "",
-                   "anthropic-version": "2023-06-01"}
+        headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01", **self.extra_headers,
+                   **self._key_headers()}
         data = await self._post(self.base_url + "/messages", headers, body)
         text, calls, thinking = [], [], []
         for b in data.get("content", []):
@@ -338,8 +364,8 @@ class LLMClient:
     async def list_models(self) -> list[dict]:
         await self._authorize()
         headers = self._oa_headers()
-        if self.provider == "anthropic":
-            headers = {"x-api-key": self.api_key or "", "anthropic-version": "2023-06-01"}
+        if self.protocol == "anthropic":
+            headers = {"anthropic-version": "2023-06-01", **self.extra_headers, **self._key_headers()}
         url = self.base_url + "/models"
         async with self._session() as s:
             async with s.get(url, headers=headers, allow_redirects=False, proxy=self.proxy, ssl=self.ssl) as r:

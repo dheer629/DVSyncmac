@@ -3,7 +3,7 @@
 ## SSH: authentication failed
 - Check username and authentication method in the session. "auto" tries agent, keys in `~/.ssh`, then password.
 - RHEL hosts with PAM often use keyboard-interactive; DVSynq falls back to it automatically when a password is known.
-- Private key in PuTTY `.ppk` format: convert with PuTTYgen → Conversions → Export OpenSSH key.
+- PuTTY `.ppk` keys (version 2 and 3) work as they are: Session settings → SSH → Auth → **Import key…**. "Private key file not found" after importing sessions from another computer: import the key file on this one.
 - Encrypted key: you are asked for the passphrase.
 - Account locked / expired password: log in once with PuTTY to change it.
 

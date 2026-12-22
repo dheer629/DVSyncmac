@@ -1,6 +1,6 @@
 # Screenshots
 
-Every picture is the real app on macOS 15 (Apple silicon), taken by the [automated test run](validation/1.1.31/README.md) with lab accounts.
+The real app on macOS 15 (Apple silicon), taken by the [automated test run](validation/1.1.36/README.md) with lab accounts. The [feature gallery](GALLERY.md) shows every scenario.
 
 ## The DMG: drag DVSynq to Applications
 

@@ -224,6 +224,41 @@ async def run(out: Path):
             hits = await kbq("fileserver6 lock")
             S(r, "agent-learned fix is searchable and ranked first (learned boost)", hits and hits[0]["doc"] == doc, hits[:2])
         await W.step("Learned fixes join the RAG index", s_learned)
+
+        async def s_cheatsheet_kb(r):
+            await W.js("showPanel('docs')")
+            await pg.wait_for_timeout(300)
+            await pg.click("#docs-new-cs")
+            await pg.wait_for_timeout(300)
+            S(r, "New cheat sheet dialog: 'also save to the local RAG folder' is ticked by default", await pg.is_checked("#cs-mem"))
+            await pg.fill("#cs-title", "BRAVO Kubernetes quick reference")
+            await pg.fill("#cs-env", "BRAVO PROD - bravo9-11-k8s2-oidc")
+            await pg.fill("#cs-aud", "On-call engineers")
+            await pg.fill("#cs-items", "## Pods\nkubectl --context bravo9-11-k8s2-oidc -n bravo9-prod-app get pods -o wide :: List pods with their nodes\n"
+                          "## Logs\nkubectl --context bravo9-11-k8s2-oidc -n bravo9-prod-app logs deploy/fileserver6 --tail=200 :: Last 200 log lines")
+            await pg.fill("#cs-tips", "Add --previous to read a crashed container's last run")
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_cheatsheet_dialog.png"))
+            await pg.click(".modal .btn.primary")
+            await pg.wait_for_timeout(1200)
+            made = [d["name"] for d in core.documents() if "BRAVO_Kubernetes_quick_reference" in d["name"] and not d["name"].endswith(".json")]
+            S(r, "cheat sheet saved in Documents (md, html, pdf)", sorted(x.rsplit(".", 1)[1] for x in made) == ["html", "md", "pdf"], made)
+            md = core.kb.user_dir / "Cheatsheets" / "BRAVO Kubernetes quick reference.md"
+            S(r, "Markdown copy filed in the RAG folder kb\\Cheatsheets", md.exists() and "## Logs" in md.read_text(encoding="utf-8"))
+            html = next(x for x in made if x.endswith(".html"))
+            await pg.goto(W.base + f"/api/documents/{html}?inline=1&t={core.token}")
+            await pg.wait_for_timeout(500)
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}b_cheatsheet_html.png"))
+            S(r, "HTML cheat sheet shows sections and commands", "Last 200 log lines" in await pg.inner_text("body"))
+            await pg.goto(link)
+            await pg.wait_for_timeout(900)
+            hits = await kbq("bravo quick reference logs fileserver6")
+            S(r, "Memory search finds the cheat sheet first", hits and hits[0]["doc"].startswith("user:Cheatsheets/"), hits[:2])
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}c_cheatsheet_in_memory.png"))
+            t = await core.agent.tools["create_cheatsheet"].fn(cheatsheet={"title": "DELTA SFTP quick reference", "sections": [{"title": "Sessions", "items": [
+                {"command": "ss -tnp state established '( sport = :22 )'", "description": "Open SFTP sessions"}]}]})
+            S(r, "Brain's create_cheatsheet files it in the RAG folder and returns its Memory id", (t.get("memory") or {}).get("doc", "").startswith("user:Cheatsheets/"), t)
+            S(r, "the Brain-made cheat sheet is searchable right away", core.kb.search("delta sftp quick reference sessions")[0]["doc"] == t["memory"]["doc"])
+        await W.step("User cheat sheets are filed in the RAG folder automatically", s_cheatsheet_kb)
         await b.close()
     stop()
 

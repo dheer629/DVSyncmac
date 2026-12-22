@@ -356,8 +356,8 @@ def scenario(R: Run):
         def xfer(tab, direction, items, dest):
             return json.loads(urllib.request.urlopen(urllib.request.Request(R.base + "/api/transfer", method="POST", headers={"X-DT-Token": core.token, "Content-Type": "application/json"},
                 data=json.dumps({"tab": tab, "direction": direction, "items": items, "dest": dest, "overwrite": True}).encode()), timeout=120).read())
-        r = xfer(R.ops, "upload", [str(big)], "/Users/opsuser")
-        got = subprocess.run(["sudo", "shasum", "-a", "256", "/Users/opsuser/payload ü.bin"], capture_output=True).stdout.decode()
+        r = xfer(R.ops, "upload", [str(big)], "/home/opsuser")
+        got = subprocess.run(["sudo", "shasum", "-a", "256", "/home/opsuser/payload ü.bin"], capture_output=True).stdout.decode()
         ok("6 MB upload over SFTP is identical on the host", want in got, [r, got])
         R.later(f"openSession({json.dumps(core.store.find_session('scp-only')['id'])})")
         time.sleep(0.8)
@@ -367,7 +367,7 @@ def scenario(R: Run):
         R.type(PW, enter=True)
         R.wait(lambda: t.status == "connected", 20)
         (R.dl / "back").mkdir(exist_ok=True)
-        r = xfer(t.id, "download", ["/Users/opsuser/payload ü.bin"], str(R.dl / "back"))
+        r = xfer(t.id, "download", ["/home/opsuser/payload ü.bin"], str(R.dl / "back"))
         f = R.dl / "back" / "payload ü.bin"
         ok("download falls back to SCP when the server has no SFTP", r.get("via", "scp") == "scp" and f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() == want, r)
         js(f"activate({json.dumps(R.ops)}); S.sftp.tab = S.active; S.sftp.path = '.'; showPanel('sftp'); 0")

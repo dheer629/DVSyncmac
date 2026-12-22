@@ -122,3 +122,31 @@ def test_agent_kb_tools_cite_and_read_range(tmp_path):
         await core.shutdown()
         await runner.cleanup()
     run(go())
+
+
+def test_every_mop_is_filed_in_the_rag_folder(tmp_path):
+    from dvsynq.config import Store
+    from dvsynq.server import App
+    core = App(Store(tmp_path))
+    core.kb = KnowledgeBase(tmp_path)          # normally loaded when the server starts
+    mop = {"title": "Restart fileserver6 pods", "environment": "ALPHA PROD", "purpose": "clear a stuck mediation flow",
+           "steps": [{"title": "Restart", "commands": ["kubectl --context alpha9-11-k8s2-oidc -n prod-demo rollout restart deploy/fileserver6"]}]}
+    r = core.create_mop(mop, ["txt"])
+    art = tmp_path / "kb" / "MOP" / "Restart fileserver6 pods.md"
+    assert r["files"] and r["memory"]["path"] == str(art) and r["memory"]["chunks"] >= 1 and not r["memory"]["replaced"]
+    hit = core.kb.search("restart fileserver6 rollout")[0]
+    assert hit["doc"] == "user:MOP/Restart fileserver6 pods.md" and "rollout restart deploy/fileserver6" in core.kb.read(hit["doc"])
+    # the same MOP again replaces its article; another site keeps its own
+    mop["steps"][0]["commands"] = ["kubectl -n prod-demo delete pod fileserver6-0"]
+    assert core.create_mop(mop, ["txt"])["memory"]["replaced"]
+    assert "rollout restart" not in art.read_text(encoding="utf-8") and "delete pod fileserver6-0" in art.read_text(encoding="utf-8")
+    other = core.create_mop(dict(mop, environment="BRAVO PROD"), ["txt"])["memory"]
+    assert other["path"].endswith("Restart fileserver6 pods 2.md") and "ALPHA PROD" in art.read_text(encoding="utf-8")
+    # an article the user edited is never overwritten
+    art.write_text(art.read_text(encoding="utf-8").replace("ALPHA PROD", "ALPHA PROD (checked by me)", 1), encoding="utf-8")
+    assert core.create_mop(mop, ["txt"])["memory"]["path"].endswith(" 3.md") and "checked by me" in art.read_text(encoding="utf-8")
+    # off per MOP, off in settings
+    n = len(list(art.parent.glob("*.md")))
+    assert core.create_mop(dict(mop, title="Private"), ["txt"], memory=False)["memory"] is None
+    core.store.update_settings({"mop_to_memory": False})
+    assert core.create_mop(dict(mop, title="Private 2"), ["txt"])["memory"] is None and len(list(art.parent.glob("*.md"))) == n

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import posixpath
 import shlex
+import calendar
 import time
 
 
@@ -104,27 +105,46 @@ def get(transport, remote_path: str, write) -> tuple[str, int]:
         ch.close()
 
 
+# GNU ls prints epoch times. macOS / BSD have -T instead. Anything else (BusyBox, AIX) gets a listing without exact times.
+LS = ("export LC_ALL=C TZ=UTC; if ls -d --time-style=+%s . >/dev/null 2>&1; then ls -la --time-style=+%s; "
+      "elif ls -dT . >/dev/null 2>&1; then echo @bsd; ls -lanT; else echo @plain; ls -la; fi")
+
+
 def listdir(transport, path: str) -> dict:
     """Directory listing without SFTP (ls over exec). Returns {path, entries} like the SFTP listing."""
     p = path or "."
-    code, out, err, _ = transport.exec(f"cd -- {_q(p)} && pwd && LC_ALL=C ls -la --time-style=+%s", 30)
+    code, out, err, _ = transport.exec(f"cd -- {_q(p)} && pwd && {LS}", 30)
     if code != 0:
         raise SCPError((err or out).decode("utf-8", "replace").strip() or f"cannot list {p}")
     lines = out.decode("utf-8", "replace").splitlines()
-    cwd, ents = lines[0].strip(), []
+    cwd, ents, style = lines[0].strip(), [], ""
     for ln in lines[1:]:
-        parts = ln.split(None, 6)
-        if len(parts) < 7 or ln.startswith("total "):
+        if ln in ("@bsd", "@plain"):
+            style = ln
             continue
-        mode, _n, _u, _g, size, mtime, name = parts
+        n = {"": 6, "@bsd": 9, "@plain": 8}[style]            # columns before the name
+        parts = ln.split(None, n)
+        if len(parts) <= n or ln.startswith("total "):
+            continue
+        mode, size, name = parts[0], parts[4], parts[-1]
+        mtime = "?" if style == "@plain" else parts[5]
+        if style == "@bsd":                                   # Dec 22 13:07:12 2026
+            try:
+                mtime = calendar.timegm(time.strptime(" ".join(parts[5:9]), "%b %d %H:%M:%S %Y"))
+            except ValueError:
+                mtime = "?"
         if " -> " in name and mode.startswith("l"):
             name = name.split(" -> ", 1)[0]
         if name in (".", ".."):
             continue
         try:
-            size_i, mt = int(size), float(mtime)
+            size_i = int(size)
         except ValueError:
-            size_i, mt = 0, time.time()
+            size_i = 0
+        try:
+            mt = float(mtime)
+        except ValueError:
+            mt = time.time()
         ents.append({"name": name, "dir": mode.startswith("d"), "link": mode.startswith("l"), "size": size_i,
                      "mtime": mt, "mode": mode[:10]})
     ents.sort(key=lambda x: (not x["dir"], x["name"].lower()))

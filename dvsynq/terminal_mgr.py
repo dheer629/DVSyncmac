@@ -694,6 +694,8 @@ class TabManager:
                 self._drop_preauth(tab)
                 tab.preauth = (e.client, e.username)
             tab.reason = str(e)
+            if getattr(e, "note", ""):
+                tab.ingest(f"\x1b[33m[DVSynq] {e.note}\x1b[0m\r\n".encode())
             self._status(tab, "need_password", str(e))
             self.emit({"t": "need_password", "tab": tab.id, "reason": str(e), "session": tab.session.get("name"), "inline": True})
             return "need_password"

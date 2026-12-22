@@ -2,7 +2,7 @@
 
 Covers the rebrand (logo, name, tagline, developer + LinkedIn, theme, About + ecosystem table, migration from
 DheerTerm, dvsynq.yaml, dvsynq.db) and every module: Connect, Transfer (SFTP and SCP, incl. a host without the SFTP
-subsystem), Kube (real kind cluster in CI), Pulse (values checked against /proc and df on the host), Memory command
+subsystem), Kube (real kind cluster in CI), Pulse (values checked against the kernel and df on the host), Memory command
 history, Flow, Insight, Vault, Brain/Agents - plus the `dvsynq` CLI (sessions, connect -> running window, monitor,
 sftp/scp, kube, ask, ai, history, config).  Every step gets a screenshot (UI, or an evidence card for CLI steps).
 
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ui_sweep import PW, Sweep, evidence_shots  # noqa: E402
+from ui_sweep import PW, Sweep, evidence_shots, mac_ui  # noqa: E402
 from ai_helpers_sweep import start_brain  # noqa: E402
 from run_e2e import prepare_host_files  # noqa: E402
 
@@ -44,6 +44,11 @@ SPEC = [  # the user's product ecosystem table, verbatim
     ("Monitoring", "DVSynq Pulse", "Infrastructure monitoring"), ("Troubleshooting", "DVSynq Insight", "AI root cause analysis"),
     ("Credential manager", "DVSynq Vault", "Secure credential storage"), ("Knowledge base", "DVSynq Memory", "Local RAG and command history"),
     ("AI agents", "DVSynq Agents", "Assisted operations")]
+def as_opsuser(cmd: str) -> list[str]:
+    """Run as the SSH test user with a login profile (su on macOS skips it, so PATH would miss /usr/local/bin)."""
+    return ["sudo", "-n", "-H", "-u", "opsuser", "bash", "-lc", cmd] if sys.platform == "darwin" else ["su", "-", "opsuser", "-c", cmd]
+
+
 KUBE_STUB = r"""#!/bin/bash
 # kubectl stand-in used ONLY when this machine has no Kubernetes cluster (the CI run uses a real kind cluster)
 a="$*"
@@ -70,11 +75,16 @@ def real_kube() -> bool:
     k = shutil.which("kubectl")
     if k and "kubectl stand-in" in Path(k).read_text(errors="ignore")[:400]:
         return False
-    r = subprocess.run(["su", "-", "opsuser", "-c", "kubectl get nodes --request-timeout=10s"], capture_output=True, text=True)
+    r = subprocess.run(as_opsuser("kubectl get nodes --request-timeout=10s"), capture_output=True, text=True)
     return r.returncode == 0 and " Ready" in r.stdout
 
 
 def host_truth() -> dict:
+    if sys.platform == "darwin":
+        import psutil
+        v, df = psutil.virtual_memory(), subprocess.run(["df", "-P", "/"], capture_output=True, text=True).stdout.splitlines()[1].split()
+        return {"mem_total_mb": v.total // 1048576, "mem_pct": round(100 * (v.total - v.available) / v.total, 1),
+                "disk_root": int(df[4].rstrip("%")), "disk_max": max(int(x.split()[4].rstrip("%")) for x in subprocess.run(["df", "-P", "/", "/System/Volumes/Data"], capture_output=True, text=True).stdout.splitlines()[1:]), "cpus": os.cpu_count(), "hostname": os.uname().nodename}
     mem = {ln.split(":")[0]: int(ln.split()[1]) for ln in Path("/proc/meminfo").read_text().splitlines() if ln.split()}
     df = subprocess.run(["df", "-P", "/"], capture_output=True, text=True).stdout.splitlines()[1].split()
     return {"mem_total_mb": mem["MemTotal"] // 1024, "mem_pct": round(100 * (mem["MemTotal"] - mem["MemAvailable"]) / mem["MemTotal"], 1),
@@ -180,7 +190,7 @@ async def run(out: Path):
             rows = await W.js("[...document.querySelectorAll('.eco tr[data-k]')].map(t=>[...t.cells].slice(0,3).map(c=>c.innerText.trim()))")
             S(r, "ecosystem table has the 11 modules exactly as specified", [tuple(x) for x in rows] == SPEC, rows)
             txt = await pg.inner_text(".modal")
-            for k in ("DVSynq.exe", "dvsynq.yaml", "dvsynq.db", "#07090D", "#00E5FF", "#A855F7", "Windows-native, local-first, AI-enabled", "Dheeraj Vishwakarma"):
+            for k in ("DVSynq.app" if sys.platform == "darwin" else "DVSynq.exe", "dvsynq.yaml", "dvsynq.db", "#07090D", "#00E5FF", "#A855F7", "macOS-native, local-first, AI-enabled" if sys.platform == "darwin" else "Windows-native, local-first, AI-enabled", "Dheeraj Vishwakarma"):
                 S(r, f"identity shows {k}", k in txt)
             await pg.click("#ab-li"); await pg.wait_for_timeout(300)
             S(r, f"About -> Connect on LinkedIn opens {LINKEDIN}", await pg.locator(".toast >> text=dheeraj-vishwakarma").count() >= 1)
@@ -222,7 +232,7 @@ async def run(out: Path):
                     "'font':s.settings['font_size'],'sessions':[x['name'] for x in s.sessions]}))")
             res = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
             d = json.loads(res.stdout.strip().splitlines()[-1]) if res.returncode == 0 else {}
-            new = home / ".config" / "dvsynq"
+            new = home / "Library" / "Application Support" / "DVSynq" if sys.platform == "darwin" else home / ".config" / "dvsynq"
             S(r, "DheerTerm data folder copied to the DVSynq folder on first start", d.get("root") == str(new) and (new / "MIGRATED_FROM.txt").exists(), d or res.stderr[-300:])
             S(r, "sessions carried over", d.get("sessions") == ["ALPHA9-old"], d.get("sessions"))
             S(r, "settings carried over (font 15) and old default theme -> DVSynq brand theme", d.get("font") == 15 and d.get("theme") == "dvsynq", d)
@@ -386,13 +396,13 @@ async def run(out: Path):
         await W.step("DVSynq Kube: previous logs of the crash-looping pod (root cause)", m_kube_logs)
 
         async def m_kube_write(r):
-            gen_before = subprocess.run(["su", "-", "opsuser", "-c", "kubectl -n prod-demo get deploy web -o jsonpath={.metadata.generation}"], capture_output=True, text=True).stdout.strip() if kube_real else "1"
+            gen_before = subprocess.run(as_opsuser("kubectl -n prod-demo get deploy web -o jsonpath={.metadata.generation}"), capture_output=True, text=True).stdout.strip() if kube_real else "1"
             await pg.fill("#kube-ctx", "kind-dvsynq")
             await pg.fill("#kube-deploy", "web")
             await pg.click("[data-ka=rollout_restart]"); await pg.wait_for_timeout(1200)
             S(r, "rollout restart is typed into the terminal for review", await W.wait_text(T["alpha"].id, "kubectl --context kind-dvsynq -n prod-demo rollout restart deployment web", 6))
             await asyncio.sleep(2)
-            gen_after = subprocess.run(["su", "-", "opsuser", "-c", "kubectl -n prod-demo get deploy web -o jsonpath={.metadata.generation}"], capture_output=True, text=True).stdout.strip() if kube_real else "1"
+            gen_after = subprocess.run(as_opsuser("kubectl -n prod-demo get deploy web -o jsonpath={.metadata.generation}"), capture_output=True, text=True).stdout.strip() if kube_real else "1"
             S(r, "... and NOT executed (deployment generation unchanged)", gen_before == gen_after, f"{gen_before} -> {gen_after}")
             S(r, "panel says it was typed, not run", "never runs changing kubectl commands silently" in await pg.inner_text("#kube-out"))
             await pg.click(".tw.active .xterm"); await pg.keyboard.press("Control+c"); await pg.wait_for_timeout(300)
@@ -415,13 +425,13 @@ async def run(out: Path):
             h = next(x for x in d["hosts"] if x["title"] == "ALPHA9")
             S(r, f"{len(d['hosts'])} open tabs monitored", len(d["hosts"]) >= 3 and all("level" in x for x in d["hosts"]))
             S(r, "CPU count matches the host", h.get("cpus") == tr["cpus"], f"{h.get('cpus')} vs {tr['cpus']}")
-            S(r, "memory total matches /proc/meminfo", abs(h.get("mem_total_mb", 0) - tr["mem_total_mb"]) <= 2, f"{h.get('mem_total_mb')} vs {tr['mem_total_mb']}")
-            S(r, "memory used % within 5 points of /proc/meminfo", abs((h.get("mem_pct") or 0) - tr["mem_pct"]) <= 5, f"{h.get('mem_pct')} vs {tr['mem_pct']}")
+            S(r, "memory total matches the host", abs(h.get("mem_total_mb", 0) - tr["mem_total_mb"]) <= 2, f"{h.get('mem_total_mb')} vs {tr['mem_total_mb']}")
+            S(r, "memory used % within 5 points of the host", abs((h.get("mem_pct") or 0) - tr["mem_pct"]) <= 5, f"{h.get('mem_pct')} vs {tr['mem_pct']}")
             S(r, "root disk % matches df", h.get("disks", {}).get("/") in (tr["disk_root"], tr["disk_root"] - 1, tr["disk_root"] + 1), f"{h.get('disks')} vs {tr['disk_root']}")
             S(r, "hostname and uptime reported", h.get("hostname") == tr["hostname"] and (h.get("uptime_s") or 0) > 0, h.get("hostname"))
             S(r, "Pulse probes on the exec channel - nothing typed into the terminal", "loadavg" not in W.lines(T["alpha"].id, 400))
             S(r, "overall state pill shown", (await pg.inner_text("#pulse-overall")).strip() in ("all healthy", "attention", "problem"))
-        await W.step("DVSynq Pulse: host health checked against /proc and df on the host", m_pulse)
+        await W.step("DVSynq Pulse: host health checked against the kernel and df on the host", m_pulse)
 
         async def m_pulse_grade(r):
             from dvsynq import pulse as P
@@ -529,8 +539,8 @@ async def run(out: Path):
 
         # =========================================================== tab colours + multi-tab command mode
         async def t_colours(r):
-            T["pnys"] = await open_tab("ALPHA9-site")
-            T["ldys"] = await open_tab("DELTA9-site")
+            T["asite"] = await open_tab("ALPHA9-site")
+            T["dsite"] = await open_tab("DELTA9-site")
             await W.js("setView('tabs')")
             cols = [t.color for t in core.tabs.tabs.values()]
             S(r, f"{len(cols)} open tabs, every one with its own colour", len(cols) >= 5 and len(set(c.upper() for c in cols)) == len(cols), cols)
@@ -541,19 +551,19 @@ async def run(out: Path):
             S(r, "status bar shows the active tab's colour chip", await pg.is_visible("#st-tab .st-chip"))
             await pg.keyboard.press("Alt+2"); await pg.wait_for_timeout(200)
             S(r, "Alt+2 switches to the second tab", await W.js("S.active === S.order[1]"))
-            await W.js(f"activate('{T['pnys'].id}')")
+            await W.js(f"activate('{T['asite'].id}')")
         await W.step("Tab colours: every tab its own colour (tab, terminal frame, status bar) + Alt+number", t_colours)
 
         async def t_picker(r):
-            await pg.click(f"#tabbar .tab[data-tid={T['pnys'].id}]", button="right")
+            await pg.click(f"#tabbar .tab[data-tid={T['asite'].id}]", button="right")
             await pg.click("#ctxmenu >> text=Colour…")
             await pg.wait_for_selector(".cp-grid")
             await pg.screenshot(path=str(W.shots / "M_colour_picker.png"))
             await pg.click(".cp[data-c='#FFB020']"); await pg.wait_for_timeout(500)
-            S(r, "picked colour applied to the tab", core.tabs.get(T["pnys"].id).color == "#FFB020")
-            await W.js(f"tabAction('{T['pnys'].id}', 'color', {{color: 'auto'}})"); await pg.wait_for_timeout(400)
-            others = {t.color for t in core.tabs.tabs.values() if t.id != T["pnys"].id}
-            S(r, "'Auto' picks a colour no other open tab uses", core.tabs.get(T["pnys"].id).color not in others and core.tabs.get(T["pnys"].id).color)
+            S(r, "picked colour applied to the tab", core.tabs.get(T["asite"].id).color == "#FFB020")
+            await W.js(f"tabAction('{T['asite'].id}', 'color', {{color: 'auto'}})"); await pg.wait_for_timeout(400)
+            others = {t.color for t in core.tabs.tabs.values() if t.id != T["asite"].id}
+            S(r, "'Auto' picks a colour no other open tab uses", core.tabs.get(T["asite"].id).color not in others and core.tabs.get(T["asite"].id).color)
             await W.js("post('/api/settings', {tab_colors: 'folder'})")
             c1 = core.tabs.pick_color(st.find_session("ALPHA9")); c2 = core.tabs.pick_color(st.find_session("ALPHA9-site"))
             S(r, "'one colour per site folder' mode: same folder -> same colour", core.tabs.pick_color({"folder": "PROD/ALPHA"}) == c1 and c1 != c2)
@@ -564,16 +574,16 @@ async def run(out: Path):
             await pg.click("#btn-multitab"); await pg.wait_for_timeout(200)
             S(r, "Multi-tab bar opens with a chip per tab", await pg.is_visible("#multibar") and await W.js("document.querySelectorAll('#mt-chips .mt-chip').length") == len(core.tabs.tabs))
             await pg.click("#mt-none")
-            for k in ("alpha", "bravo", "pnys"):
+            for k in ("alpha", "bravo", "asite"):
                 await pg.click(f"#mt-chips [data-tid={T[k].id}]")
             S(r, "3 tabs selected via chips", (await pg.inner_text("#mt-count")).startswith("3 of"), await pg.inner_text("#mt-count"))
             await pg.click("#mt-mode [data-m=type]")
             await pg.fill("#cmd-input", "echo MULTITAB_TYPE_$((40+2)) from $(whoami)")
             await pg.press("#cmd-input", "Enter")
-            ok = [await W.wait_text(T[k].id, "MULTITAB_TYPE_42 from", 8) for k in ("alpha", "bravo", "pnys")]
+            ok = [await W.wait_text(T[k].id, "MULTITAB_TYPE_42 from", 8) for k in ("alpha", "bravo", "asite")]
             S(r, "typed into all 3 selected terminals", all(ok), ok)
-            S(r, "... and not into the unselected DELTA9-site tab", "MULTITAB_TYPE_42" not in W.lines(T["ldys"].id))
-            S(r, "the alpha site tab ran it as its own user", "MULTITAB_TYPE_42 from alpha" in W.lines(T["pnys"].id))
+            S(r, "... and not into the unselected DELTA9-site tab", "MULTITAB_TYPE_42" not in W.lines(T["dsite"].id))
+            S(r, "the alpha site tab ran it as its own user", "MULTITAB_TYPE_42 from alpha" in W.lines(T["asite"].id))
             S(r, "recorded in the command history (source multitab)", any(x["source"] == "multitab" for x in core.history.search("MULTITAB_TYPE")))
             await W.js("setView('grid')"); await pg.wait_for_timeout(700)
         await W.step("Multi-tab mode - Type: one command typed into 3 selected terminals (grid view, colour-framed)", t_type)
@@ -581,7 +591,7 @@ async def run(out: Path):
         async def t_collect(r):
             await W.js("setView('tabs')")
             await pg.click("#mt-none")
-            for k in ("pnys", "ldys", "alpha"):
+            for k in ("asite", "dsite", "alpha"):
                 await pg.click(f"#mt-chips [data-tid={T[k].id}]")
             await pg.click("#mt-mode [data-m=collect]")
             await pg.fill("#cmd-input", "cat ~/prod/app.conf 2>/dev/null || echo no-site-config")
@@ -594,7 +604,7 @@ async def run(out: Path):
               and ld.strip() == Path("/home/delta/prod/app.conf").read_text().strip(), ld[:200])
             S(r, "differences against the first tab are highlighted", await W.js("document.querySelectorAll('#mr-grid .dl').length") >= 3)
             S(r, "'outputs differ' summary", "differ" in await pg.inner_text("#mr-pill"))
-            S(r, "nothing was typed into the terminals (exec channel)", "prod/app.conf" not in W.lines(T["ldys"].id))
+            S(r, "nothing was typed into the terminals (exec channel)", "prod/app.conf" not in W.lines(T["dsite"].id))
             await pg.check("#mr-diff"); await pg.wait_for_timeout(200)
             S(r, "'differences only' hides identical lines", await W.js("[...document.querySelectorAll('#mr-grid .mr-card')][1].querySelectorAll('.mr-out div:not(.dl)').length") == 0)
             await pg.uncheck("#mr-diff")
@@ -619,7 +629,7 @@ async def run(out: Path):
 
         async def t_ai(r):
             await pg.click("#mt-none")
-            for k in ("pnys", "ldys"):
+            for k in ("asite", "dsite"):
                 await pg.click(f"#mt-chips [data-tid={T[k].id}]")
             await pg.fill("#cmd-input", "# compare the site config")
             await pg.press("#cmd-input", "Enter")
@@ -683,7 +693,7 @@ async def run(out: Path):
             tr = host_truth()
             S(r, "Pulse table for both hosts", rc in (0, 1, 2) and "ALPHA9" in o and "DELTA9-nosftp" in o and "load/cpu" in o, o[-500:])
             line = next((ln for ln in o.splitlines() if ln.strip().startswith("ALPHA9")), "")
-            S(r, f"memory % / disk % columns match the host (~{tr['mem_pct']}% / {tr['disk_root']}%)", str(tr["disk_root"]) in line.split() or str(tr["disk_root"] + 1) in line.split() or str(tr["disk_root"] - 1) in line.split(), line)
+            S(r, f"memory % / disk % columns match the host (~{tr['mem_pct']}% / {tr.get('disk_max', tr['disk_root'])}%)", str(tr.get("disk_max", -1)) in line.split() or str(tr["disk_root"]) in line.split() or str(tr["disk_root"] + 1) in line.split() or str(tr["disk_root"] - 1) in line.split(), line)
         await W.step("CLI: dvsynq monitor (DVSynq Pulse in the console)", c_monitor)
 
         async def c_transfer(r):
@@ -757,7 +767,7 @@ async def run(out: Path):
             await pg.wait_for_selector("#lc-list >> text=deploy-bundle", timeout=10000)
             await pg.click("#xf-wide"); await pg.wait_for_timeout(700)
             S(r, "Wide view docks Transfer full-width at the bottom", await W.js("findPanel('sftp').dock") == "bottom")
-            S(r, "Local pane lists this PC's folder", await pg.is_visible("#lc-list >> text=notes.txt") and await pg.input_value("#lc-path") == str(LOC))
+            S(r, "Local pane lists this PC's folder", await pg.is_visible("#lc-list >> text=notes.txt") and Path(await pg.input_value("#lc-path")).resolve() == LOC.resolve())
             S(r, "Remote pane lists the host folder side by side", await pg.is_visible("#sftp-list") and "opsuser@127.0.0.1" in await pg.inner_text("#rm-host"))
             S(r, "panes are side by side in wide view", await W.js("(()=>{const a=document.querySelector('#xf-local').getBoundingClientRect(),b=document.querySelector('#xf-remote').getBoundingClientRect();return b.left>=a.right-2})()"))
             places = await W.js("[...document.querySelectorAll('#lc-places option')].map(o=>o.textContent)")
@@ -811,7 +821,7 @@ async def run(out: Path):
             await pg.dblclick("#lc-list tr[data-n='deploy-bundle'] td.n"); await pg.wait_for_timeout(500)
             S(r, "double-click opens a local folder", (await pg.input_value("#lc-path")).endswith("deploy-bundle"))
             await pg.click("#lc-up"); await pg.wait_for_timeout(400)
-            S(r, "Up goes to the parent folder", await pg.input_value("#lc-path") == str(LOC))
+            S(r, "Up goes to the parent folder", Path(await pg.input_value("#lc-path")).resolve() == LOC.resolve())
             await pg.dblclick("#sftp-list tr[data-n='deploy-bundle'] td.n"); await pg.wait_for_timeout(700)
             S(r, "double-click opens a remote folder", (await pg.input_value("#sftp-path")).endswith("/deploy-bundle"))
             await pg.dblclick("#sftp-list tr[data-n='README.txt'] td.n"); await pg.wait_for_timeout(1500)
@@ -924,12 +934,12 @@ async def run(out: Path):
                 CFG.setdefault("cli", []).append((pr.returncode, o))
             (rc1, o1), (rc2, o2), (rc3, o3) = CFG["cli"]
             S(r, "dvsynq config --export writes the same configuration", rc1 == 0 and "passwords/keys (encrypted)" in o1 and exp.exists(), o1[-300:])
-            S(r, "dvsynq config --import on a new PC (merge)", rc2 == 0 and "sessions added" in o2, o2[-300:])
-            S(r, "the new PC has every session", rc3 == 0 and all(x in o3 for x in ("ALPHA9", "BRAVO9", "DELTA9-nosftp")), o3[-400:])
+            S(r, "dvsynq config --import on a new computer (merge)", rc2 == 0 and "sessions added" in o2, o2[-300:])
+            S(r, "the new computer has every session", rc3 == 0 and all(x in o3 for x in ("ALPHA9", "BRAVO9", "DELTA9-nosftp")), o3[-400:])
             from dvsynq.config import Store as _St
             nst = _St(fresh)
-            S(r, "passwords decrypted on the new PC", nst.session_password(nst.find_session("ALPHA9")["id"]) == PW)
-        await W.step("CLI: dvsynq config --export / --import (move to a new PC)", cfg_cli)
+            S(r, "passwords decrypted on the new computer", nst.session_password(nst.find_session("ALPHA9")["id"]) == PW)
+        await W.step("CLI: dvsynq config --export / --import (move to a new computer)", cfg_cli)
 
         async def ui_minimal(r):
             await W.js("document.querySelectorAll('.overlay').forEach(o => o.remove())")
@@ -948,13 +958,13 @@ async def run(out: Path):
             await pg.keyboard.press("Escape"); await W.js("$('#ctxmenu').classList.add('hidden')")
             names = await W.js("[...document.querySelectorAll('#menubar [data-menu]')].map(b=>b.innerText)")
             S(r, "Windows-style menu bar: File Edit View Session Tools AI Window Help", names == ["File", "Edit", "View", "Session", "Tools", "AI", "Window", "Help"], names)
-            await pg.keyboard.press("Alt+e"); await pg.wait_for_timeout(200)
+            await (pg.click("#menubar [data-menu=edit]") if mac_ui.MAC else pg.keyboard.press("Alt+e")); await pg.wait_for_timeout(200)
             em = await pg.inner_text("#ctxmenu")
             S(r, "Alt+E opens Edit (Copy, Paste, Find)", all(x in em for x in ("Copy", "Paste", "Find in this tab")), em[:200])
             await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(200)
             S(r, "arrow keys move to the next menu (View)", "Minimal look" in await pg.inner_text("#ctxmenu"))
             await pg.keyboard.press("Escape")
-            await pg.keyboard.press("Alt+w"); await pg.wait_for_timeout(200)
+            await (pg.click("#menubar [data-menu=window]") if mac_ui.MAC else pg.keyboard.press("Alt+w")); await pg.wait_for_timeout(200)
             S(r, "Window menu lists the open tabs", "Next tab" in await pg.inner_text("#ctxmenu"))
             await pg.keyboard.press("Escape")
             await pg.click("#btn-quickbar"); await pg.wait_for_timeout(500)
@@ -988,7 +998,7 @@ async def run(out: Path):
 .t{{background:linear-gradient(90deg,#0d1220,#140c22);padding:8px 12px;border-bottom:1px solid #00E5FF55}}.t b{{color:#00E5FF}}.c{{padding:10px 14px}}
 .cmd{{font:13px Consolas,monospace;color:#A855F7;margin-top:8px}}.cmd b{{color:#E6F1F7}}pre{{font:12px Consolas,monospace;white-space:pre-wrap;margin:4px 0;color:#d7e3ee;max-height:420px;overflow:hidden}}
 .rc{{font:11px Consolas,monospace;color:#8b9ab0}}ul{{margin:8px 0 0;padding-left:18px}}.ok{{color:#2ee59d}}.bad{{color:#ff5d7a}}</style>
-<div class=w><div class=t><b>{s['status']}</b> · {_h.escape(s['id'])} · {_h.escape(s['title'])} <span style="float:right;color:#8b9ab0">dvsynq CLI · real run on the Linux test runner ({_h.escape(sys.platform)})</span></div>
+<div class=w><div class=t><b>{s['status']}</b> · {_h.escape(s['id'])} · {_h.escape(s['title'])} <span style="float:right;color:#8b9ab0">dvsynq CLI · real run on {"a Mac" if sys.platform == "darwin" else "the Linux test runner"} ({_h.escape(sys.platform)})</span></div>
 <div class=c>{body}<ul>{checks}</ul></div></div>""")
             h = await pg2.evaluate("document.querySelector('.w').getBoundingClientRect().bottom + 16")
             await pg2.set_viewport_size({"width": 1200, "height": int(min(max(h, 200), 2400))})

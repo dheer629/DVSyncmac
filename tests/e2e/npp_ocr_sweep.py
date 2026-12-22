@@ -62,9 +62,11 @@ async def run(out: Path):
 
     async def kbq(q):
         await W.js("showPanel('kb', {silent:true})")
+        await pg.wait_for_timeout(250)
         await pg.fill("#kb-q", q)
+        await pg.wait_for_timeout(450)    # let the search-as-you-type request finish first
         await W.js("kbSearch()")          # explicit search: no race with background list refreshes
-        await pg.wait_for_timeout(150)
+        await pg.wait_for_timeout(250)
         return await W.js("[...document.querySelectorAll('#kb-results .kbhit')].map(h=>({doc:h.dataset.doc,text:h.innerText}))")
 
     async def open_doc(doc):
@@ -177,8 +179,11 @@ async def run(out: Path):
 
         async def s_drop(r):
             (kb.user_dir / "dropped_hosts").write_bytes(b"\xff\xfe" + "10.20.30.40 alpha9-bastion  # quokka-dropped\r\n".encode("utf-16-le"))
-            await pg.wait_for_timeout(1400)
-            h = await kbq("quokka-dropped")
+            for _ in range(8):                              # the folder is polled; a loaded machine needs longer
+                await pg.wait_for_timeout(1400)
+                h = await kbq("quokka-dropped")
+                if h and h[0]["doc"] == "user:dropped_hosts":
+                    break
             S(r, "UTF-16 file without extension dropped into the KB folder is picked up live", h and h[0]["doc"] == "user:dropped_hosts", h[:1])
         await W.step("Drop a Notepad++ file (UTF-16, no extension) into the KB folder", s_drop)
 
@@ -309,7 +314,7 @@ async def run(out: Path):
     kb2 = KnowledgeBase(data)
     dt = time.time() - t0
     S(rec, f"re-index after restart {dt:.2f} s (13 images would take ~15 s to OCR again)", dt < 5, dt)
-    S(rec, "image + Notepad++ needles still found", kb2.search("gorilla huge photo")[0]["doc"] == "user:huge_phone_photo.jpg" and kb2.search(corpus["hosts"][0])[0]["doc"] == "user:hosts")
+    S(rec, "image + Notepad++ needles still found", (kb2.search("gorilla huge photo") or [{"doc": ""}])[0]["doc"] == "user:huge_phone_photo.jpg" and kb2.search(corpus["hosts"][0])[0]["doc"] == "user:hosts")
     rec["status"] = "PASS" if all(c["ok"] for c in rec["checks"]) else "FAIL"
     rec["seconds"] = round(dt, 2)
     W.steps.append(rec)

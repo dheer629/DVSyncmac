@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import mac_ui  # noqa: E402,F401  (Mac keys, labels and WebKit)
 from run_e2e import jwt_token, make_fixtures, prepare_host_files  # noqa: E402
 
 from dvsynq import nettools  # noqa: E402
@@ -88,6 +89,7 @@ class Sweep:
     async def step(self, title: str, fn, shot: bool = True):
         self.n += 1
         sid = f"S{self.n:02d}"
+        title = mac_ui.report(title)
         rec = {"id": sid, "title": title, "status": "FAIL", "checks": [], "shot": None}
         t0 = time.time()
         print(f"[{sid}] {title}", flush=True)
@@ -111,7 +113,7 @@ class Sweep:
 
     @staticmethod
     def chk(rec, name, ok, ev=""):
-        rec["checks"].append({"name": name, "ok": bool(ok), "evidence": str(ev)[:400]})
+        rec["checks"].append({"name": mac_ui.report(name), "ok": bool(ok), "evidence": str(ev)[:400]})
         return bool(ok)
 
     # ---------------------------------------------------------------- helpers
@@ -468,9 +470,16 @@ async def run(out: Path):
             S(r, "Replace all edits only the copy", "replaced" in await pg.input_value("#search-copy")
               and await W.js("bufferText(S.tabs.get(S.active)).includes('mismatch')"))
             await pg.keyboard.press("Control+z")
+            if mac_ui.MAC and not mac_ui.DARWIN:
+                await pg.evaluate("document.execCommand('undo')")       # Chrome on Linux has no Command+Z
             S(r, "Undo restores the copy", "mismatch" in await pg.input_value("#search-copy"))
-            await pg.keyboard.press("Escape")
-            await pg.keyboard.press("Escape")
+            focus = await W.js("(a=>a.tagName+'#'+a.id+' in dialog: '+!!a.closest('.overlay'))(document.activeElement)")
+            for _ in range(2):              # find bar, then dialog; one more Esc would go to the shell as a Meta prefix
+                if await W.js("!!document.querySelector('#modal-root .overlay')"):
+                    await pg.keyboard.press("Escape")
+                    await pg.wait_for_timeout(200)
+            S(r, "Esc closes the find bar, then the dialog", not await W.js("!!document.querySelector('#modal-root .overlay')"), focus)
+            await W.js("document.querySelectorAll('#modal-root .overlay [data-close]').forEach(b=>b.click())")
         await W.step("Windows search shortcuts in a terminal and scratch copy", s_windows_search)
 
         async def s_find(r):
@@ -659,7 +668,7 @@ async def run(out: Path):
             await pg.click(".mf >> text=Save & Run")
             await pg.wait_for_function("document.querySelector('#sc-out').textContent.includes('finished')", timeout=40000)
             t = await pg.inner_text("#sc-out")
-            S(r, "Python script opened a session and ran a real command", "SCRIPT_RESULT opsuser Linux" in t, t)
+            S(r, "Python script opened a session and ran a real command", f"SCRIPT_RESULT opsuser {os.uname().sysname}" in t, t)
         await W.step("SecureCRT-style Python script (dt API)", s_scripts)
 
         async def s_layout(r):
@@ -711,8 +720,19 @@ async def run(out: Path):
             S(r, "Notepad++ txt (CRLF) with literal commands", b"\r\n" in txt and b"alpha9-prod-app-1152 delete pod" in txt)
             S(r, "native PDF valid", pdf.startswith(b"%PDF") and b"%%EOF" in pdf[-20:])
             S(r, "html + md also written", any(docs.glob("*.html")) and any(docs.glob("*.md")))
+            art = data / "kb" / "MOP" / "Recover fileserver6 quota.md"
+            S(r, "the MOP is also filed in the local RAG folder (kb/MOP)", art.exists() and "delete pod app-fm-fileserver6-0" in art.read_text(encoding="utf-8"))
             shutil.copytree(docs, out / "documents", dirs_exist_ok=True)
         await W.step("MOP generator (txt / pdf / html / md) + Documents panel", s_mop)
+
+        async def s_mop_memory(r):
+            await W.js("showPanel('kb')")
+            await pg.fill("#kb-q", "restart fileserver6 quota ftp")
+            await pg.press("#kb-q", "Enter")
+            await pg.wait_for_selector("text=Recover fileserver6 quota.md", timeout=10000)
+            hits = core.kb.search("recover fileserver6 quota")
+            S(r, "Memory finds the new MOP at once, no upload needed", any(h["doc"] == "user:MOP/Recover fileserver6 quota.md" for h in hits[:3]), hits[:1])
+        await W.step("A new MOP is searchable in Memory (automatic RAG folder)", s_mop_memory)
 
         async def s_attach(r):
             await W.js("showPanel('agent')")
@@ -739,12 +759,12 @@ async def run(out: Path):
             await W.close_modal()
             await pg.click(".tw.active .xterm")
             await pg.keyboard.press("Control+Shift+P")
-            await pg.keyboard.type("theme windows dark")
+            await pg.keyboard.type("theme dark system" if mac_ui.MAC else "theme windows dark")
             await pg.wait_for_timeout(300)
             await pg.screenshot(path=str(W.shots / "S31a_palette.png"))
             await pg.keyboard.press("Enter")
             await pg.wait_for_timeout(500)
-            S(r, "typed text went to the palette, not the shell", "theme windows" not in W.lines(await W.active(), 5))
+            S(r, "typed text went to the palette, not the shell", "theme dark" not in W.lines(await W.active(), 5) and "theme windows" not in W.lines(await W.active(), 5))
             S(r, "palette switched the theme", "theme-windows-dark" in await W.js("document.body.className"))
         await W.step("Command palette (Ctrl+Shift+P)", s_palette)
 
@@ -857,6 +877,7 @@ async def run(out: Path):
             await pg.click("#hb-filter"); await pg.wait_for_timeout(300)
             await pg.click(".overlay [data-fp] >> text=K8s problems"); await pg.wait_for_timeout(300)
             out = await pg.input_value("#fl-out")
+            S(r, "results use the full width of the dialog", await W.js("$('#fl-out').offsetWidth > $('#fl-out').closest('.mb').clientWidth * .9"))
             S(r, "Filter lines keeps only matching lines", "CrashLoopBackOff" in out and "HB_DONE" not in out, out[-300:])
             await pg.check("#fl-inv"); await pg.wait_for_timeout(200)
             S(r, "invert (grep -v) works", "CrashLoopBackOff" not in await pg.input_value("#fl-out"))
@@ -918,7 +939,7 @@ async def run(out: Path):
             p2 = W.out / "saved_output.txt"; await d.save_as(str(p2))
             S(r, "Save output downloads the tab text", "CrashLoopBackOff" in p2.read_text(encoding="utf-8", errors="replace"))
             await pg.click("#hb-copy"); await pg.wait_for_timeout(200)
-            S(r, "Copy output to clipboard", "CrashLoopBackOff" in await W.js("navigator.clipboard.readText()"))
+            S(r, "Copy output to clipboard", "CrashLoopBackOff" in await mac_ui.clipboard(W))
             await pg.click("#hb-more"); await pg.wait_for_timeout(200)
             S(r, "⋯ menu lists more tools", await pg.is_visible("#ctxmenu >> text=Session logs"))
             await pg.keyboard.press("Escape"); await pg.mouse.click(700, 500)

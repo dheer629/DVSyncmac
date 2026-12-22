@@ -1,6 +1,8 @@
 """Copy the screenshots and results of a Mac test run into docs/.
 
     python tools/publish_screenshots.py <AppleSilicon report folder> [<Intel report folder>]
+
+A report folder holds native/, app/ and one folder per suite (ui, features, ai, tunnels, rag, npp_ocr, dvsynq, real_model).
 """
 import json
 import shutil
@@ -38,37 +40,65 @@ SHOTS = [  # (file in the report, name in docs, caption)
 ]
 
 
+SUITES = [("ui", "Workspace, sessions and terminals"), ("features", "Formatting, Page view, spelling, safe commands"),
+          ("ai", "DVSynq Brain (local test model)"), ("tunnels", "PuTTY import and tunnels"), ("rag", "Local document search, MOPs and cheat sheets"),
+          ("npp_ocr", "Notepad++ files and OCR"), ("dvsynq", "Connect, Transfer, Kube, Pulse, Memory, Vault, command line")]
+
+
+def suite(folder: Path, key: str) -> dict | None:
+    f = folder / key / "ui_results.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def score(d: dict | None) -> str:
+    if not d:
+        return "not run"
+    ok = sum(s["status"] == "PASS" for s in d["steps"])
+    return f"{ok}/{len(d['steps'])} scenarios, {sum(len(s['checks']) for s in d['steps'])} checks"
+
+
 def report(folder: Path) -> tuple[dict, list[str]]:
     return (json.loads((folder / "native" / "results.json").read_text()),
             [x for x in (folder / "app" / "results.txt").read_text().splitlines() if x[:4] in ("ok  ", "FAIL")])
 
 
 def main(folders: list[Path]) -> None:
+    runs = [report(f) for f in folders]
+    v = runs[0][0]["version"]
     IMG.mkdir(parents=True, exist_ok=True)
-    md = ["# Screenshots", "", "Every picture is the real app on macOS 15 (Apple silicon), taken by the [automated test run](validation/1.1.31/README.md) with lab accounts.", ""]
+    md = ["# Screenshots", "", f"The real app on macOS 15 (Apple silicon), taken by the [automated test run](validation/{v}/README.md) with lab accounts. "
+          "The [feature gallery](GALLERY.md) shows every scenario.", ""]
     for src, name, cap in SHOTS:
         shutil.copyfile(folders[0] / src, IMG / f"{name}.png")
         md += [f"## {cap}", "", f"![{cap}](images/mac/{name}.png)", ""]
     (ROOT / "docs" / "SCREENSHOTS.md").write_text("\n".join(md), encoding="utf-8")
 
-    runs = [report(f) for f in folders]
     names = {"arm64": "Apple silicon", "x86_64": "Intel"}
-    v = runs[0][0]["version"]
+    kube = [bool(suite(f, "dvsynq")) and "stand-in" not in str(suite(f, "dvsynq").get("kube", "stand-in")) for f in folders]
+    live = [next(iter((f / "real_model").glob("*results.json")), None) for f in folders]
     out = [f"# Mac test report: DVSynq AI {v}", "",
-           "Run on GitHub's macOS machines by [mac.yml](../../../.github/workflows/mac.yml), against real macOS OpenSSH servers. Key presses go through macOS, "
-           "and results are checked outside the app: files on the host, the pasteboard, the Keychain and HTTP answers through a tunnel.", "",
+           "Run on GitHub's macOS machines by [mac.yml](../../../.github/workflows/mac.yml), against real macOS OpenSSH servers. In the native window key "
+           "presses go through macOS, and results are checked outside the app: files on the host, the pasteboard, the Keychain and HTTP answers through a "
+           "tunnel. The seven suites drive the same app in WebKit, the Mac web engine, with Mac keys. Pictures are in the [feature gallery](../../GALLERY.md).", "",
            "| | " + " | ".join(names[r["arch"]] for r, _ in runs) + " |", "|---|" + "---|" * len(runs),
            "| macOS | " + " | ".join(r["macos"] for r, _ in runs) + " |",
            "| Native window | " + " | ".join(f"{sum(s['status'] == 'PASS' for s in r['steps'])}/{len(r['steps'])} steps, {r['checks']} checks" for r, _ in runs) + " |",
-           "| Installed app from the DMG | " + " | ".join(f"{sum(x.startswith('ok') for x in a)}/{len(a)} checks" for _, a in runs) + " |", "",
-           "## Not covered", "",
-           "- A real Kubernetes cluster. These Macs cannot run one; the Kube panel was tested on Linux with a stand-in `kubectl`.",
-           "- A live cloud AI model. The AI steps use a local server that speaks the same protocol.",
-           "- RDP, VNC and serial connections, and Macs running macOS 14.", "",
-           "## Native window", "", "| Step | Checks |", "|---|---|"]
-    for s in runs[0][0]["steps"]:
-        out.append(f"| {s['id']} {s['title']} | " + "<br>".join(("✓ " if c["ok"] else "✗ ") + c["name"] for c in s["checks"]) + " |")
-    out += ["", "## Installed app", ""] + [f"- {'✓' if x.startswith('ok') else '✗'} {x[6:]}" for x in runs[0][1]]
+           "| Installed app from the DMG | " + " | ".join(f"{sum(x.startswith('ok') for x in a)}/{len(a)} checks" for _, a in runs) + " |"]
+    out += [f"| {t} | " + " | ".join(score(suite(f, k)) for f in folders) + " |" for k, t in SUITES]
+    out += ["| Kubernetes used by the Kube scenarios | " + " | ".join("real kind cluster" if k else "stand-in `kubectl`" for k in kube) + " |", "", "## Not covered", ""]
+    if not any(kube):
+        out.append("- A real Kubernetes cluster on a Mac. The test Macs could not start one.")
+    if not any(live):
+        out.append("- A live cloud AI model on the Mac. The AI scenarios use a local server that speaks the same protocol.")
+    out += ["- RDP, VNC and serial connections, and Macs running macOS 14.", "", "## Native window", "", "| Step | Checks |", "|---|---|"]
+
+    def rows(steps):
+        return [f"| {s['id']} {s['title'].replace('|', '/')} | " + "<br>".join(("✓ " if c["ok"] else "✗ ") + c["name"].replace("|", "/") for c in s["checks"]) + " |" for s in steps]
+    out += rows(runs[0][0]["steps"]) + ["", "## Installed app", ""] + [f"- {'✓' if x.startswith('ok') else '✗'} {x[6:]}" for x in runs[0][1]]
+    for k, t in SUITES:
+        d = suite(folders[0], k)
+        if d:
+            out += ["", f"## {t}", "", "| Scenario | Checks |", "|---|---|"] + rows(d["steps"])
     d = ROOT / "docs" / "validation" / v
     d.mkdir(parents=True, exist_ok=True)
     (d / "README.md").write_text("\n".join(out) + "\n", encoding="utf-8")
