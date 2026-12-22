@@ -86,3 +86,27 @@ def test_clipboard_unicode_without_locale(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     clipboard.write("Größe 日本 ✓")
     assert clipboard.read() == "Größe 日本 ✓"
+
+
+def test_closing_a_local_shell_never_blocks(tmp_path):
+    """macOS blocks for good when a pty is closed while another thread reads it. Closing must return at once."""
+    import time
+    from dvsynq.config import Store
+    from dvsynq.transports import LocalTransport
+    got, closed = [], []
+    t = LocalTransport({"protocol": "local"}, Store(tmp_path), got.append, closed.append)
+    t.connect()
+    t.start_reader()
+    t.write(b"echo ready-$((40+2))\r")
+    end = time.time() + 15
+    while b"ready-42" not in b"".join(got) and time.time() < end:
+        time.sleep(0.05)
+    assert b"ready-42" in b"".join(got)
+    t0 = time.time()
+    t.close()
+    assert time.time() - t0 < 2 and closed
+    t.proc.wait(5)
+    end = time.time() + 5
+    while t.master != -1 and time.time() < end:
+        time.sleep(0.05)
+    assert t.master == -1
