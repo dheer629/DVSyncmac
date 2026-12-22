@@ -27,7 +27,7 @@ from pathlib import Path
 
 from . import APP_NAME, __version__, brand
 
-COMMANDS = ("connect", "sessions", "kube", "monitor", "sftp", "scp", "ai", "ask", "history", "config", "version", "help")
+COMMANDS = ("connect", "sessions", "kube", "monitor", "sftp", "scp", "ai", "ask", "history", "config", "login", "version", "help")
 C = {"cyan": "\x1b[96m", "violet": "\x1b[95m", "dim": "\x1b[2m", "red": "\x1b[91m", "yellow": "\x1b[93m", "green": "\x1b[92m",
      "bold": "\x1b[1m", "off": "\x1b[0m"}
 
@@ -155,6 +155,15 @@ class Headless:
         return tab
 
     def close(self):
+        if getattr(self, "restore_ai", None):              # --provider was for this run only: put the saved choice back
+            try:
+                ai = self.store.settings["ai"]
+                if any(ai.get(k) != v for k, v in self.restore_ai.items()):
+                    ai.update(self.restore_ai)
+                    self.store.save_settings()
+            except Exception:
+                pass
+            self.restore_ai = None
         try:
             self.run(self.core.shutdown())
         except Exception:
@@ -233,6 +242,9 @@ def cmd_kube(a) -> int:
             return 0 if r.get("exit_code") in (0, 1) else int(r.get("exit_code") or 1)
         r = h.run(h.core.kube(tab, "health", a.namespace, a.context))
         s = r["summary"]
+        if s["error"]:
+            out(c("bold", f"DVSynq Kube · {tab.title}") + "  " + c("red", "no answer from the cluster: " + s["error"]))
+            return 1
         lvl = "red" if (s["not_running"] or s["nodes_not_ready"]) else ("yellow" if (s["high_restarts"] or s["warnings"]) else "green")
         out(c("bold", f"DVSynq Kube · {tab.title}") + "  " + c(lvl, f"nodes {s['nodes']} (NotReady {s['nodes_not_ready']}) · not running {s['not_running']} "
                                                               f"· restarts>3 {s['high_restarts']} · warnings {s['warnings']}"))
@@ -434,7 +446,24 @@ class ConsoleBrain:
 
 def _brain(a) -> tuple[Headless, ConsoleBrain, list[str]]:
     h = Headless(a.data_dir)
-    if not h.store.public_settings()["ai"]["has_key"] and h.store.settings["ai"]["provider"] not in ("ollama", "lmstudio", "custom"):
+    if getattr(a, "provider", None):
+        from .config import PROVIDERS
+        ai = h.store.settings["ai"]
+        want = a.provider.strip()
+        hit = want if want in PROVIDERS else ("custom:" + _find_custom(ai, want)["id"] if _find_custom(ai, want) else None)
+        if not hit:
+            names = ", ".join(c["name"] for c in ai.get("custom_apis") or []) or "none saved"
+            h.close()
+            raise SystemExit(f"dvsynq: unknown AI provider {want!r} (custom APIs: {names})")
+        prof = h.store.ai_profile(hit)
+        h.restore_ai = {k: ai.get(k) for k in ("provider", "model", "base_url")}
+        h.core.agent.cfg.update(provider=hit, model=prof["model"], base_url=prof["base_url"])   # this run only; not saved
+    prov = h.core.agent.cfg["provider"]
+    from .config import custom_api
+    c = custom_api(h.store.settings["ai"], prov)
+    keyless = prov in ("ollama", "lmstudio", "custom") or (c is not None and (c["auth"] == "none" or c["local"]
+                                                                              or c.get("key_source") in ("sso", "command")))
+    if not keyless and not h.store.ai_api_key(prov) and not h.store.public_settings()["ai"]["has_key"]:
         h.close()
         raise SystemExit("dvsynq: sign in or add an API key in Settings -> AI agent")
     # Match the console context to its explicit session, never the last tab opened.
@@ -485,6 +514,45 @@ def cmd_ai(a) -> int:
             atts = []
     finally:
         h.close()
+
+
+def _find_custom(ai: dict, want: str) -> dict | None:
+    want = (want or "").strip().lower()
+    return next((c for c in ai.get("custom_apis") or [] if want in (c["id"], c["name"].lower(), "custom:" + c["id"])), None)
+
+
+def cmd_login(a) -> int:
+    """Browser sign-in (SSO) for a custom AI API saved in Settings -> AI agent, or sign out / show status."""
+    import asyncio as _a
+
+    from .ai import sso
+    from .config import Store
+    st = Store(Path(a.data_dir)) if a.data_dir else Store()
+    ai = st.settings["ai"]
+    api = _find_custom(ai, a.name) if a.name else next((x for x in ai.get("custom_apis") or [] if x.get("key_source") == "sso"), None)
+    if api is None:
+        names = ", ".join(x["name"] for x in ai.get("custom_apis") or [] if x.get("key_source") == "sso") or "none"
+        raise SystemExit(f"dvsynq: no custom AI API {a.name!r} with browser sign-in (saved: {names})")
+    if a.logout:
+        sso.forget(st, api["id"])
+        out(f"{api['name']}: signed out")
+        return 0
+    if a.status:
+        s = sso.status(st, api)
+        out(f"{api['name']}: " + (f"signed in{' as ' + s['user'] if s.get('user') else ''}, token valid until "
+                                + time.strftime('%Y-%m-%d %H:%M', time.localtime(s['expires'])) if s.get("signed_in") else "not signed in"))
+        return 0
+    if api.get("key_source") != "sso":
+        raise SystemExit(f"dvsynq: {api['name']} does not use browser sign-in")
+
+    def show(url):
+        out(c("cyan", f"Opening your browser to sign in to {api['name']}. If it does not open, visit:\n{url}"))
+        if not a.no_browser:
+            import webbrowser
+            webbrowser.open(url)
+    s = _a.run(sso.sign_in(st, api, open_browser=show, proxy=None if api["local"] else ai.get("proxy") or None))
+    out(c("green", f"{api['name']}: signed in{' as ' + s['user'] if s.get('user') else ''}"))
+    return 0
 
 
 def cmd_history(a) -> int:
@@ -578,6 +646,13 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("-a", "--attach", action="append", help="attach a file (log, screenshot, PDF ...)")
         p.add_argument("--mode", choices=["readonly", "ask", "auto"], default=None)
         p.add_argument("-y", "--yes", action="store_true", help="approve non-dangerous non-terminal changes without asking")
+        p.add_argument("--provider", help="AI for this run only: a built-in provider (ollama, openai ...) or the name of a "
+                                          "custom / local AI saved in Settings -> AI agent")
+    p = sub.add_parser("login", help="browser sign-in (SSO) for a custom AI API, e.g. dvsynq login \"Company AI\"")
+    p.add_argument("name", nargs="?", help="custom AI API name (default: the first one with browser sign-in)")
+    p.add_argument("--logout", action="store_true", help="forget the saved sign-in")
+    p.add_argument("--status", action="store_true", help="show whether you are signed in")
+    p.add_argument("--no-browser", action="store_true", help="print the sign-in link only")
     p = sub.add_parser("history", help="DVSynq Memory command history")
     p.add_argument("query", nargs="*")
     p.add_argument("--source", default="")
@@ -604,7 +679,8 @@ def run(argv: list[str]) -> int:
     if a.data_dir:
         os.environ["DVSYNQ_HOME"] = a.data_dir
     fn = {"connect": cmd_connect, "sessions": cmd_sessions, "kube": cmd_kube, "monitor": cmd_monitor, "sftp": cmd_sftp,
-          "scp": cmd_sftp, "ai": cmd_ai, "ask": cmd_ask, "history": cmd_history, "config": cmd_config}.get(a.cmd_name)
+          "scp": cmd_sftp, "ai": cmd_ai, "ask": cmd_ask, "history": cmd_history, "config": cmd_config,
+          "login": cmd_login}.get(a.cmd_name)
     if a.cmd_name in ("version",):
         out(f"{APP_NAME} {__version__}")
         return 0

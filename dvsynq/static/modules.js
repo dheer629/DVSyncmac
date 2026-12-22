@@ -153,7 +153,7 @@ $("#kube-acts").addEventListener("click", guard(async e => {
   if (r.sections) {
     const s = r.summary;
     $("#kube-cmd").textContent = `health sweep: ${Object.keys(r.commands).length} read-only commands`;
-    out.innerHTML = `<div class="kube-sum"><span class="pill ${s.nodes_not_ready ? "crit" : "ok"}">nodes ${s.nodes}${s.nodes_not_ready ? ` · ${s.nodes_not_ready} NotReady` : ""}</span>
+    out.innerHTML = (s.error ? `<p class="warn-t"><b>No answer from the cluster.</b> ${esc(s.error)}</p>` : "") + `<div class="kube-sum"${s.error ? " hidden" : ""}><span class="pill ${s.nodes_not_ready ? "crit" : "ok"}">nodes ${s.nodes}${s.nodes_not_ready ? ` · ${s.nodes_not_ready} NotReady` : ""}</span>
       <span class="pill ${s.not_running ? "crit" : "ok"}">not running ${s.not_running}</span><span class="pill ${s.high_restarts ? "warn" : "ok"}">restarts&gt;3 ${s.high_restarts}</span>
       <span class="pill ${s.warnings ? "warn" : "ok"}">warning events ${s.warnings}</span></div>`
       + Object.entries(r.sections).map(([k, v]) => `<h5 title="${esc(r.commands[k])}">${esc(k.replace(/_/g, " "))}</h5><pre>${esc(v)}</pre>`).join("");

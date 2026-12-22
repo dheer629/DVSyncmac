@@ -15,9 +15,10 @@ import time
 import webbrowser
 from pathlib import Path
 
+import aiohttp
 from aiohttp import WSMsgType, web
 
-from . import __version__, brand, importers, transfer as xfer, kube as kubemod, mop as mopmod, nettools, pulse as pulsemod, scp as scpmod
+from . import __version__, brand, cheatsheet as cheatmod, importers, transfer as xfer, kube as kubemod, mop as mopmod, nettools, pulse as pulsemod, scp as scpmod
 from .ai.agent import Agent
 from .ai import browser_auth as authn
 from .ai.privacy import Masker, decode_jwt
@@ -427,6 +428,35 @@ class App:
         subprocess.Popen(args, creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
         return " ".join(args)
 
+    def create_mop(self, mop: dict, formats=None, memory: bool | None = None) -> dict:
+        """One way to create a MOP for the window, the API and Brain: files in Documents + an article in the RAG folder.
+        Runs on a worker thread; the caller tells the windows (mop_created)."""
+        fm = [f for f in (formats or ["txt", "pdf", "html", "md"]) if f in mopmod.FORMATS]
+        res = {"files": mopmod.save(mop, self.store.root / "documents", fm), "folder": str(self.store.root / "documents"), "memory": None}
+        if self.store.settings.get("mop_to_memory", True) if memory is None else memory:
+            try:
+                res["memory"] = self.kb.add_mop(mop)
+            except Exception as e:                       # the documents are written; say what failed
+                res["memory_error"] = f"{type(e).__name__}: {e}"
+        return res
+
+    def create_cheatsheet(self, cheatsheet: dict, formats=None, memory: bool | None = None) -> dict:
+        """User cheat sheet: files in Documents + an article in the RAG folder kb/Cheatsheets (worker thread)."""
+        fm = [f for f in (formats or ["md", "html", "pdf"]) if f in cheatmod.FORMATS]
+        res = {"files": cheatmod.save(cheatsheet, self.store.root / "documents", fm), "folder": str(self.store.root / "documents"),
+               "memory": None}
+        if self.store.settings.get("cheatsheet_to_memory", True) if memory is None else memory:
+            try:
+                res["memory"] = self.kb.add_cheatsheet(cheatsheet)
+            except Exception as e:
+                res["memory_error"] = f"{type(e).__name__}: {e}"
+        return res
+
+    def mop_created(self, res: dict) -> None:
+        self.emit({"t": "documents"})
+        if res["memory"]:
+            self.emit({"t": "kb"})
+
     def write_html_report(self, title: str, sections: list) -> str:
         e = html.escape
         parts = []
@@ -478,10 +508,52 @@ footer{{text-align:center;opacity:.6;font-size:11px;padding:16px}}</style></head
 
 
 # ====================================================================== HTTP layer
+async def discover_local_ai(host: str = "127.0.0.1", ports=None, timeout: float = 1.5) -> list[dict]:
+    """Probe one host for OpenAI-compatible model servers (GET /v1/models; Ollama also /api/tags). Only the given host
+    and ports are contacted - never a network range."""
+    import re as _re
+
+    from .config import LOCAL_AI_PORTS
+    if not _re.fullmatch(r"[A-Za-z0-9.\-]{1,253}|\[[0-9a-fA-F:]+\]", host):
+        raise ValueError("bad host")
+    plist = [int(p) for p in (ports or LOCAL_AI_PORTS) if 0 < int(p) < 65536][:40]
+    to = aiohttp.ClientTimeout(total=timeout)
+
+    async def probe(port: int):
+        base = f"http://{host}:{port}"
+        async with aiohttp.ClientSession(timeout=to, trust_env=False) as s:
+            for path, parse in (("/v1/models", "openai"), ("/api/tags", "ollama")):
+                try:
+                    async with s.get(base + path, allow_redirects=False) as r:
+                        if r.status in (401, 403):
+                            return {"port": port, "kind": LOCAL_AI_PORTS.get(port, "API"), "base_url": base + "/v1",
+                                    "models": [], "needs_key": True}
+                        if r.status != 200:
+                            continue
+                        d = await r.json(content_type=None)
+                except Exception:
+                    continue
+                if not isinstance(d, dict):
+                    continue
+                items = d.get("data") if parse == "openai" else d.get("models")
+                if not isinstance(items, list):
+                    continue
+                models = [str(m.get("id") or m.get("name") or m.get("model")) for m in items if isinstance(m, dict)][:200]
+                kind = LOCAL_AI_PORTS.get(port, "OpenAI-compatible server")
+                if parse == "ollama" or port == 11434:
+                    kind = "Ollama"
+                return {"port": port, "kind": kind, "base_url": base + "/v1", "models": [m for m in models if m and m != "None"],
+                        "needs_key": False}
+        return None
+
+    found = await asyncio.gather(*(probe(p) for p in plist))
+    return [f for f in found if f]
+
+
 def build_app(core: App) -> web.Application:
     @web.middleware
     async def auth(request, handler):
-        if request.path in {f"/oauth/{p}/callback" for p in authn.PROVIDERS}:
+        if request.path in {f"/oauth/{p}/callback" for p in authn.PROVIDERS} or request.path == "/auth/callback":   # OpenAI loopback
             return await handler(request)
         if request.path.startswith("/static/") or request.path in ("/favicon.ico", "/oauth/openrouter/callback") or request.path.startswith("/oauth/openrouter/callback/"):
             return await handler(request)
@@ -603,6 +675,16 @@ def build_app(core: App) -> web.Application:
             path = path / name
         await io(lambda: path.write_text(json.dumps(doc, indent=1), encoding="utf-8"))
         return J({"path": str(path), "counts": doc["counts"], "secrets": (doc.get("secrets") or {}).get("count", 0)})
+
+    async def key_import(req):
+        """Copy a private key (.ppk, OpenSSH or PEM) into the data folder, for the session and vault key fields."""
+        from . import keys
+        form = await req.post()
+        f = form["file"]
+        try:
+            return J(await io(keys.store_key, core.store.root, f.filename, f.file.read(keys.MAX_KEY + 1)))
+        except keys.KeyFileError as e:
+            return J({"error": f"{f.filename}: {e}"}, status=400)
 
     async def config_import(req):
         from . import backup
@@ -1129,10 +1211,18 @@ def build_app(core: App) -> web.Application:
         return J({"ok": True})
 
     async def mop_post(req):
+        """Write a MOP to Documents and, unless turned off, file it in the local RAG folder (kb/MOP)."""
         b = await body(req)
-        files = await io(mopmod.save, b["mop"], core.store.root / "documents", b.get("formats") or ["txt", "pdf", "html", "md"])
-        core.emit({"t": "documents"})
-        return J({"files": files})
+        res = await io(core.create_mop, b["mop"], b.get("formats"), b.get("memory"))
+        core.mop_created(res)
+        return J(res)
+
+    async def cheatsheet_post(req):
+        """Write a user cheat sheet to Documents and, unless turned off, file it in the RAG folder (kb/Cheatsheets)."""
+        b = await body(req)
+        res = await io(core.create_cheatsheet, b["cheatsheet"], b.get("formats"), b.get("memory"))
+        core.mop_created(res)
+        return J(res)
 
     async def net(req):
         b = await body(req)
@@ -1154,6 +1244,63 @@ def build_app(core: App) -> web.Application:
         core.store.secrets.set("ai_key:" + (b.get("provider") or core.store.settings["ai"]["provider"]), b.get("api_key") or None)
         return J(core.store.public_settings()["ai"])
 
+    async def ai_custom(req):
+        """Add / edit / delete a custom AI API. Keys go to the vault; the window gets names and masked headers only."""
+        b = await body(req)
+        act = b.get("action", "save")
+        if act == "delete":
+            core.store.delete_custom_api(str(b.get("id", "")))
+            res = {"ok": True}
+        else:
+            try:
+                api = core.store.save_custom_api(b.get("api") or {}, b.get("api_key"), b.get("sso_client_secret"))
+            except ValueError as e:
+                return J({"error": str(e)}, status=400)
+            res = {"ok": True, "id": "custom:" + api["id"]}
+            if b.get("use"):
+                core.store.update_settings({"ai": {"provider": "custom:" + api["id"], "model": api.get("model") or "auto"}})
+        pub = core.store.public_settings()
+        core.emit({"t": "settings", "settings": pub})
+        return J({**res, "ai": pub["ai"]})
+
+    async def ai_sso(req):
+        """Browser sign-in (OAuth/OIDC) for a custom API: start | status | signout. Tokens never reach the window."""
+        from .ai import sso
+        from .config import custom_api
+        b = await body(req)
+        cid = str(b.get("id", "")).removeprefix("custom:")
+        c = custom_api(core.store.settings["ai"], "custom:" + cid)
+        if c is None:
+            return J({"error": "Save the custom API first."}, status=400)
+        act = b.get("action", "status")
+        if act == "signout":
+            sso.forget(core.store, cid)
+        elif act == "start":
+            if c.get("key_source") != "sso":
+                return J({"error": "This API does not use browser sign-in."}, status=400)
+            proxy = None if c["local"] else core.store.settings["ai"].get("proxy") or None
+
+            async def run():
+                try:
+                    await sso.sign_in(core.store, c, proxy=proxy)
+                    core.emit({"t": "toast", "level": "ok", "msg": f"{c['name']}: signed in"})
+                except Exception as e:                         # shown in the window via status
+                    core.emit({"t": "toast", "level": "error", "msg": f"{c['name']}: {e}"})
+            sso._signins[cid] = {"state": "running", "message": "Opening the browser…"}
+            core.loop.create_task(run())
+            for _ in range(50):                                # until the URL is known or it failed early
+                if sso._signins.get(cid, {}).get("url") or sso._signins.get(cid, {}).get("state") != "running":
+                    break
+                await asyncio.sleep(0.1)
+        st = sso.status(core.store, c)
+        live = sso._signins.get(cid, {})
+        return J({**st, "url": live.get("url", "") if live.get("state") == "running" else ""})
+
+    async def ai_discover(req):
+        """Find model servers on this PC (or one host the user names): Ollama, LM Studio, llama.cpp, vLLM, Jan, ..."""
+        b = await body(req)
+        return J({"found": await discover_local_ai(str(b.get("host") or "127.0.0.1"), b.get("ports"))})
+
     async def ai_models(req):
         try:
             return J({"models": await core.agent.client(await body(req)).list_models()})
@@ -1171,7 +1318,7 @@ def build_app(core: App) -> web.Application:
             try:
                 r = await client.chat(messages)
             except LLMError as e:
-                if not model_gone(str(e)) or client.provider in ("azure", "custom"):
+                if not model_gone(str(e)) or client.provider in ("azure", "custom", "custom-anthropic"):
                     raise
                 client.model = await core.agent.choose_model(client, "retired model")
                 r = await client.chat(messages)
@@ -1297,7 +1444,7 @@ def build_app(core: App) -> web.Application:
         return J({"url": url})
 
     async def browser_callback(req):
-        provider = req.match_info["provider"]
+        provider = req.match_info.get("provider", "openai")      # /auth/callback is OpenAI's required loopback path
         ok = False
         try:
             await authn.complete(core.store, core.pending_login, provider, req.query)
@@ -1632,6 +1779,7 @@ def build_app(core: App) -> web.Application:
     r.add_get("/api/config/export", config_export)
     r.add_post("/api/config/export", config_export)
     r.add_post("/api/config/import", config_import)
+    r.add_post("/api/keys/import", key_import)
     r.add_post("/api/insight/diagnosis", diagnosis)
     r.add_post("/api/tabs/open", tab_open)
     r.add_post("/api/tabs/{tid}/action", tab_action)
@@ -1659,10 +1807,14 @@ def build_app(core: App) -> web.Application:
     r.add_get("/api/documents/{name}", documents_get)
     r.add_delete("/api/documents/{name}", documents_delete)
     r.add_post("/api/mop", mop_post)
+    r.add_post("/api/cheatsheet", cheatsheet_post)
     r.add_post("/api/net", net)
     r.add_post("/api/jwt", jwt)
     r.add_post("/api/ai/key", ai_key)
     r.add_post("/api/ai/models", ai_models)
+    r.add_post("/api/ai/custom", ai_custom)
+    r.add_post("/api/ai/discover", ai_discover)
+    r.add_post("/api/ai/sso", ai_sso)
     r.add_post("/api/ai/test", ai_test)
     r.add_post("/api/launch", launch)
     r.add_post("/api/attachments", att_post)
@@ -1673,6 +1825,7 @@ def build_app(core: App) -> web.Application:
     r.add_post("/api/agent/conversations", conv_post)
     r.add_post("/api/ai/browser", provider_browser)
     r.add_get("/oauth/{provider:openai|gemini|azure}/callback", browser_callback)
+    r.add_get("/auth/callback", browser_callback)
     r.add_post("/api/ai/oauth/openrouter/start", or_start)
     r.add_get("/oauth/openrouter/callback", or_callback)
     r.add_get("/oauth/openrouter/callback/{state}", or_callback)

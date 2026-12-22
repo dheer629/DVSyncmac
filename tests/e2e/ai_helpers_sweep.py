@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ui_sweep import PW, Sweep, evidence_shots  # noqa: E402
 from dvsynq import __version__  # noqa: E402
 from dvsynq.__main__ import _free_port, start_server  # noqa: E402
+from dvsynq.config import CONFIG_NAME  # noqa: E402
 from dvsynq.config import PROVIDER_DEFAULT_URLS  # noqa: E402
 
 IMSI = "404451234567890"
@@ -93,6 +94,8 @@ class Brain:
 
         if "Reply with exactly: DVSynq OK" in q:
             return {"content": "DVSynq OK"}
+        if "Which model server answers" in q:
+            return {"content": f"LOCAL-AI-OK model={model}"}
         if q.startswith("Diagnose tab"):
             return steps({"content": "Reading the tab first.", "tool_calls": [
                 {"name": "read_terminal", "arguments": {"lines": 80}},
@@ -263,6 +266,17 @@ class Brain:
                                            {"id": "test/model-noimg:free"}]})
 
 
+def banner_port_busy(port: int) -> bool:
+    x = socket.socket()
+    try:
+        x.bind(("127.0.0.1", port))
+        return False
+    except OSError:
+        return True
+    finally:
+        x.close()
+
+
 async def start_brain():
     b = Brain()
     app = web.Application(client_max_size=64 * 1024 * 1024)
@@ -406,8 +420,9 @@ async def run(out: Path):
             set_ai("openrouter", stream=True, mode="ask")
             await reload_settings()
             await W.js(f"activate('{W.t1}')")
+            n0 = await n_answers()
             await pg.click("#hb-aidiag")
-            S(r, "agent run finished", await wait_done(40))
+            S(r, "agent run finished", await wait_done(60, before=n0))
             ans = await last_answer()
             S(r, "tools ran on the real tab (read_terminal + search_tabs)", "seen in read_terminal + search_tabs" in ans, ans[:300])
             tc = [t.get("function", {}).get("name") for q in brain.requests for m in q["body"]["messages"] if m["role"] == "assistant" for t in (m.get("tool_calls") or [])]
@@ -671,6 +686,131 @@ async def run(out: Path):
             await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_tunnels_panel.png"))
             await W.js("showPanel('agent')")
         await W.step("AI helper: create a tunnel from a sentence", s_tunnel_create_ai)
+
+        async def s_local_and_custom_ai(r):
+            from dvsynq.config import LOCAL_AI_PORTS
+            port = next((p for p in (4891, 9997, 1337, 5001) if not banner_port_busy(p)), None)
+            if port is None:
+                r["note"] = "no free local-AI port"
+                return
+            site = web.TCPSite(brunner, "127.0.0.1", port)       # the same scripted model, as a server "running on this PC"
+            await site.start()
+            try:
+                await W.js("settingsDlg()")
+                await pg.wait_for_timeout(300)
+                await pg.click(".modal [data-mt=ai]")
+                await pg.click("#a-local")
+                await pg.wait_for_selector("#la-res .card", timeout=15000)
+                card = await pg.inner_text("#la-res")
+                S(r, f"Find local AI: {LOCAL_AI_PORTS[port]} on port {port} found with its models", LOCAL_AI_PORTS[port] in card and "2 model(s)" in card, card)
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_find_local_ai.png"))
+                await pg.select_option("#la-res select", "test/model-vision")
+                await pg.click("#la-res [data-add='0']")
+                await pg.wait_for_timeout(600)
+                pv = await pg.input_value("#a-prov")
+                S(r, "Use this: the local server is saved and selected as the provider", pv.startswith("custom:") and st.settings["ai"]["provider"] == pv, pv)
+                S(r, "shown as a local model server, URL from the custom API", "Local model server" in await pg.inner_text("#a-hint")
+                  and await pg.input_value("#a-url") == f"http://127.0.0.1:{port}/v1")
+                await pg.click("#a-test")
+                await pg.wait_for_function("(t => t.length > 3 && !t.startsWith('Testing'))(document.querySelector('#a-testres').textContent)", timeout=20000)
+                S(r, "Test connection works against the local server", "Connected" in await pg.inner_text("#a-testres"), await pg.inner_text("#a-testres"))
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}b_local_ai_selected.png"))
+                await pg.click(".modal .mf .btn.primary")
+                await pg.wait_for_timeout(500)
+                n0 = len(brain.requests)
+                S(r, "run finished", await ask_ui("Which model server answers?"))
+                ans = await last_answer()
+                req = brain.requests[-1] if len(brain.requests) > n0 else {}
+                S(r, "Brain answered through the local server", "LOCAL-AI-OK model=test/model-vision" in ans, ans)
+                S(r, "request went to the local port without any key", f":{port}" in req.get("headers", {}).get("Host", "")
+                  and "Authorization" not in req.get("headers", {}), req.get("headers", {}).get("Host"))
+                S(r, "status bar names the local server", "🖥" in await pg.inner_text("#st-ai"), await pg.inner_text("#st-ai"))
+
+                await W.js("settingsDlg()")
+                await pg.wait_for_timeout(300)
+                await pg.click(".modal [data-mt=ai]")
+                await pg.click("#a-cadd")
+                await pg.fill("#ca-name", "Company AI gateway")
+                await pg.fill("#ca-url", burl)
+                await pg.select_option("#ca-auth", "header")
+                await pg.fill("#ca-hname", "X-Gateway-Key")
+                await pg.fill("#ca-key", "gw-key-123")
+                await pg.fill("#ca-headers", "X-Tenant: ops-team")
+                await pg.fill("#ca-model", "test/model-vision")
+                await pg.click("#ca-test")
+                await pg.wait_for_function("(t => t.length > 3 && !t.startsWith('Testing'))(document.querySelector('#ca-res').textContent)", timeout=20000)
+                S(r, "custom API: Test connection with a named key header", "Connected" in await pg.inner_text("#ca-res"), await pg.inner_text("#ca-res"))
+                hdr = brain.requests[-1]["headers"]
+                S(r, "key sent in X-Gateway-Key, extra header X-Tenant, no Bearer", hdr.get("X-Gateway-Key") == "gw-key-123"
+                  and hdr.get("X-Tenant") == "ops-team" and "Authorization" not in hdr)
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}c_custom_api.png"))
+                await pg.click("#modal-root .overlay:last-child .mf .btn.primary")
+                await pg.wait_for_timeout(600)
+                pv = await pg.input_value("#a-prov")
+                opts = await W.js("[...document.querySelectorAll('#a-prov option')].map(o=>o.textContent)")
+                S(r, "Save and use: gateway selected; both custom APIs listed with the built-in providers",
+                  st.settings["ai"]["provider"] == pv and any("Company AI gateway" in o for o in opts) and any("GPT4All" in o for o in opts) and "openrouter" in opts, opts)
+                S(r, "key kept in the vault, not in settings.json", st.ai_api_key(pv) == "gw-key-123"
+                  and all("gw-key-123" not in f.read_text(encoding="utf-8", errors="ignore") for f in [core.store.root / CONFIG_NAME]))
+                await pg.click(".modal .mf .btn.primary")
+                await pg.wait_for_timeout(400)
+                S(r, "run finished", await ask_ui("Which model server answers?"))
+                S(r, "Brain answered through the gateway", "LOCAL-AI-OK" in await last_answer() and brain.requests[-1]["headers"].get("X-Gateway-Key") == "gw-key-123")
+            finally:
+                await site.stop()
+                set_ai("openrouter", stream=True)
+        await W.step("Custom AI APIs and locally running AI (find, test, use)", s_local_and_custom_ai)
+
+        async def s_company_sso_ai(r):
+            sys.path.insert(0, str(ROOT / "tests"))
+            import webbrowser
+
+            from test_custom_ai_sso import IdP, browser as user_browser
+            idp = await IdP().start()
+            rport = free_port()
+            orig = webbrowser.open
+            webbrowser.open = lambda u: asyncio.run_coroutine_threadsafe(user_browser(u), core.loop) and True   # the user's browser
+            try:
+                await W.js("settingsDlg()")
+                await pg.wait_for_timeout(300)
+                await pg.click(".modal [data-mt=ai]")
+                await pg.click("#a-cadd")
+                await pg.fill("#ca-name", "Company AI")
+                await pg.fill("#ca-url", burl)
+                await pg.select_option("#ca-src", "sso")
+                S(r, "Credentials: browser sign-in shows the SSO fields and hides the API key",
+                  await pg.is_visible("#ca-iss") and not await pg.is_visible("#ca-key"))
+                await pg.fill("#ca-iss", idp.issuer)
+                await pg.fill("#ca-cid", "app-123")
+                await pg.fill("#ca-scopes", "openid profile offline_access api://company-ai/.default")
+                await pg.fill("#ca-redir", f"http://localhost:{rport}/callback")
+                await pg.fill("#ca-model", "test/model-vision")
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_company_sso_form.png"))
+                await pg.click("#modal-root .overlay:last-child .mf .btn.primary")         # Save and use -> straight to Sign in
+                await pg.wait_for_function("(e => e && /Signed in as/.test(e.textContent))(document.querySelector('#ca-ssost'))", timeout=30000)
+                S(r, "Sign in: browser round trip with PKCE on the registered redirect port", idp.authorize_args.get("redirect_uri") == f"http://localhost:{rport}/callback"
+                  and idp.authorize_args.get("code_challenge_method") == "S256" and "api://company-ai/.default" in idp.authorize_args.get("scope", ""))
+                S(r, "dialog shows the signed-in user", "ops.engineer@example.com" in await pg.inner_text("#ca-ssost"), await pg.inner_text("#ca-ssost"))
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}b_company_sso_signed_in.png"))
+                await pg.click("#modal-root .overlay:last-child [data-close]")
+                await pg.wait_for_timeout(300)
+                pv = await pg.input_value("#a-prov")
+                S(r, "Company AI selected; key box explains browser sign-in", pv.startswith("custom:company-ai")
+                  and "Browser sign-in" in await pg.get_attribute("#a-key", "placeholder"))
+                await pg.click(".modal .mf .btn.primary")
+                await pg.wait_for_timeout(400)
+                n0 = len(brain.requests)
+                S(r, "run finished", await ask_ui("Which model server answers?"))
+                hdr = brain.requests[-1]["headers"] if len(brain.requests) > n0 else {}
+                S(r, "Brain answered with the signed-in token as Bearer", "LOCAL-AI-OK" in await last_answer()
+                  and hdr.get("Authorization") == "Bearer " + idp.issued[-1], hdr.get("Authorization", "")[:20])
+                S(r, "tokens kept out of the settings file", "rt-0" not in (core.store.root / CONFIG_NAME).read_text(encoding="utf-8")
+                  and idp.issued[-1] not in (core.store.root / CONFIG_NAME).read_text(encoding="utf-8"))
+            finally:
+                webbrowser.open = orig
+                await idp.runner.cleanup()
+                set_ai("openrouter", stream=True)
+        await W.step("Custom AI API with company browser sign-in (SSO)", s_company_sso_ai)
 
         await pg.wait_for_timeout(300)
         await b.close()

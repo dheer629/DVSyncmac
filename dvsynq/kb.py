@@ -447,6 +447,43 @@ class KnowledgeBase:
         return {"doc": doc, "chunks": n, "error": self.errors.get(doc, ""), "replaced": replaced,
                 "ocr": any(c["ocr"] for c in self.chunks if c["doc"] == doc)}
 
+    def add_mop(self, mop: dict) -> dict:
+        """File a MOP in kb/MOP (the local RAG folder) as one searchable Markdown article.
+        Creating the same MOP again (title + environment) replaces its article, so search never cites an outdated
+        version. An article the user has edited is left alone and the new one gets a number."""
+        from . import mop as mopmod
+        m = mopmod.normalize(mop)
+        return self._file_article("MOP", m["title"], m["environment"], mopmod.to_md(m))
+
+    def add_cheatsheet(self, cheatsheet: dict) -> dict:
+        """File a user cheat sheet in kb/Cheatsheets, with the same replace-or-number rules as add_mop."""
+        from . import cheatsheet as csmod
+        c = csmod.normalize(cheatsheet)
+        return self._file_article("Cheatsheets", c["title"], c["environment"], csmod.to_md(c))
+
+    def _file_article(self, folder: str, title: str, environment: str, markdown: str) -> dict:
+        key = hashlib.sha1(f"{title}\n{environment}".encode()).hexdigest()[:12]
+        text = markdown.replace("\r\n", "\n").rstrip() + "\n"
+        d = self.user_dir / folder
+        d.mkdir(parents=True, exist_ok=True)
+        stem = Path(self._safe_name(title.replace(".", "_") + ".md")).stem
+        n, replaced = 1, False
+        while True:
+            p = d / (f"{stem}.md" if n == 1 else f"{stem} {n}.md")
+            if not p.exists():
+                break
+            body, _, mark = p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").rpartition("<!-- dvsynq-mop ")
+            if mark.split(" -->")[0] == f"{key} {hashlib.sha1(body.encode()).hexdigest()}":
+                replaced = True                          # same document, untouched since DVSynq wrote it
+                break
+            n += 1
+        text += "\n"
+        mark = f"<!-- dvsynq-mop {key} {hashlib.sha1(text.encode()).hexdigest()} -->\n"
+        p.write_bytes((text + mark).encode("utf-8"))
+        self.reindex()
+        doc = self._doc_id("user", p)
+        return {"doc": doc, "path": str(p), "replaced": replaced, "chunks": sum(1 for c in self.chunks if c["doc"] == doc)}
+
     def delete(self, doc: str) -> None:
         if doc.startswith("builtin:"):
             raise ValueError("built-in docs cannot be deleted")

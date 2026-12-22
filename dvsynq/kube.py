@@ -101,12 +101,19 @@ def health_commands(namespace: str = "", context: str = "") -> dict[str, str]:
     }
 
 
+ERROR_RX = re.compile(r"^([EWI]\d{4} \d\d:|error:|Error from server|Error in configuration|The connection to the server|Unable to connect|"
+                      r"Please (enter|visit)|To sign in|.*: (command not found|not found|No such file or directory)$)")
+
+
 def summarize(sections: dict[str, str]) -> dict:
     """Counts for the panel / CLI headline."""
     def rows(key):
         t = (sections.get(key) or "").strip()
-        return [] if t in ("", "(none)") or t.startswith("No resources") else [x for x in t.splitlines() if x.strip()]
+        return [] if t in ("", "(none)") or t.startswith("No resources") else [x for x in t.splitlines() if x.strip() and not ERROR_RX.match(x)]
     nodes = [x for x in rows("nodes") if not x.startswith("NAME")]
-    return {"nodes": len(nodes), "nodes_not_ready": sum(1 for x in nodes if " NotReady" in x),
+    # klog lines (E1222 ...) repeat the cause; the plain sentence after them reads better
+    bad = [x.strip() for x in (sections.get("nodes") or "").splitlines() if ERROR_RX.match(x)]
+    error = "" if nodes or not bad else next((x for x in bad if not re.match(r"[EWI]\d{4} ", x)), bad[-1])
+    return {"error": error[:300], "nodes": len(nodes), "nodes_not_ready": sum(1 for x in nodes if " NotReady" in x),
             "not_running": len(rows("not_running_pods")), "high_restarts": len(rows("high_restarts")),
             "warnings": len([x for x in rows("warning_events") if not x.startswith(("NAMESPACE", "LAST SEEN"))])}

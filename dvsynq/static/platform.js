@@ -37,6 +37,24 @@ if (IS_MAC) {
   document.addEventListener("focusin", e => { if (e.target.placeholder) fix(e.target, "placeholder"); });
 }
 
+if (IS_MAC) {
+  // Safari's engine does not focus a clicked button. The page then loses the keyboard: Esc no longer closes the dialog it
+  // was clicked in. Give the button the focus, as other browsers do, unless the page kept it elsewhere on purpose.
+  document.addEventListener("mousedown", e => {
+    const b = e.target.closest?.("button,summary,[tabindex]");
+    if (!b || e.button || e.defaultPrevented) return;
+    setTimeout(() => { if (b.isConnected && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 0);
+  });
+  // Undo is shared by the whole page in this engine and can move the keyboard to a field behind the dialog.
+  window.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.isComposing) return;
+    const ov = [...document.querySelectorAll("#modal-root .overlay")].at(-1);
+    if (!ov || ov.contains(document.activeElement) || !document.querySelector("#ctxmenu.hidden")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    ov.querySelector("[data-close]")?.click();
+  }, true);
+}
+
 if (IS_MAC_APP) {
   const send = async (path, opts) => {
     const r = await fetch(path, { method: "POST", ...opts }), d = await r.json();

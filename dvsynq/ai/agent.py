@@ -15,9 +15,8 @@ import zipfile
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
-from .. import mop as mopmod
 from .. import nettools, tunnel_doctor
-from ..config import IS_MAC, IS_WINDOWS, PROVIDER_DEFAULT_URLS
+from ..config import IS_MAC, IS_WINDOWS, PROVIDER_DEFAULT_URLS, custom_api
 
 from . import logtools
 from .llm import LLMClient, LLMError, model_gone, rank_models
@@ -52,12 +51,15 @@ RULES
    apply_tunnel_fix. Never change sshd/firewall config without the user's go-ahead.
 4. Log analysis: locate logs (find_logs / k8s), then log_digest or search_logs, correlate across tabs with
    trace_id, report: symptom -> evidence (quoted lines with source) -> root cause -> fix -> verification.
+4b. Certificate expiry: call cert_check (with the folders the user named). It computes the days left; report exactly the
+   certificates it lists under "expired" and "expiring" with their days left, and never call any other certificate expiring.
 5. Check the knowledge base (kb_search) for app usage questions, known fixes and the user's own runbooks/MOPs. When an answer
    uses KB passages, cite them as [doc:line] and stay faithful to them; if the KB has nothing, say so. After a fix is CONFIRMED
    working, offer to save it with kb_save (learned fix).
 6. Commands you put in MOPs, runbooks or suggestions must be FULLY LITERAL: no shell variables (no NS=...,
    no $NS, no loops over variables) - write each command out with the real namespace/context/object names.
    When the user asks for a MOP/command list/runbook, call create_mop (formats txt=Notepad++, pdf, html, md).
+   When the user asks for a cheat sheet / quick reference, call create_cheatsheet.
 7. Keep answers concise, use bordered |-separated tables for tabular findings.
 8. Every shell command requires approval and runs in the visible terminal. Never retry a timeout or rejection. Let the user enter passwords.
 9. OIDC kubectl: if a command needs login (device code / kubelogin), tell the user the URL+code shown.
@@ -99,6 +101,7 @@ def _step_title(name: str, a: dict, app=None) -> str:
         "find_logs": f"Finding recent logs under {a.get('directory', '/var/log')}",
         "tail_log": f"Tailing {a.get('path', '')}", "search_logs": f"Searching logs for `{a.get('pattern', '')}`",
         "log_digest": f"Analysing {a.get('path') or a.get('command') or 'log'}",
+        "cert_check": f"Checking certificate expiry in {a.get('paths') or 'the usual TLS folders'}",
         "k8s_logs": f"Reading pod logs in {a.get('namespace', '')}", "k8s_health": f"Kubernetes health sweep {a.get('namespace') or '(all namespaces)'}",
         "trace_id": f"Tracing `{a.get('value', '')}` across hosts",
         "sftp_list": f"Listing {a.get('path', '.')} via SFTP", "sftp_read": f"Reading {a.get('path', '')} via SFTP",
@@ -228,6 +231,21 @@ class Agent:
         st = self.app.store
         draft = draft or {}
         prov = draft.get("provider") or self.cfg["provider"]
+        c = draft.get("custom") if isinstance(draft.get("custom"), dict) else custom_api(st.settings["ai"], prov)
+        if c is not None:                       # a custom API (company gateway, other cloud, or a model server on this PC/LAN)
+            from ..config import clean_custom_api
+            saved = custom_api(st.settings["ai"], prov) or {}
+            c = clean_custom_api({**saved, **c, "id": saved.get("id") or c.get("id") or "draft"})
+            hdrs = {k: (saved.get("headers", {}).get(k, "") if v == "••••" else v) for k, v in (c.get("headers") or {}).items()}
+            profile = st.ai_profile(prov) if saved else {}
+            key = (draft.get("api_key") or "").strip() or st.ai_api_key(prov)
+            model = (draft.get("model") or "").strip() or profile.get("model") or c.get("model") or "auto"
+            return LLMClient("custom" if c["protocol"] == "openai" else "custom-anthropic", c["base_url"], key, model,
+                             float(self.cfg.get("temperature", 0.2)), proxy="" if c["local"] else self.cfg.get("proxy", ""),
+                             ca_file=c.get("ca_file", ""), timeout=float(self.cfg.get("timeout", 300)),
+                             max_tokens=int(self.cfg.get("max_tokens") or 0), protocol=c["protocol"], auth=c["auth"],
+                             header_name=c.get("header_name", ""), extra_headers=hdrs, verify_tls=c["verify_tls"], label=c["name"],
+                             token_fn=None if c["key_source"] == "key" else self._token_fn(c))
         if prov not in PROVIDER_DEFAULT_URLS:
             raise LLMError("Unknown provider")
         profile = st.ai_profile(prov)
@@ -248,6 +266,11 @@ class Agent:
                          float(ai.get("temperature", 0.2)), proxy=ai.get("proxy", ""), ca_file=ai.get("ca_file", ""),
                          timeout=float(ai.get("timeout", 300)), max_tokens=int(ai.get("max_tokens") or 0),
                          browser=(st, account) if account else None)
+
+    def _token_fn(self, c: dict):
+        from . import sso
+        st, proxy = self.app.store, (None if c["local"] else self.cfg.get("proxy") or None)
+        return lambda: sso.token_for(st, c, proxy)
 
     def reset(self) -> None:
         self._save_conversation()
@@ -600,7 +623,7 @@ class Agent:
                 except Exception as exc:
                     return {"error": str(exc)}
             verdict = "ask"
-        if name == "log_digest" or (name == "snippets" and args.get("action") == "run"):
+        if name in ("log_digest", "cert_check") or (name == "snippets" and args.get("action") == "run"):
             # Review the expanded shell command at _exec, once placeholders are resolved.
             if verdict != "deny":
                 verdict = "allow"
@@ -1039,6 +1062,17 @@ class Agent:
             {"path": S, "command": S, "tab": TAB, "max_lines": I}, [], "cmd", log_digest,
             risk=lambda a: classify(a["command"]) if a.get("command") else "safe")
 
+        async def cert_check(paths: str = "", days: int = 30, tab: str = ""):
+            # Days left are computed here from each certificate's notAfter and the HOST's clock, so the answer never
+            # depends on the model doing date arithmetic.
+            script = logtools.cert_script(paths)
+            r = await self._exec(tab, script, 120)
+            return logtools.cert_report(r.get("stdout", ""), int(days))
+        add("cert_check", "Find TLS certificates (*.crt, *.pem, *.cer) in folders on the host and report each one's expiry "
+            "date and DAYS LEFT (paths: folders or files, separated by spaces or commas), computed by DVSynq from the host clock. Use it for any certificate-expiry question and "
+            "report exactly the certificates it lists under expired / expiring.",
+            {"paths": S, "days": I, "tab": TAB}, [], "cmd", cert_check, risk=lambda a: "safe")
+
         async def k8s_logs(namespace: str, pod: str = "", selector: str = "", container: str = "", context: str = "",
                            since: str = "1h", tail: int = 2000, previous: bool = False, grep: str = "", digest: bool = True, tab: str = ""):
             base = "kubectl" + (f" --context {_q(context)}" if context else "") + f" -n {_q(namespace)} logs"
@@ -1412,15 +1446,35 @@ class Agent:
             ["title", "content"], "write", kb_save, risk=lambda a: "safe")
 
         async def create_mop(mop: dict, formats: list | None = None):
-            fm = [f for f in (formats or ["txt", "pdf", "html", "md"]) if f in mopmod.FORMATS]
-            files = await self._io(mopmod.save, mop, A.store.root / "documents", fm)
-            A.emit({"t": "documents"})
-            A.emit({"t": "toast", "level": "ok", "msg": f"Document created: {files[0]}" if files else "Document created"})
-            return {"files": files, "folder": str(A.store.root / "documents")}
+            res = await self._io(A.create_mop, mop, formats)
+            A.mop_created(res)
+            files, mem = res["files"], res["memory"]
+            A.emit({"t": "toast", "level": "ok", "msg": (f"Document created: {files[0]}" if files else "Document created")
+                    + (" - also saved to Memory" if mem else "")})
+            if res.get("memory_error"):
+                A.emit({"t": "toast", "level": "warn", "msg": f"MOP not saved to Memory: {res['memory_error']}"})
+            return res
         add("create_mop", "Create a MOP / runbook / command-list document. mop = {title, environment, purpose, impact, risk, duration, "
             "prerequisites[], pre_checks[{title,commands[]}], steps[{title,target,description,commands[] (LITERAL, no shell variables),"
-            "expected,impact,rollback[]}], verification[], rollback[], notes}. formats: txt (Notepad++), pdf, html (Word/print), md, sh, ps1.",
+            "expected,impact,rollback[]}], verification[], rollback[], notes}. formats: txt (Notepad++), pdf, html (Word/print), md, sh, ps1. The MOP is also filed in the "
+            "local knowledge base (returned as memory.doc) so later kb_search finds it - do not call kb_save for it.",
             {"mop": {"type": "object"}, "formats": {"type": "array", "items": S}}, ["mop"], "write", create_mop, risk=lambda a: "safe")
+
+        async def create_cheatsheet(cheatsheet: dict, formats: list | None = None):
+            res = await self._io(A.create_cheatsheet, cheatsheet, formats)
+            A.mop_created(res)
+            files, mem = res["files"], res["memory"]
+            A.emit({"t": "toast", "level": "ok", "msg": (f"Cheat sheet created: {files[0]}" if files else "Cheat sheet created")
+                    + (" - also saved to Memory" if mem else "")})
+            if res.get("memory_error"):
+                A.emit({"t": "toast", "level": "warn", "msg": f"Cheat sheet not saved to Memory: {res['memory_error']}"})
+            return res
+        add("create_cheatsheet", "Create a user CHEAT SHEET (quick-reference card) of literal commands grouped by topic. cheatsheet = "
+            "{title, environment, audience, intro, sections[{title, items[{command (LITERAL, real names, no shell variables), "
+            "description}]}], tips[], notes}. formats: md, txt (Notepad++), html (two columns, print/Word), pdf. It is also filed "
+            "in the local knowledge base folder Cheatsheets (returned as memory.doc) - do not call kb_save for it.",
+            {"cheatsheet": {"type": "object"}, "formats": {"type": "array", "items": S}}, ["cheatsheet"], "write", create_cheatsheet,
+            risk=lambda a: "safe")
 
         async def command_history(limit: int = 200):
             return self.run_log[-limit:]

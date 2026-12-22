@@ -146,7 +146,8 @@ function applySettings() {
   syncTypography();
   $("#agent-mode").value = st.ai.mode;
   $("#agent-model").textContent = `${st.ai.provider} · ${st.ai.model}${st.ai.has_key || ["ollama", "lmstudio", "custom"].includes(st.ai.provider) ? "" : "  ⚠ no API key (Settings → AI)"}`;
-  $("#st-ai").textContent = `AI: ${st.ai.provider}/${st.ai.model.split("/").pop()} · ${st.ai.mode}`;
+  const cst = st.ai.profiles?.[st.ai.provider]?.custom;
+  $("#st-ai").textContent = `AI: ${cst ? (cst.local ? "🖥 " : "") + cst.name : st.ai.provider}/${st.ai.model.split("/").pop()} · ${st.ai.mode}`;
   // Mirroring is armed only by explicit confirmation in this window.
 }
 const setTheme = guard(async (theme, term_theme) => {
@@ -721,9 +722,10 @@ function editSession(s, opt = {}) {
     <label></label><span class="small">New host keys are recorded in DVSynq's known-hosts store on first connect; a changed key is reported in the terminal.</span>`)}
   ${pane("auth", `<h4>Authentication</h4>
     <label>Method</label>${sel("f-auth", [["auto", "Auto (agent → keys → password)"], ["password", "Password / keyboard-interactive"], ["key", "Private key file"], ["agent", "SSH agent / Pageant"]], d.auth)}
-    <label>Private key file</label><input id="f-key" value="${esc(d.key_file || "")}" placeholder="C:\\Users\\me\\.ssh\\id_ed25519 or .ppk" spellcheck="false">
+    <label>Private key file</label><div class="row"><input id="f-key" style="flex:1" value="${esc(d.key_file || "")}" placeholder="${IS_MAC ? "~/.ssh/id_ed25519 or a .ppk file" : "C:\\Users\\me\\.ssh\\id_ed25519 or .ppk"}" spellcheck="false"><button type="button" class="btn" data-keyimp="f-key">Import key…</button></div>
+    <label></label><span class="small" id="f-key-info">PuTTY .ppk (v2 and v3), OpenSSH and PEM keys. The passphrase is asked when connecting.</span>
     <label>Identity (vault)</label><select id="f-identity"><option value="">— none —</option>${idOpts}</select>
-    <label>Password</label><input id="f-pw" type="password" placeholder="${d.has_password ? "(saved – leave empty to keep)" : "(asked when connecting)"}">
+    <label>Password or key passphrase</label><input id="f-pw" type="password" placeholder="${d.has_password ? "(saved – leave empty to keep)" : "(asked when connecting)"}">
     <label></label><label class="chk"><input type="checkbox" id="f-savepw" ${d.save_password ? "checked" : ""}> save the password (encrypted)</label>
     <label></label><label class="chk"><input type="checkbox" id="f-agentfwd" ${d.agent_forward ? "checked" : ""}> allow agent forwarding</label>`)}
   ${pane("x11", `<h4>X11 forwarding</h4>
@@ -908,7 +910,7 @@ function modal(title, html, buttons = [], opt = {}) {
   ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
   $("[data-close]", ov).onclick = close;
   for (const [label, cls, fn] of buttons) {
-    const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label;
+    const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = macText(label);
     b.onclick = async () => { b.disabled = true; try { if (await fn(ov)) close(); } catch (e) { toast(e.message, "error"); } b.disabled = false; };
     $(".mf", ov).append(b);
   }
@@ -1419,7 +1421,7 @@ async function renderDocs() {
   const docs = await api("/api/documents");
   const groups = {};
   docs.forEach(d => (groups[d.name.replace(/\.[^.]+$/, "")] ||= []).push(d));
-  $("#docs-list").innerHTML = Object.entries(groups).map(([base, files]) => `<div class="card"><div class="title">📋 ${esc(base)}</div><div class="small muted">${new Date(files[0].modified * 1000).toLocaleString()}</div>
+  $("#docs-list").innerHTML = Object.entries(groups).map(([base, files]) => `<div class="card"><div class="title">${base.startsWith("CS-") ? "🗒" : "📋"} ${esc(base)}</div><div class="small muted">${new Date(files[0].modified * 1000).toLocaleString()}</div>
     <div class="acts">${files.filter(f => !f.name.endsWith(".json")).map(f => `<button class="btn" data-open="${esc(f.name)}">${esc(f.name.split(".").pop().toUpperCase())}</button>`).join("")}
     <button class="btn" data-dl="${esc(base)}">⬇ all</button><button class="btn" data-ddel="${esc(base)}">🗑</button></div></div>`).join("") || `<p class="muted">No documents yet. Ask the agent for a MOP, or click +.</p>`;
   S.docGroups = groups;
@@ -1431,7 +1433,35 @@ $("#docs-list").addEventListener("click", guard(async e => {
   if (del && confirm("Delete all formats of this document?")) { for (const f of S.docGroups[del]) await api(`/api/documents/${encodeURIComponent(f.name)}`, { method: "DELETE" }); renderDocs(); }
 }));
 $("#docs-new").onclick = () => newMop();
+$("#docs-new-cs") && ($("#docs-new-cs").onclick = () => newCheatsheet());
 $("#docs-folder").onclick = () => launch("explorer", "documents");
+function newCheatsheet() {
+  modal("New cheat sheet", `<div class="form">
+    <label>Title</label><input id="cs-title" placeholder="BRAVO Kubernetes quick reference">
+    <label>Environment</label><input id="cs-env" placeholder="BRAVO PROD - bravo9-11-k8s2-oidc">
+    <label>For</label><input id="cs-aud" placeholder="On-call engineers">
+    <label>Intro</label><textarea id="cs-intro" rows="2"></textarea>
+    <label>Commands</label><textarea id="cs-items" rows="10" placeholder="## Pods&#10;kubectl --context bravo9-11-k8s2-oidc -n bravo9-prod-app get pods :: List pods&#10;## Logs&#10;kubectl --context bravo9-11-k8s2-oidc -n bravo9-prod-app logs deploy/fileserver6 --tail=200 :: Last 200 log lines"></textarea>
+    <label>Tips</label><textarea id="cs-tips" rows="2" placeholder="one per line"></textarea>
+    <label>Formats</label><div>${["md", "txt", "html", "pdf"].map(f => `<label class="chk" style="display:inline-flex;margin-right:8px"><input type="checkbox" class="cs-fmt" value="${f}" ${["md", "html", "pdf"].includes(f) ? "checked" : ""}> ${f}</label>`).join("")}</div>
+    <label>Memory</label><div><label class="chk" style="display:inline-flex;gap:6px"><input type="checkbox" id="cs-mem" ${S.settings.cheatsheet_to_memory !== false ? "checked" : ""}> also save to the local RAG folder (Memory → Cheatsheets), so Brain can find and cite it</label></div>
+    <p class="small muted" style="grid-column:1/-1">One command per line as <code>command :: what it does</code>. Start a line with <code>##</code> for a new section.</p></div>`,
+    [["✦ Let AI write it", "", async () => { askAgent(`Write a user cheat sheet titled "${$("#cs-title").value}" for ${$("#cs-env").value || "my environment"}${$("#cs-aud").value ? ", for " + $("#cs-aud").value : ""}. ${$("#cs-intro").value} Group literal commands (real names, no shell variables) by topic with one-line descriptions and add tips. Create it with create_cheatsheet in formats ${$$(".cs-fmt:checked").map(x => x.value).join(",")}.`); return true; }],
+    ["Create", "primary", async () => {
+      const sections = [];
+      $("#cs-items").value.split("\n").map(x => x.trim()).filter(Boolean).forEach(l => {
+        if (l.startsWith("#")) { sections.push({ title: l.replace(/^#+\s*/, ""), items: [] }); return; }
+        if (!sections.length) sections.push({ title: "Commands", items: [] });
+        const i = l.lastIndexOf("::");
+        sections[sections.length - 1].items.push(i < 0 ? { command: l } : { command: l.slice(0, i).trim(), description: l.slice(i + 2).trim() });
+      });
+      const cheatsheet = { title: $("#cs-title").value, environment: $("#cs-env").value, audience: $("#cs-aud").value, intro: $("#cs-intro").value, sections,
+        tips: $("#cs-tips").value.split("\n").map(x => x.trim()).filter(Boolean) };
+      const r = await post("/api/cheatsheet", { cheatsheet, formats: $$(".cs-fmt:checked").map(x => x.value), memory: $("#cs-mem").checked });
+      toast("Created " + r.files.join(", ") + (r.memory ? ". Saved to Memory: " + r.memory.path : ""), "ok");
+      if (r.memory_error) toast("Not saved to Memory: " + r.memory_error, "warn"); showPanel("docs"); return true;
+    }]], { wide: true });
+}
 function newMop() {
   modal("New MOP / command list", `<div class="form">
     <label>Title</label><input id="m-title" placeholder="Restart fileserver6 pods on ALPHA">
@@ -1442,15 +1472,17 @@ function newMop() {
     <label>Steps</label><textarea id="m-steps" rows="8" placeholder="Step title :: command one ;; command two&#10;Verify pods :: kubectl --context alpha9-11-k8s2-oidc -n alpha9-prod-app-1152 get pods"></textarea>
     <label>Verification</label><textarea id="m-ver" rows="2"></textarea>
     <label>Rollback</label><textarea id="m-rb" rows="2"></textarea>
-    <label>Formats</label><div>${["txt", "pdf", "html", "md", "sh", "ps1"].map(f => `<label class="chk" style="display:inline-flex;margin-right:8px"><input type="checkbox" class="m-fmt" value="${f}" ${["txt", "pdf", "html"].includes(f) ? "checked" : ""}> ${f}</label>`).join("")}</div></div>`,
+    <label>Formats</label><div>${["txt", "pdf", "html", "md", "sh", "ps1"].map(f => `<label class="chk" style="display:inline-flex;margin-right:8px"><input type="checkbox" class="m-fmt" value="${f}" ${["txt", "pdf", "html"].includes(f) ? "checked" : ""}> ${f}</label>`).join("")}</div>
+    <label>Memory</label><div><label class="chk" style="display:inline-flex;gap:6px"><input type="checkbox" id="m-mem" ${S.settings.mop_to_memory !== false ? "checked" : ""}> also save to the local RAG folder (Memory → MOP), so Brain can find and cite it</label></div></div>`,
     [["✦ Let AI write it", "", async () => { askAgent(`Write a complete MOP titled "${$("#m-title").value}" for ${$("#m-env").value}. Purpose: ${$("#m-purpose").value}. Use literal commands only and create it with create_mop in formats ${$$(".m-fmt:checked").map(x => x.value).join(",")}.`); return true; }],
     ["Create", "primary", async () => {
       const lines = id => $(id).value.split("\n").map(x => x.trim()).filter(Boolean);
       const mop = { title: $("#m-title").value, environment: $("#m-env").value, purpose: $("#m-purpose").value, impact: $("#m-impact").value, prerequisites: lines("#m-pre"),
         steps: lines("#m-steps").map(l => { const [t, c] = l.split("::"); return { title: t.trim(), commands: (c || "").split(";;").map(x => x.trim()).filter(Boolean) }; }),
         verification: lines("#m-ver"), rollback: lines("#m-rb"), author: "Dheeraj" };
-      const r = await post("/api/mop", { mop, formats: $$(".m-fmt:checked").map(x => x.value) });
-      toast("Created " + r.files.join(", "), "ok"); showPanel("docs"); return true;
+      const r = await post("/api/mop", { mop, formats: $$(".m-fmt:checked").map(x => x.value), memory: $("#m-mem").checked });
+      toast("Created " + r.files.join(", ") + (r.memory ? ". Saved to Memory: " + r.memory.path : ""), "ok");
+      if (r.memory_error) toast("Not saved to Memory: " + r.memory_error, "warn"); showPanel("docs"); return true;
     }]], { wide: true });
 }
 
@@ -1477,7 +1509,9 @@ function md(src) {
 const log = () => $("#agent-log");
 const scrollLog = () => { const l = log(); if (l.scrollHeight - l.scrollTop - l.clientHeight < 260) l.scrollTop = 1e9; };
 function addMsg(cls, html) { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; log().append(d); log().scrollTop = 1e9; return d; }
-function download(name, text, mime = "text/plain") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function download(name, text, mime = "text/plain") {
+  if (IS_MAC && mime === "text/plain") text = String(text).replace(/\r\n/g, "\n");      // Mac tools (patch, diff, grep) expect LF
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 $("#agent-log").addEventListener("click", e => {
   const b = e.target.closest("[data-cb]"); if (!b) return;
   const kind = b.dataset.cb;
@@ -1722,7 +1756,7 @@ $("#side-tools").addEventListener("click", e => { const t = e.target.closest("[d
 function tool(name) {
   ({
     import: importDlg, export: exportDlg,
-    identities: identitiesDlg, network: networkDlg, jwt: jwtDlg, scripts: scriptsDlg, logs: logsDlg, layouts: layoutsDlg, mop: newMop,
+    identities: identitiesDlg, network: networkDlg, jwt: jwtDlg, scripts: scriptsDlg, logs: logsDlg, layouts: layoutsDlg, mop: newMop, cheatsheet: newCheatsheet,
     datadir: () => launch("explorer", "data"), help: () => { showPanel("kb"); $("#kb-q").value = ""; openKb("builtin:01_user_guide.md"); }, about: aboutDlg, insight: insightDlg,
   })[name]();
 }
@@ -1731,7 +1765,7 @@ function importDlg() {
   const tn = t => t.type === "D" ? `-D ${t.listen_host || "127.0.0.1"}:${t.listen_port}` : `-${t.type} ${t.listen_host ? t.listen_host + ":" : ""}${t.listen_port} → ${t.dest_host}:${t.dest_port}`;
   modal("⤓ Import sessions / configuration", `<p>Pick one or more files - they are imported in order and linked together:</p>
     <ul class="small" style="margin:0 0 8px 18px;padding:0">
-      <li><b>SuperPuTTY</b> <code>Sessions.XML</code> (%USERPROFILE%\\Documents\\SuperPuTTY) - folders, ExtraArgs <code>-L/-R/-D/-P/-l/-i/-A/-X</code>, and the PuTTY session each one loads</li>
+      <li><b>SuperPuTTY</b> <code>Sessions.XML</code> (${IS_MAC ? "on the Windows PC: " : ""}%USERPROFILE%\\Documents\\SuperPuTTY) - folders, ExtraArgs <code>-L/-R/-D/-P/-l/-i/-A/-X</code>, and the PuTTY session each one loads</li>
       <li><b>PuTTY / KiTTY</b> <code>.reg</code> export - tunnels (PortForwardings), keys, keepalive, X11/agent forwarding, SSH proxy → jump host.
         <br><span class="muted">Export: <code>reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty.reg</code></span></li>
       <li><b>MobaXterm</b> <code>.mxtsessions</code> / <code>MobaXterm.ini</code>, <b>SecureCRT</b> <code>.ini</code> or zipped Sessions folder, <b>OpenSSH</b> config (LocalForward/RemoteForward/DynamicForward), DVSynq JSON</li></ul>
@@ -1820,11 +1854,27 @@ async function importConfigFile(file, ov) {
   toast("Configuration imported", "ok");
   S.state = await api("/api/state");
 }
+// "Import key…" beside a key file field: copies a .ppk / OpenSSH / PEM key into the data folder and fills in its path
+document.addEventListener("click", e => {
+  const id = e.target.dataset?.keyimp; if (!id) return;
+  const f = document.createElement("input"); f.type = "file"; f.id = "key-pick"; f.hidden = true;
+  document.querySelector("#key-pick")?.remove(); document.body.append(f);
+  f.onchange = guard(async () => {
+    const fd = new FormData(); fd.append("file", f.files[0]); f.remove();
+    const k = await api("/api/keys/import", { method: "POST", body: fd });
+    $("#" + id).value = k.path;
+    const auth = $(id === "f-key" ? "#f-auth" : "#i-a"); if (auth && auth.value === "password") auth.value = "key";
+    const text = [k.format, k.type, k.encrypted ? "passphrase protected" : "no passphrase", k.fingerprint].filter(Boolean).join(" · ");
+    const info = id === "f-key" && $("#f-key-info"); if (info) info.textContent = text;
+    toast("Key imported: " + text, "ok");
+  });
+  f.click();
+});
 function identitiesDlg() {
   const render = ov => $("#id-list", ov).innerHTML = (S.state.identities || []).map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.username)}</td><td>${esc(i.auth)}</td><td>${esc(i.key_file || "")}</td><td>${i.has_password ? "🔒" : ""}</td><td><button class="icon" data-del="${i.id}">🗑</button></td></tr>`).join("");
   modal("🔑 Credential vault", `<table class="grid"><thead><tr><th>Name</th><th>User</th><th>Auth</th><th>Key</th><th>Pw</th><th></th></tr></thead><tbody id="id-list"></tbody></table>
     <h4>Add / update</h4><div class="form"><label>Name</label><input id="i-n"><label>Username</label><input id="i-u"><label>Auth</label><select id="i-a"><option>auto</option><option>password</option><option>key</option><option>agent</option></select>
-    <label>Key file</label><input id="i-k"><label>Password</label><input id="i-p" type="password"></div>`,
+    <label>Key file</label><div class="row"><input id="i-k" style="flex:1"><button type="button" class="btn" data-keyimp="i-k">Import key…</button></div><label>Password</label><input id="i-p" type="password"></div>`,
     [["Save identity", "primary", async ov => {
       await post("/api/identities", { name: $("#i-n").value, username: $("#i-u").value, auth: $("#i-a").value, key_file: $("#i-k").value, password: $("#i-p").value || null });
       S.state.identities = (await api("/api/state")).identities; render(ov); return false;
@@ -1895,7 +1945,7 @@ Object.assign(globalShortcutsExtra, { i: () => importDlg(), x: () => exportDlg()
 $("#btn-theme").onclick = e => themeMenu(e);
 function settingsDlg() {
   const st = S.settings, ai = st.ai;
-  const provs = Object.keys(S.state.providers);
+  const provs = Object.keys(S.settings.ai.providers || S.state.providers);
   const hl = (st.highlight_rules || []).map((r, i) => hlRow(r, i)).join("");
   modal("⚙ Settings", `<div class="mtabs"><button class="active" data-mt="g">General</button><button data-mt="t">Terminal</button><button data-mt="h">Highlighting</button><button data-mt="ai">AI agent</button></div>
   <div class="mtab active" data-mt="g"><div class="form">
@@ -1913,6 +1963,8 @@ function settingsDlg() {
     <label></label><label class="chk"><input type="checkbox" id="s-confirm" ${st.confirm_close_tab ? "checked" : ""}> confirm before closing connected tabs</label>
     <label></label><label class="chk"><input type="checkbox" id="s-logall" ${st.log_all_sessions ? "checked" : ""}> log all sessions</label>
     <label></label><label class="chk"><input type="checkbox" id="s-logts" ${st.log_timestamps ? "checked" : ""}> timestamp every log line</label>
+    <label></label><label class="chk"><input type="checkbox" id="s-mopmem" ${st.mop_to_memory !== false ? "checked" : ""}> save every new MOP to Memory (local RAG folder)</label>
+    <label></label><label class="chk"><input type="checkbox" id="s-csmem" ${st.cheatsheet_to_memory !== false ? "checked" : ""}> save every new cheat sheet to Memory (local RAG folder)</label>
     <label>${IS_MAC ? "Terminal app" : "PuTTY path"}</label><input id="s-putty" value="${esc(st.putty_path)}" placeholder="${IS_MAC ? "empty = default app for ssh:// (Terminal)" : "C:\\Program Files\\PuTTY\\putty.exe"}">
     <label>${IS_MAC ? "SFTP app" : "WinSCP path"}</label><input id="s-winscp" value="${esc(st.winscp_path)}" placeholder="${IS_MAC ? "e.g. Cyberduck (empty = default app for sftp://)" : "C:\\Program Files (x86)\\WinSCP\\WinSCP.exe"}">
   </div></div>
@@ -1928,7 +1980,11 @@ function settingsDlg() {
     <p class="small muted">Regex · ANSI color (1;31 red, 1;33 yellow, 32 green, 36 cyan, 35 magenta, 7 inverse) · ignore case · enabled</p>
     <div id="hl-rows">${hl}</div><button class="btn" id="hl-add">+ Rule</button></div>
   <div class="mtab" data-mt="ai"><div class="form">
-    <label for="a-prov">Provider</label><select id="a-prov">${provs.map(p => `<option value="${esc(p)}" ${p === ai.provider ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
+    <label for="a-prov">Provider</label><select id="a-prov">${provs.map(p => `<option value="${esc(p)}" ${p === ai.provider ? "selected" : ""}>${esc(providerLabel(p))}</option>`).join("")}</select>
+    <label>Custom &amp; local</label><div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" type="button" id="a-cadd" title="Any OpenAI- or Anthropic-compatible API: company gateway, other cloud, or a model server on this PC or the LAN">+ Add custom API</button>
+      <button class="btn" type="button" id="a-local" title="Find Ollama, LM Studio, llama.cpp, vLLM, Jan and other servers running on this PC">🖥 Find local AI</button>
+      <button class="btn" type="button" id="a-cedit">Edit this API…</button></div>
     <label>Browser</label><div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         <button class="btn primary" id="a-orsign" type="button" title="Sign in in your browser (OAuth PKCE) - no key copy/paste">Sign in with OpenRouter</button>
@@ -1969,7 +2025,7 @@ function settingsDlg() {
       <label>Max steps</label><input id="a-steps" type="number" value="${ai.max_steps}">
       <label>Max output chars</label><input id="a-maxout" type="number" value="${ai.max_output_chars}">
       <label>Proxy</label><input id="a-proxy" value="${esc(ai.proxy || "")}" placeholder="http://proxy.corp:8080">
-      <label>CA bundle (PEM)</label><input id="a-ca" value="${esc(ai.ca_file || "")}" placeholder="C:\\certs\\corp-root.pem">
+      <label>CA bundle (PEM)</label><input id="a-ca" value="${esc(ai.ca_file || "")}" placeholder="${IS_MAC ? "~/certs/corp-root.pem" : "C:\\certs\\corp-root.pem"}">
       <label>Timeout (s)</label><input id="a-to" type="number" value="${ai.timeout || 300}">
       <label>Extra dangerous regex</label><textarea id="a-dang" rows="2">${esc((ai.extra_dangerous_patterns || []).join("\n"))}</textarea>
       <label>Extra safe prefixes</label><textarea id="a-safe" rows="2">${esc((ai.extra_safe_prefixes || []).join("\n"))}</textarea></div></details></label>
@@ -1998,7 +2054,8 @@ function settingsDlg() {
       }
       function selectProvider() {
         invalidate();
-        const id = prov.value, profile = S.settings.ai.profiles[id];
+        const id = prov.value, profile = S.settings.ai.profiles[id], custom = profile.custom;
+        $("#a-cedit").classList.toggle("hidden", !custom);
         const google = id === "gemini", azure = id === "azure", signed = !!profile.signed_in;
         const loginLabels = {openai: "Continue with ChatGPT", gemini: "Sign in with Google", azure: "Sign in with Microsoft"};
         const toggle = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
@@ -2053,8 +2110,29 @@ function settingsDlg() {
           key.placeholder = "Browser session active";
           $("#a-hint").textContent = azure ? "Use your resource URL and deployment name." : "Use the official endpoint. Browse for a model and test before saving.";
         }
+        if (custom) {
+          url.value = custom.base_url; url.disabled = true;
+          $("#a-portal").classList.add("hidden");
+          $("#a-hint").textContent = `${custom.local ? "Local model server - nothing leaves this PC" : "Custom API"} · ${custom.protocol === "anthropic" ? "Anthropic Messages" : "OpenAI-compatible"} · key: ${custom.auth === "none" ? "none" : custom.auth}. Edit this API… changes URL, headers and TLS.`;
+          $("#a-authstate").textContent = custom.local ? "Runs on your own hardware." : "Uses your own endpoint and credentials.";
+          key.placeholder = custom.key_source === "sso" ? "Browser sign-in · Edit this API… to sign in or out"
+            : custom.key_source === "command" ? "Token from a command · nothing to enter"
+            : profile.key_source === "saved" ? "Saved in the vault · leave blank to keep" : custom.auth === "none" ? "No key needed" : "Enter the API key";
+          key.disabled = custom.key_source !== "key";
+          return;
+        }
+        url.disabled = false;
         if (!S.state.providers[id]) url.closest("details").open = true;
       }
+      const refreshProviders = (select, use) => {
+        const keep = prov.value;
+        prov.innerHTML = Object.keys(S.settings.ai.providers).map(p => `<option value="${esc(p)}">${esc(providerLabel(p))}</option>`).join("");
+        prov.value = select && (use || keep === select) ? select : (S.settings.ai.providers[keep] !== undefined ? keep : S.settings.ai.provider);
+        selectProvider();
+      };
+      $("#a-cadd").onclick = () => customApiDlg({}, refreshProviders);
+      $("#a-local").onclick = () => localAiDlg(refreshProviders);
+      $("#a-cedit").onclick = () => { const c = S.settings.ai.profiles[prov.value]?.custom; if (c) customApiDlg(c, refreshProviders); };
       $("#a-import-client").onclick = () => $("#a-client-file").click();
       $("#a-client-file").onchange = guard(async e => {
         const file = e.target.files[0];
@@ -2133,7 +2211,7 @@ function settingsDlg() {
       $("#a-test").onclick = guard(async () => {
         invalidate();
         const current = revision;
-        result.textContent = "Testing " + prov.value + "…";
+        result.textContent = "Testing " + providerLabel(prov.value) + "…";
         const r = await api("/api/ai/test", {body: draft(), throws: false});
         if (revision !== current || !prov.isConnected) return;
         if (r.ok && r.model) model.value = r.model;
@@ -2164,7 +2242,7 @@ function settingsDlg() {
     const rules = $$("#hl-rows .hl-row").map(r => ({ pattern: $(".p", r).value, color: $(".c", r).value, ignore_case: $(".i", r).checked, enabled: $(".e", r).checked })).filter(r => r.pattern);
     const body = {
       theme: v("s-theme"), term_theme: v("s-termtheme"), tab_colors: v("s-tabcolors"), default_protocol: v("s-proto"), default_username: v("s-user"), keepalive_seconds: +v("s-ka"), restore_last_layout: c("s-restore"),
-      sftp_auto_open: c("s-sftp"), show_latency: c("s-latency"), confirm_close_tab: c("s-confirm"), log_all_sessions: c("s-logall"), log_timestamps: c("s-logts"), putty_path: v("s-putty"), winscp_path: v("s-winscp"),
+      sftp_auto_open: c("s-sftp"), show_latency: c("s-latency"), confirm_close_tab: c("s-confirm"), log_all_sessions: c("s-logall"), log_timestamps: c("s-logts"), mop_to_memory: c("s-mopmem"), cheatsheet_to_memory: c("s-csmem"), putty_path: v("s-putty"), winscp_path: v("s-winscp"),
       font_family: v("s-font"), font_size: +v("s-fs"), scrollback: Math.max(1000, Math.min(+v("s-sb") || 100000, 1000000)), cursor_blink: c("s-blink"), copy_on_select: c("s-cos"), right_click_paste: c("s-rcp"),
       highlight_enabled: c("s-hl"), highlight_rules: rules,
       ai: { provider: v("a-prov"), model: v("a-model").trim(), mode: v("a-mode"), stream: c("a-stream"), mask: c("a-mask"), mask_subscriber: c("a-masksub"), full_output: c("a-full"), send_media: c("a-media"),
@@ -2211,7 +2289,7 @@ function palette() {
       ...["left", "right", "bottom", "float"].map(w => ({ label: `View: ${w === "float" ? "float" : "dock"} ${v.title}${w === "float" ? " as window" : " " + w}`, k: "panel", fn: () => movePanel(p, w) }))]),
     ...Object.entries(TERM_SCHEMES).map(([k, v]) => ({ label: "Terminal colours: " + v, k: "theme", fn: () => setTheme(S.settings.theme, k) })),
     ...[["New session", () => editSession({})], ["Settings", settingsDlg], ["Import sessions / restore configuration", importDlg], ["Export configuration (backup)  Ctrl+Shift+X", exportDlg], ["Credential vault", identitiesDlg], ["Network tools", networkDlg], ["JWT decoder", jwtDlg],
-      ["Scripts", scriptsDlg], ["Session logs", logsDlg], ["New MOP", newMop], ["New tunnel", () => editTunnel({})], ["Toggle MultiExec", () => setMultiExec(!S.multiexec)],
+      ["Scripts", scriptsDlg], ["Session logs", logsDlg], ["New MOP", newMop], ["New cheat sheet", newCheatsheet], ["New tunnel", () => editTunnel({})], ["Toggle MultiExec", () => setMultiExec(!S.multiexec)],
       ["View: tabs", () => setView("tabs")], ["View: grid", () => setView("grid")], ["View: split vertical", () => setView("split-v")], ["View: split horizontal", () => setView("split-h")],
       ["AI agent", () => showPanel("agent")], ["SFTP", () => showPanel("sftp")], ["Knowledge base", () => showPanel("kb")], ["Documents", () => showPanel("docs")], ["User guide", () => tool("help")],
       ["Explain selection with AI", explainSelection], ["Save layout", layoutsDlg]].map(([l, f]) => ({ label: l, k: "action", fn: f })),

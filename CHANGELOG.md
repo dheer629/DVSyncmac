@@ -1,5 +1,42 @@
 # Changelog
 
+## DVSynq AI 1.1.36 · Mac edition
+
+Brings the Mac edition level with DVSynq 1.1.36 for Windows (dheer629/DVSynq c6e6459).
+
+- **MOPs and user cheat sheets go into the local RAG folder automatically.** Every new MOP is also saved in
+  `~/Library/Application Support/DVSynq/kb/MOP`, every new cheat sheet in `kb/Cheatsheets`, so Memory search and Brain
+  find and cite them at once. Making the same one again replaces its article. An article you edited is kept. Turn it
+  off per document (Memory box) or in Settings → General.
+- **User cheat sheets.** Tools → New cheat sheet, the 🗒 button in Documents, or ask Brain. Formats: Markdown, TXT,
+  two-column HTML and PDF.
+- **Fixed: PuTTY `.ppk` keys.** Sessions imported from PuTTY and SuperPuTTY kept the path of their key, but connecting
+  with it always failed. Version 2 and 3 files now work (Ed25519, RSA, ECDSA; plain or with a passphrase). The key is
+  unlocked in memory and never written to disk in another format.
+- **Fixed: Transfer could freeze** at "starting…" when the file list refreshed during a transfer. Both used one SFTP
+  channel and could take each other's reply. Lists and transfers now run side by side safely.
+- **Import key…** beside the key file field in Session settings and the Vault. The passphrase is asked in the terminal.
+  A wrong passphrase, a missing key file and a key the server refuses are each named there.
+- **Fixed: encrypted OpenSSH keys** could not be unlocked when the method was "Private key file". A key passphrase is no
+  longer tried as the login password either.
+- **Company sign-in for custom AI APIs**: browser SSO (OAuth / OpenID Connect with PKCE) or a token printed by a
+  command. `dvsynq login "<name>"` does it from Terminal.
+- **Custom AI APIs.** Settings → AI agent → + Add custom API saves named endpoints: company gateways, other clouds or
+  model servers. Choose the protocol, how the key is sent, extra headers, TLS and CA file.
+- **Find local AI** scans this Mac, or a host you name, for Ollama, LM Studio, llama.cpp, vLLM, Jan and others.
+  `dvsynq ask --provider "<name>"` uses one for a single run.
+- **Certificate expiry** (`cert_check`): days left are computed on the host clock, not by the model.
+- **Continue with ChatGPT** sends the host ID and loopback address OpenAI requires, which fixes "Invalid authorize request".
+- **Fixed on the Mac: SCP file lists** failed on Mac and BSD hosts without SFTP, because their `ls` has no
+  `--time-style`. BusyBox hosts work too, without exact file times.
+- **Fixed on the Mac: Esc did not close a dialog** after a button in it was clicked, because the Mac web view does not
+  give a clicked button the keyboard.
+- Filter lines, Compare tabs and the Regex tester use the full width of their window. Text files and `.diff` files are
+  saved with Unix line endings. Key file and CA bundle fields show Mac paths, and `~` works in the CA bundle field.
+- **Kube health sweep**: when `kubectl` cannot reach the cluster, DVSynq says so and shows the reason. Before, the error
+  lines were counted as nodes and pods that are not running.
+- All seven end-to-end suites now run on real Macs, Apple silicon and Intel, in the Mac web engine with Mac keys.
+
 ## DVSynq AI 1.1.31 · Mac edition
 
 First release for macOS, built from DVSynq 1.1.30 (dheer629/DVSynq 75c95cf). Same features, sessions, exports and settings format.

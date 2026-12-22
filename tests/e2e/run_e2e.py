@@ -224,6 +224,9 @@ def tool_used(r, *names):
     return any(t["tool"] in names for t in r["tools"])
 
 
+APPROVE_NORMAL = lambda e: e.get("risk") != "dangerous"   # a user approves ordinary commands, never dangerous ones
+
+
 def ok_result(r, name):
     ids = [t["id"] for t in r["tools"] if t["tool"] == name]
     return any(x["id"] in ids and x["ok"] for x in r["results"])
@@ -270,8 +273,9 @@ async def run_cases(H: Harness, fx: dict):
 
     async def c03(rec):
         r = await H.ask("Open the saved session real2222, then tell me the exact kernel release (uname -r) of that host "
-                        "and how full the / filesystem is.")
+                        "and how full the / filesystem is.", approve=APPROVE_NORMAL)
         H.note(rec, r)
+        H.chk(rec, "asked for approval before running a terminal command", bool(r["approvals"]))
         H.chk(rec, "streamed (SSE deltas received)", r["deltas"] > 1, f"{r['deltas']} deltas")
         H.chk(rec, "opened the session", ok_result(r, "open_session") or ok_result(r, "quick_connect"))
         H.chk(rec, "ran a real command on the host", ok_result(r, "run_command") or ok_result(r, "run_on_many"))
@@ -294,7 +298,7 @@ async def run_cases(H: Harness, fx: dict):
         if not last_inst:
             return "SKIP"
         r = await H.ask("On real2222 look at the real package log /home/opsuser/logs/dpkg.log and tell me the name of the most "
-                        "recently installed package (lines with ' install ') and its timestamp.")
+                        "recently installed package (lines with ' install ') and its timestamp.", approve=APPROVE_NORMAL)
         H.note(rec, r)
         return H.chk(rec, f"answer names the real last installed package ({last_inst})", last_inst.lower() in low(r["answer"]), r["answer"][:300])
     await H.case("C05", "Real system log (dpkg.log) on the host", c05)
@@ -496,7 +500,7 @@ async def run_cases(H: Harness, fx: dict):
     await H.case("C23", "Web search + page reading", c23)
 
     async def c24(rec):
-        r = await H.ask("On real2222 show me the PRETTY_NAME from /etc/os-release.")
+        r = await H.ask("On real2222 show me the PRETTY_NAME from /etc/os-release.", approve=APPROVE_NORMAL)
         H.note(rec, r)
         exp = next((ln.split("=", 1)[1].strip('"') for ln in Path("/etc/os-release").read_text().splitlines() if ln.startswith("PRETTY_NAME=")), "")
         n1 = len([e for e in H.ev if e.get("ev") == "message" and e.get("final")])
@@ -541,7 +545,7 @@ async def run_cases(H: Harness, fx: dict):
             return "SKIP"
         await C.open_session("real2222")
         r = await H.ask("Why are my Kubernetes pods restarting in namespace prod-demo? Investigate on tab real2222 with read-only commands "
-                        "and give the root cause with evidence.", approve=lambda e: e.get("risk") != "dangerous", timeout=360)
+                        "and give the root cause with evidence.", approve=lambda e: e.get("risk") != "dangerous", timeout=600)
         H.note(rec, r)
         H.chk(rec, "used Kubernetes tools on the real cluster", tool_used(r, "k8s_health", "k8s_logs", "run_command"))
         a = low(r["answer"])
@@ -556,11 +560,42 @@ async def run_cases(H: Harness, fx: dict):
         H.store.upsert_session({"name": site, "folder": f"PROD/{site[:-1]}", "host": HOST, "port": 2222, "username": site[:-1].lower(),
                                 "auth": "password", "save_password": True}, PW)
 
+    def _cli_tty(args, timeout):
+        """Run the CLI with a real terminal on stdin so it can ask for approval (1.1.19+: terminal commands are approved
+        by a person, never by --yes). Answer 'y' to ordinary commands and 'n' to dangerous ones, like a careful user."""
+        import pty, select
+        master, slave = pty.openpty()
+        p = subprocess.Popen([sys.executable, "-m", "dvsynq", "--data-dir", str(H.data), *args], cwd=str(ROOT), env=env,
+                             stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        os.close(slave)
+        buf, answered, end = b"", 0, time.time() + timeout
+        try:
+            while time.time() < end:
+                r, _, _ = select.select([p.stdout], [], [], 0.5)
+                if r:
+                    chunk = os.read(p.stdout.fileno(), 65536)
+                    if not chunk:
+                        break
+                    buf += chunk
+                    text = buf.decode("utf-8", "replace")
+                    if text.count("approve? [y/N]") > answered:
+                        answered += 1
+                        last = text[:text.rfind("approve? [y/N]")]
+                        risky = "APPROVAL NEEDED (dangerous)" in last[last.rfind("APPROVAL NEEDED"):]
+                        os.write(master, b"n\n" if risky else b"y\n")
+                elif p.poll() is not None:
+                    break
+            p.wait(timeout=max(1, end - time.time()))
+        except subprocess.TimeoutExpired:
+            p.kill()
+        finally:
+            os.close(master)
+        rest = p.stdout.read() or b""
+        return p.returncode, scrub((buf + rest).decode("utf-8", "replace")), answered
+
     async def cli(*args, timeout=480):
-        p = await asyncio.create_subprocess_exec(sys.executable, "-m", "dvsynq", "--data-dir", str(H.data), *args, cwd=str(ROOT), env=env,
-                                                 stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
-        o, _ = await asyncio.wait_for(p.communicate(), timeout)
-        return p.returncode, scrub(o.decode("utf-8", "replace"))
+        rc, o, n = await asyncio.get_running_loop().run_in_executor(None, _cli_tty, list(args), timeout)
+        return rc, o + (f"\n[test] approvals answered: {n}" if n else "")
 
     def cli_note(rec, cmd, rc, o):
         rec["answer"] = f"$ {cmd}\n{o[-2400:]}"
@@ -573,6 +608,7 @@ async def run_cases(H: Harness, fx: dict):
         cli_note(rec, cmd, rc, o)
         H.chk(rec, "exit code 0", rc == 0, o[-300:])
         H.chk(rec, "ran openssl on the real host", "openssl" in o.lower() or "certificate" in o.lower())
+        H.chk(rec, "used cert_check (DVSynq computes the days left)", "checking certificate expiry" in o.lower(), rec["tools"])
         ans = o.lower().split("action(s)")[0]
         H.chk(rec, "reports prod-ingress.crt (expires in 10 days)", "prod-ingress" in ans, o[-600:])
         g = [ln for ln in ans.splitlines() if "grafana" in ln]

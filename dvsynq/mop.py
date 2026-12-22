@@ -249,7 +249,13 @@ def _pdf_escape(s: str) -> str:
 
 def to_pdf(m: dict) -> bytes:
     """Monospace A4 PDF from the TXT rendering, with bold headings and shaded command lines."""
-    txt = to_txt(m).replace("\r\n", "\n")
+    return text_pdf(to_txt(m), m["id"] + "  -  " + m["title"][:70], m["title"])
+
+
+def text_pdf(txt: str, footer: str, title: str) -> bytes:
+    """A4 Courier PDF of a TXT rendering: UPPERCASE / STEP lines bold, command blocks (after "Commands:" or lines
+    starting with "  $ ") shaded, "!! IMPACT" lines orange. Shared by MOPs and cheat sheets."""
+    txt = txt.replace("\r\n", "\n")
     W_CH, FS, LH = 100, 7.6, 9.6
     page_w, page_h, left, top, bottom = 595, 842, 28, 812, 34
     rows = []
@@ -262,7 +268,7 @@ def to_pdf(m: dict) -> bytes:
             continue
         if cmd_mode and (not raw.strip() or raw.startswith("    ") or raw.startswith("STEP ")):
             cmd_mode = False
-        kind = "c" if cmd_mode else ("b" if (raw.isupper() and raw.strip()) or raw.startswith("STEP ") else "n")
+        kind = "c" if cmd_mode or raw.startswith("  $ ") else ("b" if (raw.isupper() and raw.strip()) or raw.startswith("STEP ") else "n")
         if "!! IMPACT" in raw:
             kind = "w"
         chunks = textwrap.wrap(raw, W_CH, drop_whitespace=False, replace_whitespace=False) or [""]
@@ -291,7 +297,7 @@ def to_pdf(m: dict) -> bytes:
             color = "0.75 0.35 0 rg" if kind == "w" else ("0.04 0.36 0.68 rg" if kind == "b" else "0 0 0 rg")
             ops.append(f"BT {fnt} {FS} Tf {color} {left} {y:.1f} Td ({_pdf_escape(line)}) Tj ET")
             y -= LH
-        ops.append(f"BT /F1 7 Tf 0.4 0.4 0.4 rg {left} 18 Td ({_pdf_escape(m['id'] + '  -  ' + m['title'][:70])}) Tj ET")
+        ops.append(f"BT /F1 7 Tf 0.4 0.4 0.4 rg {left} 18 Td ({_pdf_escape(footer)}) Tj ET")
         ops.append(f"BT /F1 7 Tf 0.4 0.4 0.4 rg {page_w - 90} 18 Td (Page {pi + 1} of {len(pages)}) Tj ET")
         stream = zlib.compress("\n".join(ops).encode("latin-1", "replace"))
         cid = add(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(stream) + stream + b"\nendstream")
@@ -302,7 +308,7 @@ def to_pdf(m: dict) -> bytes:
         objs[k - 1] = (f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {page_w} {page_h}] "
                        f"/Resources << /Font << /F1 {f_reg} 0 R /F2 {f_bold} 0 R >> >> /Contents {cid} 0 R >>").encode()
     objs[pages_id - 1] = f"<< /Type /Pages /Kids [{' '.join(f'{k} 0 R' for k in kids)}] /Count {len(kids)} >>".encode()
-    info = add(f"<< /Title ({_pdf_escape(m['title'])}) /Producer (DVSynq AI - Dheeraj Vishwakarma) >>".encode())
+    info = add(f"<< /Title ({_pdf_escape(title)}) /Producer (DVSynq AI - Dheeraj Vishwakarma) >>".encode())
     catalog = add(f"<< /Type /Catalog /Pages {pages_id} 0 R >>".encode())
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offs = []

@@ -16,7 +16,7 @@ from dvsynq.history import History  # noqa: E402
 
 
 def test_brand_identity():
-    assert APP_NAME == "DVSynq AI" and __version__ == "1.1.31"
+    assert APP_NAME == "DVSynq AI" and __version__ == "1.1.36"
     assert brand.TAGLINE == "Think. Connect. Command." and brand.DEVELOPER == "Dheeraj Vishwakarma"
     assert brand.LINKEDIN == "https://www.linkedin.com/in/dheeraj-vishwakarma-61350918"
     names = [m[2] for m in brand.MODULES]
@@ -90,7 +90,7 @@ def test_kube_commands_literal_and_safe():
     assert all(c.startswith(("kubectl --context kind-dvsynq", "helm", "flux")) for c in cmds.values())
     s = kube.summarize({"nodes": "NAME STATUS\nn1 Ready\nn2 NotReady", "not_running_pods": "crashy 0/1 CrashLoopBackOff",
                         "high_restarts": "(none)", "warning_events": "LAST SEEN TYPE\n1m Warning BackOff"})
-    assert s == {"nodes": 2, "nodes_not_ready": 1, "not_running": 1, "high_restarts": 0, "warnings": 1}
+    assert s == {"error": "", "nodes": 2, "nodes_not_ready": 1, "not_running": 1, "high_restarts": 0, "warnings": 1}
 
 
 def test_pulse_parse_and_grade():
@@ -313,3 +313,14 @@ def test_superputty_user_at_host_is_split(tmp_path):
     assert (s["host"], s["username"]) == ("192.0.2.62", "opsuser")
     s = st.upsert_session({"name": "Localhost-tunnelled", "host": "opsuser@localhost", "port": 3333, "username": "other"})
     assert (s["host"], s["username"]) == ("localhost", "other")
+
+
+def test_health_sweep_never_counts_errors_as_nodes():
+    from dvsynq.kube import summarize
+    refused = ('E1222 14:40:24.146851   34169 memcache.go:381] "Could not get current server API group list" err="connection refused"\n'
+               "The connection to the server localhost:8080 was refused - did you specify the right host or port?")
+    s = summarize({k: refused for k in ("nodes", "not_running_pods", "high_restarts", "warning_events")})
+    assert s["nodes"] == s["not_running"] == s["high_restarts"] == s["warnings"] == 0 and s["error"].startswith("The connection to the server")
+    assert "command not found" in summarize({"nodes": "-bash: kubectl: command not found"})["error"]
+    ok = summarize({"nodes": "NAME STATUS ROLES\ncp Ready control-plane\nw1 NotReady <none>", "not_running_pods": "crashy 0/1 Error 4 2m"})
+    assert (ok["error"], ok["nodes"], ok["nodes_not_ready"], ok["not_running"]) == ("", 2, 1, 1)

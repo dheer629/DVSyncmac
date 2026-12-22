@@ -7,6 +7,7 @@ id opsuser >/dev/null 2>&1 || useradd -m -s /bin/bash opsuser
 echo 'opsuser:E2e-Passw0rd!' | chpasswd
 mkdir -p /run/sshd /etc/ssh/e2e /home/opsuser/logs /home/opsuser/uploads
 test -f /etc/ssh/ssh_host_ed25519_key || ssh-keygen -A
+install -m 644 "$(dirname "$0")/../fixtures/ppk/authorized_keys" /etc/ssh/e2e/ppk_keys
 cat > /etc/ssh/e2e/sshd_2222.conf <<'CONF'
 Port 2222
 ListenAddress 127.0.0.1
@@ -16,6 +17,7 @@ PermitRootLogin no
 AllowTcpForwarding yes
 GatewayPorts no
 UsePAM yes
+AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/e2e/ppk_keys
 PidFile /run/sshd_2222.pid
 Subsystem sftp internal-sftp
 CONF

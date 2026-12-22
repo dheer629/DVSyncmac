@@ -259,6 +259,43 @@ def finish_password_auth(client, session: dict, store: Store, username: str, pas
     return client
 
 
+def _login_key(path: str | None, auth: str, saved_pw: str | None, typed: str | None) -> dict:
+    """What to log in with: the key file (OpenSSH, PEM or PuTTY .ppk), unlocked, and the password that is left for the
+    server. A passphrase is never sent to the server as a password."""
+    from . import keys
+    pw = typed or saved_pw or None
+    out: dict = {"pw": pw, "note": ""}
+    if not path or auth not in ("auto", "key"):
+        return out
+    try:
+        data = Path(path).read_bytes()
+        if keys.is_ppk(data):
+            encrypted = keys.parse_ppk(data)["Encryption"] != "none"
+        else:
+            encrypted = keys.describe(data)["encrypted"]
+        if encrypted and auth == "auto" and typed == "":
+            return dict(out, note="key skipped, no passphrase given")      # Enter at the passphrase prompt, as in PuTTY
+        if encrypted and not pw:
+            raise NeedPassword("private key passphrase required")
+        try:
+            key = keys.load(data, pw or "") if encrypted or keys.is_ppk(data) else None
+        except keys.WrongPassphrase:
+            if auth == "auto" and not typed:                               # the saved password is the login password
+                return dict(out, note="the saved password does not unlock the key, trying it as the login password")
+            e = NeedPassword("wrong passphrase for the private key")
+            e.note = str(e)
+            raise e from None
+        out.update({"pkey": key} if keys.is_ppk(data) else {"key_filename": path, "passphrase": pw if encrypted else None})
+        if encrypted:
+            out["pw"] = None
+        return out
+    except (OSError, keys.KeyFileError, ValueError) as e:
+        why = f"private key file not found: {path}" if isinstance(e, FileNotFoundError) else f"private key {path}: {getattr(e, 'strerror', None) or e}"
+        if auth == "key":
+            raise TransportError(why) from None
+        return dict(out, note=why)
+
+
 def open_ssh_client(session: dict, store: Store, password: str | None, depth: int = 0):
     """Return a connected paramiko.SSHClient (honours jump_session recursively)."""
     import paramiko
@@ -293,15 +330,21 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
     session = store.resolve_credentials(session)
     client = _ssh_client(store)
     auth = session.get("auth", "auto")
-    pw = password or store.session_password(session["id"]) or session.get("_identity_pw")
     key_file = os.path.expandvars(os.path.expanduser(session.get("key_file") or "")) or None
+    try:
+        login = _login_key(key_file, auth, store.session_password(session["id"]) or session.get("_identity_pw"), password)
+    except Exception:
+        if own_jump and jump_client is not None:
+            jump_client.close()
+        raise
+    pw, note = login["pw"], login["note"]
     kw = dict(
         hostname=session["host"], port=int(session["port"] or 22),
         username=session.get("username") or store.settings.get("default_username") or None,
         timeout=15, banner_timeout=20, auth_timeout=25, sock=sock,
         allow_agent=auth in ("auto", "agent"),
         look_for_keys=auth in ("auto", "key") and not key_file,
-        key_filename=key_file if auth in ("auto", "key") else None,
+        key_filename=login.get("key_filename"), pkey=login.get("pkey"), passphrase=login.get("passphrase"),
         password=pw if auth in ("auto", "password") else None,
         compress=bool(session.get("compression")),
     )
@@ -329,6 +372,7 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
             client._dt_jump = jump_client if own_jump else None
             e2 = NeedPassword("password required")
             e2.client, e2.username = client, kw["username"]
+            e2.note = note or (f"{session['host']} did not accept the key {key_file}" if login.get("pkey") or login.get("key_filename") else "")
             raise e2
         else:
             client.close()
@@ -339,6 +383,7 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
             client._dt_jump = jump_client if own_jump else None
             e2 = NeedPassword("password required")
             e2.client, e2.username = client, kw["username"]
+            e2.note = note or (f"{session['host']} did not accept the key {key_file}" if login.get("pkey") or login.get("key_filename") else "")
             raise e2
         client.close()
         if "No authentication methods available" in str(e) and not pw:
@@ -535,7 +580,10 @@ class SSHTransport(Transport):
     def sftp(self):
         with self._sftp_lock:
             if self._sftp is None or self._sftp.sock.closed:
-                self._sftp = self.client.open_sftp()
+                from .sftpsafe import SafeSFTPClient
+                self._sftp = SafeSFTPClient.from_transport(self.client.get_transport())
+                if self._sftp is None:
+                    raise TransportError("the server refused an SFTP channel")
             return self._sftp
 
     def close(self) -> None:

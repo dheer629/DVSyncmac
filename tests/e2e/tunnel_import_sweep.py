@@ -430,6 +430,84 @@ async def run(out: Path):
             await pg.wait_for_timeout(400)
             S(r, "overview: saved + per-tab tunnels visible", "web-via-imported-putty" in await pg.inner_text("#tunnel-list"))
         await W.step("Tunnel overview after all imports", s_final)
+
+        # ------------------------------------------------------------------ PuTTY .ppk keys
+        ppk = ROOT / "tests" / "fixtures" / "ppk"
+
+        async def open_tab(name, answers=()):
+            """Double-click the session, answer each terminal prompt with (text to wait for, what to type)."""
+            await W.js("showPanel('sessions'); expandAllSessions()")
+            old = set(core.tabs.tabs)
+            await pg.dblclick(f"#sess-tree >> text={name}")
+            for _ in range(40):
+                await pg.wait_for_timeout(250)
+                new = set(core.tabs.tabs) - old
+                if new:
+                    break
+            tid = new.pop()
+            for n, (want, typed) in enumerate(answers, 1):
+                for _ in range(80):                 # the n-th prompt, open for typing
+                    t = core.tabs.get(tid)
+                    if t.stream.count(want) >= n and t.prompt_fut is not None:
+                        break
+                    await pg.wait_for_timeout(250)
+                await pg.keyboard.type(typed)
+                await pg.keyboard.press("Enter")
+            await W.wait_status(tid)
+            await pg.wait_for_timeout(600)
+            return tid
+
+        async def s_ppk_import(r):
+            await W.js("editSession({})")
+            await pg.wait_for_selector("#f-host")
+            await pg.fill("#f-host", "127.0.0.1"); await pg.fill("#f-port", "2222"); await pg.fill("#f-name", "ALPHA ppk key")
+            await W.js("[...document.querySelectorAll('.overlay *')].find(x=>!x.children.length&&x.textContent.trim()==='Auth').click()")
+            await pg.select_option("#f-auth", "key")
+            async with pg.expect_file_chooser() as fc:
+                await pg.click("[data-keyimp='f-key']")
+            await (await fc.value).set_files(str(ppk / "ed25519-v3-enc.ppk"))
+            await pg.wait_for_function("document.querySelector('#f-key').value.includes('ed25519-v3-enc')", timeout=8000)
+            info = await pg.inner_text("#f-key-info")
+            S(r, "Import key… reads a PuTTYgen v3 key: type, protection and fingerprint shown", "PuTTY .ppk v3" in info and "ssh-ed25519" in info and "passphrase protected" in info and "SHA256:" in info, info)
+            path = Path(await pg.input_value("#f-key"))
+            S(r, "the key is copied into the data folder, readable only by this user", path.parent.name == "keys" and path.stat().st_mode & 0o777 == 0o600, path)
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_import_ppk.png"))
+            await W.js("[...document.querySelectorAll('.overlay *')].find(x=>!x.children.length&&x.textContent.trim()==='Data')?.click()")
+            await pg.fill("#f-username", "opsuser")
+            await pg.click(".overlay .mf >> text=Save")
+            await pg.wait_for_timeout(500)
+            await W.close_modal()
+            S(r, "session saved with the key", (core.store.find_session("ALPHA ppk key") or {}).get("key_file") == str(path))
+        await W.step("PuTTY key: import a .ppk in the session editor", s_ppk_import)
+
+        async def s_ppk_login(r):
+            tid = await open_tab("ALPHA ppk key", [("Passphrase for the private key:", "wrong one"), ("Passphrase for the private key:", "correct horse")])
+            text = core.tabs.get(tid).stream
+            S(r, "asks for the passphrase in the terminal, says when it is wrong", "Passphrase for the private key:" in text and "wrong passphrase" in text, text[-300:])
+            S(r, "the passphrase is never shown", "correct horse" not in text)
+            S(r, "logged in with the .ppk key, no password", (await remote(tid, "whoami")).strip() == "opsuser" and "'s password:" not in text, text[-300:])
+        await W.step("PuTTY key: connect with the passphrase on real OpenSSH", s_ppk_login)
+
+        async def s_ppk_reg(r):
+            reg = out / "ppk_sessions.reg"
+            name = {"BRAVO rsa v2 ppk": ppk / "rsa-v2.ppk", "CHARLIE ecdsa v3 ppk": ppk / "ecdsa-v3.ppk", "DELTA key elsewhere": "C:\\\\keys\\\\delta.ppk"}
+            body = "Windows Registry Editor Version 5.00\r\n" + "".join(
+                f'\r\n[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{n.replace(" ", "%20")}]\r\n"HostName"="opsuser@127.0.0.1"\r\n"PortNumber"=dword:000008ae\r\n'
+                f'"Protocol"="ssh"\r\n"PublicKeyFile"="{k}"\r\n' for n, k in name.items())
+            reg.write_bytes(body.encode("utf-16"))
+            await W.js("tool('import')")
+            await pg.set_input_files("#imp-file", str(reg))
+            await pg.wait_for_function("document.querySelectorAll('#imp-res > div').length >= 1", timeout=15000)
+            S(r, "3 PuTTY sessions with key files imported", "found 3, added 3" in await pg.inner_text("#imp-res"), await pg.inner_text("#imp-res"))
+            await W.close_modal()
+            for n in list(name)[:2]:
+                tid = await open_tab(n)
+                text = core.tabs.get(tid).stream
+                S(r, f"{n}: opens at once with its key, nothing asked", (await remote(tid, "whoami")).strip() == "opsuser" and "assword:" not in text, text[-200:])
+            tid = await open_tab("DELTA key elsewhere", [("password:", PW)])
+            text = core.tabs.get(tid).stream
+            S(r, "key file missing on this computer: named in the terminal, password still works", "private key file not found" in text and (await remote(tid, "whoami")).strip() == "opsuser", text[-300:])
+        await W.step("PuTTY key: sessions from a .reg export connect with their .ppk", s_ppk_reg)
         await b.close()
     stop()
     websrv.shutdown()

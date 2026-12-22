@@ -94,6 +94,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "show_cmdbar": True,      # bottom command bar (View -> Command bar); Ctrl+Shift+B shows it for multi-tab
     "highlight_enabled": True,
     "log_timestamps": True,
+    "mop_to_memory": True,            # every MOP is also filed in kb/MOP, the local RAG folder, so Brain can find and cite it
+    "cheatsheet_to_memory": True,     # user cheat sheets likewise go to kb/Cheatsheets
     "multiexec": False,
     "tab_colors": "distinct",  # distinct (every tab its own colour) | folder (one colour per site folder) | off
     "highlight_rules": [
@@ -112,6 +114,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "max_output_chars": 16000,
         "extra_dangerous_patterns": [],
         "extra_safe_prefixes": [],
+        # Named custom endpoints (any OpenAI- or Anthropic-compatible API, a company gateway, or a model server on this
+        # PC / the LAN). Selected as provider "custom:<id>"; keys live in the vault as ai_key:custom:<id>.
+        "custom_apis": [],
     },
 }
 
@@ -135,6 +140,83 @@ PROVIDER_DEFAULT_URLS = {
 }
 
 PROVIDERS = PROVIDER_DEFAULT_URLS
+
+CUSTOM_PREFIX = "custom:"
+CUSTOM_PROTOCOLS = ("openai", "anthropic")
+CUSTOM_AUTH = ("bearer", "api-key", "x-api-key", "header", "none")
+CUSTOM_KEY_SOURCES = ("key", "sso", "command")      # fixed API key | browser sign-in (OAuth/OIDC) | a command prints it
+# Model servers that people run on their own PC, probed by "Find local AI" (port -> product).
+LOCAL_AI_PORTS = {11434: "Ollama", 1234: "LM Studio", 8080: "llama.cpp / LocalAI", 8000: "vLLM", 1337: "Jan",
+                  5000: "text-generation-webui", 5001: "KoboldCpp", 4891: "GPT4All", 3000: "Open WebUI", 4000: "LiteLLM",
+                  8001: "OpenAI-compatible server", 9997: "Xinference"}
+
+
+def custom_api(ai: dict, prov: str) -> dict | None:
+    """The saved custom endpoint for provider id "custom:<id>", or None."""
+    if not isinstance(prov, str) or not prov.startswith(CUSTOM_PREFIX):
+        return None
+    cid = prov[len(CUSTOM_PREFIX):]
+    return next((c for c in ai.get("custom_apis") or [] if c.get("id") == cid), None)
+
+
+def all_providers(ai: dict) -> dict:
+    """Built-in providers plus the user's custom APIs (id -> base URL)."""
+    out = dict(PROVIDERS)
+    for c in ai.get("custom_apis") or []:
+        if c.get("id"):
+            out[CUSTOM_PREFIX + c["id"]] = c.get("base_url", "")
+    return out
+
+
+def clean_custom_api(c: dict) -> dict:
+    """Validate one custom API definition from the window or an import."""
+    import re as _re
+    name = str(c.get("name") or "").strip()[:60]
+    url = str(c.get("base_url") or "").strip().rstrip("/")
+    if not name:
+        raise ValueError("Give the custom API a name")
+    if not _re.match(r"^https?://[^\s/]+", url):
+        raise ValueError("Base URL must start with http:// or https://, e.g. http://127.0.0.1:11434/v1")
+    cid = str(c.get("id") or "").strip() or _re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "api"
+    if not _re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", cid):
+        raise ValueError("bad id")
+    proto = c.get("protocol") if c.get("protocol") in CUSTOM_PROTOCOLS else "openai"
+    auth = c.get("auth") if c.get("auth") in CUSTOM_AUTH else "bearer"
+    headers = {}
+    for k, v in (c.get("headers") or {}).items():
+        k, v = str(k).strip(), str(v).strip()
+        if k and _re.fullmatch(r"[A-Za-z0-9-]{1,64}", k) and "\n" not in v and "\r" not in v:
+            headers[k] = v[:500]
+    host = _re.sub(r"^https?://", "", url).split("/")[0].split(":")[0].lower()
+    src = c.get("key_source") if c.get("key_source") in CUSTOM_KEY_SOURCES else "key"
+    if src != "key" and auth == "none":
+        auth = "bearer"                     # a signed-in or command token has to be sent somehow
+    s = lambda k, n=500: str(c.get(k) or "").strip()[:n]  # noqa: E731
+    for k in ("sso_issuer", "sso_authorize_url", "sso_token_url"):
+        if s(k) and not _re.match(r"^https?://[^\s/]+", s(k)):
+            raise ValueError(f"{k.replace('sso_', '').replace('_', ' ')} must start with https://")
+    if src == "sso" and not s("sso_client_id"):
+        raise ValueError("Browser sign-in needs the client ID of your organisation's app registration")
+    if src == "sso" and not (s("sso_issuer") or (s("sso_authorize_url") and s("sso_token_url"))):
+        raise ValueError("Browser sign-in needs the issuer (discovery) URL, or the authorize and token URLs")
+    if src == "command" and not s("token_command", 1000):
+        raise ValueError("Enter the command that prints the token")
+    try:
+        ttl = max(60, min(int(c.get("token_ttl") or 300), 86400))
+    except (TypeError, ValueError):
+        ttl = 300
+    extra = {"key_source": src, "sso_issuer": s("sso_issuer"), "sso_authorize_url": s("sso_authorize_url"),
+             "sso_token_url": s("sso_token_url"), "sso_client_id": s("sso_client_id", 200),
+             "sso_scopes": s("sso_scopes") or "openid profile offline_access",
+             "sso_redirect_uri": s("sso_redirect_uri", 200) or "http://localhost:8400/callback",
+             "sso_params": s("sso_params", 1000), "sso_token_use": "id" if c.get("sso_token_use") == "id" else "access",
+             "token_command": s("token_command", 1000), "token_json_field": s("token_json_field", 100), "token_ttl": ttl}
+    return extra | {"id": cid, "name": name, "base_url": url, "protocol": proto, "auth": auth,
+            "header_name": str(c.get("header_name") or "").strip()[:64], "headers": headers,
+            "model": str(c.get("model") or "auto").strip() or "auto", "verify_tls": c.get("verify_tls") is not False,
+            "ca_file": str(c.get("ca_file") or "").strip(),
+            "local": host in ("127.0.0.1", "localhost", "::1", "[::1]") if c.get("local") is None else bool(c.get("local")),
+            "kind": str(c.get("kind") or "").strip()[:40]}
 
 PROVIDER_ENV_KEYS = {
     "openrouter": "OPENROUTER_API_KEY",
@@ -378,11 +460,11 @@ def normalize_ai_settings(ai: dict) -> None:
     """Retire unavailable profiles without switching to another hosted service."""
     profiles = ai.get("profiles")
     if isinstance(profiles, dict):
-        ai["profiles"] = {p: v for p, v in profiles.items() if p in PROVIDERS}
+        ai["profiles"] = {p: v for p, v in profiles.items() if p in PROVIDERS or str(p).startswith(CUSTOM_PREFIX)}
     for key in list(ai):
         if key.endswith("_tools") and key not in DEFAULT_SETTINGS["ai"]:
             ai.pop(key)
-    if "provider" in ai and ai["provider"] not in PROVIDERS:
+    if "provider" in ai and ai["provider"] not in PROVIDERS and not str(ai["provider"]).startswith(CUSTOM_PREFIX):
         # An empty custom endpoint requires explicit configuration before chat.
         ai.update(provider="custom", model="auto", base_url="")
 
@@ -537,7 +619,8 @@ class Store:
             old = self.settings["ai"]
             change = patch.get("ai") or {}
             prov = change.get("provider", old["provider"])
-            if prov not in PROVIDERS:
+            customs = change.get("custom_apis", old.get("custom_apis") or [])
+            if prov not in PROVIDERS and not custom_api({"custom_apis": customs}, prov):
                 raise ValueError("Unknown AI provider")
             normalize_ai_settings(change)
             if prov != old["provider"]:
@@ -559,6 +642,11 @@ class Store:
     def ai_profile(self, prov: str) -> dict:
         ai = self.settings["ai"]
         saved = ai if prov == ai["provider"] else ai.get("profiles", {}).get(prov, {})
+        c = custom_api(ai, prov)
+        if c is not None:
+            return {"model": saved.get("model") or c.get("model") or "auto", "base_url": c["base_url"],
+                    "key_source": "saved" if self.secrets.has("ai_key:" + prov) else "none", "env": "",
+                    "custom": {k: v for k, v in c.items() if k != "headers"} | {"header_keys": sorted(c.get("headers") or {})}}
         default = "auto" if prov in ("ollama", "lmstudio") else FAST_MODEL.get(prov, "auto")
         env = PROVIDER_ENV_KEYS.get(prov, "")
         from .ai.browser_auth import status
@@ -570,7 +658,10 @@ class Store:
         s = copy.deepcopy(self.settings)
         prov = s["ai"]["provider"]
         s["ai"]["has_key"] = bool(self.ai_api_key())
-        s["ai"]["profiles"] = {p: self.ai_profile(p) for p in PROVIDERS}
+        s["ai"]["profiles"] = {p: self.ai_profile(p) for p in all_providers(s["ai"])}
+        s["ai"]["providers"] = all_providers(s["ai"])
+        for c in s["ai"].get("custom_apis") or []:            # header values may hold tokens: names only to the window
+            c["headers"] = {k: "••••" for k in (c.get("headers") or {})}
         profile = s["ai"]["profiles"][prov]
         s["ai"]["key_source"] = "browser" if profile.get("signed_in") else profile["key_source"]
         s["ai"]["has_key"] |= bool(profile.get("signed_in"))
@@ -583,7 +674,43 @@ class Store:
 
     def ai_base_url(self) -> str:
         ai = self.settings["ai"]
-        return (ai.get("base_url") or PROVIDER_DEFAULT_URLS.get(ai["provider"], "")).rstrip("/")
+        c = custom_api(ai, ai["provider"])
+        return (c["base_url"] if c else ai.get("base_url") or PROVIDER_DEFAULT_URLS.get(ai["provider"], "")).rstrip("/")
+
+    def save_custom_api(self, api: dict, api_key: str | None = None, client_secret: str | None = None) -> dict:
+        """Add or replace a custom API; a key, if given, goes to the vault. Header values sent back masked keep theirs."""
+        with self._lock:
+            ai = self.settings["ai"]
+            apis = list(ai.get("custom_apis") or [])
+            new = clean_custom_api(api)
+            if not api.get("id"):                              # a new API: a clashing name never overwrites another
+                base, n = new["id"], 2
+                while any(c["id"] == new["id"] for c in apis):
+                    new["id"] = f"{base}-{n}"
+                    n += 1
+            old = next((c for c in apis if c["id"] == new["id"]), None)
+            if old:
+                new["headers"] = {k: (old.get("headers", {}).get(k, "") if v == "••••" else v) for k, v in new["headers"].items()}
+            apis = [c for c in apis if c["id"] != new["id"]] + [new]
+            ai["custom_apis"] = apis
+            self.save_settings()
+            if api_key is not None and api_key != "":
+                self.secrets.set("ai_key:" + CUSTOM_PREFIX + new["id"], api_key.strip() or None)
+            if client_secret:
+                self.secrets.set("ai_sso_secret:" + CUSTOM_PREFIX + new["id"], client_secret.strip() or None)
+            return new
+
+    def delete_custom_api(self, cid: str) -> None:
+        with self._lock:
+            ai = self.settings["ai"]
+            ai["custom_apis"] = [c for c in ai.get("custom_apis") or [] if c.get("id") != cid]
+            ai.get("profiles", {}).pop(CUSTOM_PREFIX + cid, None)
+            if ai["provider"] == CUSTOM_PREFIX + cid:
+                ai.update(provider="openrouter", model="auto", base_url="")
+            self.save_settings()
+            self.secrets.set("ai_key:" + CUSTOM_PREFIX + cid, None)
+            self.secrets.set("ai_sso_secret:" + CUSTOM_PREFIX + cid, None)
+            (self.root / f"sso-{cid}.bin").unlink(missing_ok=True)
 
     # ------------- sessions
     @staticmethod

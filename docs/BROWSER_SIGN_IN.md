@@ -35,6 +35,8 @@ Optional variables are `DVSYNQ_AZURE_CLIENT_ID` and `DVSYNQ_AZURE_TENANT`. See [
 
 ## ChatGPT and OpenAI
 
+**1.1.31** · Earlier builds were rejected by OpenAI with "Invalid authorize request" (`ext_agent_host_id`). 1.1.31 sends the host identifier as `urn:uuid:…` and returns to `http://127.0.0.1:<port>/auth/callback`, as OpenAI's guide for open-source apps requires. Plan usage needs an eligible ChatGPT Plus or Pro account; an API key works without browser sign-in.
+
 Choose **Continue with ChatGPT** and approve plan access if available. An identity-only grant cannot run models. A saved registration can be selected again or you can add another. Check the active label before browsing models. If your account lacks access, use an OpenAI API key with API billing.
 
 ChatGPT plan requests use the public streaming Responses API with storage disabled. Tool calls pass through DVSynq's existing approval checks. See [OpenAI's open-source sign-in guide](https://developers.openai.com/siwc/token-sharing-open-source).

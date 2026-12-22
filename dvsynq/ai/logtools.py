@@ -90,3 +90,65 @@ def merge_trace(results: list[dict]) -> list[dict]:
             merged.append({"ts": m.group(0) if m else "", "source": r["source"], "line": ln[:600]})
     merged.sort(key=lambda x: (x["ts"] == "", x["ts"]))
     return merged
+
+
+def cert_report(stdout: str, days: int = 30) -> dict:
+    """Parse cert_check output (NOW=<epoch> and CERT|path|notAfter|subject lines) into expired / expiring / ok lists.
+    Days left = whole days from the host's clock to notAfter, rounded down."""
+    import datetime as _dt
+    now = None
+    rows = []
+    for line in stdout.splitlines():
+        line = line.strip()
+        if line.startswith("NOW="):
+            try:
+                now = int(line[4:])
+            except ValueError:
+                pass
+        elif line.startswith("CERT|"):
+            parts = line.split("|", 3)
+            if len(parts) < 3:
+                continue
+            path, end = parts[1], " ".join(parts[2].split())
+            subject = parts[3].split("=", 1)[-1].strip() if len(parts) > 3 else ""
+            try:
+                exp = _dt.datetime.strptime(end.replace(" GMT", ""), "%b %d %H:%M:%S %Y").replace(tzinfo=_dt.timezone.utc)
+            except ValueError:
+                rows.append({"path": path, "not_after": end, "subject": subject, "days_left": None, "status": "unreadable date"})
+                continue
+            rows.append({"path": path, "not_after": exp.strftime("%Y-%m-%d %H:%M UTC"), "subject": subject, "_exp": exp.timestamp()})
+    if now is None:
+        now = int(_dt.datetime.now(_dt.timezone.utc).timestamp())
+    for r in rows:
+        if "_exp" in r:
+            left = (r.pop("_exp") - now) / 86400
+            r["days_left"] = int(left // 1)
+            r["status"] = "EXPIRED" if left < 0 else ("EXPIRING" if left <= days else "ok")
+    expired = sorted((r for r in rows if r["status"] == "EXPIRED"), key=lambda r: r["days_left"])
+    expiring = sorted((r for r in rows if r["status"] == "EXPIRING"), key=lambda r: r["days_left"])
+    ok = sorted((r for r in rows if r["status"] == "ok"), key=lambda r: r["days_left"])
+    host_time = _dt.datetime.fromtimestamp(now, _dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    summary = (f"{len(rows)} certificate(s) checked at {host_time} (host clock): {len(expired)} expired, "
+               f"{len(expiring)} expiring within {days} days, {len(ok)} valid for longer.")
+    if expired or expiring:
+        summary += " Expiring or expired: " + ", ".join(f"{r['path']} ({r['days_left']} days)" for r in expired + expiring) + "."
+    else:
+        summary += " None is expiring."
+    return {"summary": summary, "threshold_days": days, "host_time": host_time, "expired": expired, "expiring": expiring,
+            "ok": ok[:40], "ok_count": len(ok), "unreadable": [r for r in rows if r.get("status") == "unreadable date"]}
+
+
+CERT_DIRS = ["/etc/ssl", "/etc/pki/tls", "/etc/kubernetes/pki", "/etc/nginx", "/etc/letsencrypt/live", "~/certs"]
+
+
+def cert_script(paths: str = "") -> str:
+    """POSIX shell run on the host by cert_check: prints NOW=<epoch> and one CERT|path|notAfter|subject per file."""
+    import shlex
+    import re
+    sep = r"[,\n;]+" if re.search(r"[,\n;]", paths) else r"\s+"   # commas allow folders with spaces
+    dirs = [d.strip() for d in re.split(sep, paths) if d.strip()] or CERT_DIRS
+    where = " ".join(d if d.startswith("~") else shlex.quote(d) for d in dirs)
+    return ("echo NOW=$(date -u +%s); for d in " + where + "; do [ -e \"$d\" ] && find \"$d\" -maxdepth 4 "
+            "\\( -type f -o -type l \\) \\( -name '*.crt' -o -name '*.pem' -o -name '*.cer' \\) 2>/dev/null; done "
+            "| sort -u | head -n 400 | while IFS= read -r f; do e=$(openssl x509 -noout -enddate -in \"$f\" 2>/dev/null "
+            "| cut -d= -f2); [ -n \"$e\" ] && echo \"CERT|$f|$e|$(openssl x509 -noout -subject -in \"$f\" 2>/dev/null)\"; done")

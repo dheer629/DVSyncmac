@@ -107,6 +107,37 @@ def test_closing_a_local_shell_never_blocks(tmp_path):
     assert time.time() - t0 < 2
     t.proc.wait(5)
     end = time.time() + 5
-    while t.master != -1 and time.time() < end:
+    while not (t.master == -1 and closed) and time.time() < end:
         time.sleep(0.05)
     assert t.master == -1 and closed
+
+
+def test_scp_listing_on_gnu_bsd_and_other_hosts():
+    from dvsynq import scp
+    outs = {"gnu": "/home/ops\ntotal 8\ndrwxr-xr-x 3 ops ops 96 1797943000 .\n-rw-r--r-- 1 ops ops 12 1797943001 my notes.txt\n",
+            "bsd": "/home/ops\n@bsd\ntotal 8\ndrwxr-xr-x  3 501 20 96 Dec 22 13:07:12 2026 logs\n-rw-r--r--@ 1 501 20 12 Dec  2 03:04:05 2026 my notes.txt\nlrwxr-xr-x 1 501 20 4 Dec 22 13:07:12 2026 cur -> logs\n",
+            "other": "/home/ops\n@plain\ntotal 8\n-rw-r--r--    1 ops      ops             12 Dec 22 13:07 my notes.txt\n"}
+
+    class T:
+        def __init__(self, o):
+            self.o = o
+
+        def exec(self, *a, **k):
+            return 0, self.o.encode(), b"", False
+    for kind, o in outs.items():
+        e = {x["name"]: x for x in scp.listdir(T(o), "/home/ops")["entries"]}
+        assert e["my notes.txt"]["size"] == 12 and "." not in e, kind
+    e = {x["name"]: x for x in scp.listdir(T(outs["bsd"]), "/")["entries"]}
+    assert e["logs"]["dir"] and e["logs"]["mtime"] == 1797944832 and e["cur"]["link"]
+
+
+def test_scp_listing_runs_on_this_system(tmp_path):
+    from dvsynq import scp
+    from dvsynq.transports import run_local
+    (tmp_path / "a b.txt").write_text("hello")
+    os.utime(tmp_path / "a b.txt", (1700000000, 1700000000))
+
+    class T:
+        exec = staticmethod(lambda c, t=30: run_local(c, t))
+    e = scp.listdir(T, str(tmp_path))["entries"]
+    assert [(x["name"], x["size"], x["mtime"]) for x in e] == [("a b.txt", 5, 1700000000.0)]

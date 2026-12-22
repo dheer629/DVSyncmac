@@ -137,6 +137,7 @@ Tools → JWT: paste a token (Keycloak / Entra / OIDC). Shows header, claims, ex
 
 ## Documents and MOPs
 Documents panel lists MOPs and reports. Formats: `.txt` (Notepad++ friendly, CRLF), `.pdf`, `.html` (print / open in Word), `.md`, `.sh`, `.ps1`. Ask the agent "make a MOP of what we just did".
+Every new MOP is also saved to the `MOP` folder of the knowledge base (local RAG), so search and Brain find it at once. Creating the same MOP again (title + environment) replaces it there; a copy you edited is kept. Turn it off in Settings → General, or untick **Memory** in the New MOP window.
 
 ## Command line
 Install the `dvsynq` command with File → Install the dvsynq command. Options: `dvsynq --browser` (browser window), `--port N`, `--data-dir PATH`, `--smoke` (installation checks), `--selftest` (end-to-end tests), `--version`.
@@ -175,3 +176,18 @@ Use − and + to zoom all open and future tabs, including previous output. ⌘0 
 - Scanned PDFs and images (PNG/JPG/GIF/BMP/WEBP/TIFF screenshots, whiteboard photos) are read with **local OCR**, offline, and get an OCR badge. Recognition can contain small errors (0/O, l/1).
 - Any Notepad++ text file works: UTF-8, UTF-8-BOM, ANSI, UCS-2/UTF-16, any line ending, any extension (hosts, .bak, .log.1, .cfg ...).
 - Text workbench → "⇤ file" opens a file and shows its encoding and line endings, like Notepad++'s status bar. Save .txt lets you choose UTF-8 / UTF-8-BOM and CR LF / LF.
+
+## Custom APIs and locally running AI
+
+Settings -> AI agent -> **+ Add custom API** saves your own AI endpoint by name: a company AI gateway, another cloud, or a
+model server on this Mac or the LAN. Set the base URL, protocol (OpenAI-compatible or Anthropic Messages), how the key is
+sent (Authorization Bearer, api-key, x-api-key, a custom header name, or no key), extra headers, model and TLS (company CA
+file, or verification off for a trusted lab server). Test connection, then Save and use.
+**Find local AI** scans this Mac (or one host you name) for Ollama 11434, LM Studio 1234, llama.cpp/LocalAI 8080, vLLM 8000,
+Jan 1337, text-generation-webui 5000, KoboldCpp 5001, GPT4All 4891, Open WebUI 3000, LiteLLM 4000 and Xinference 9997,
+then adds the model you pick. Local servers are reached directly (no proxy) and nothing leaves the Mac.
+Command line, for one run: `dvsynq ask "question" --provider "Ollama (this Mac:11434)"`.
+A custom API's **Credentials** can be an API key, **Browser sign-in (company SSO)** - OAuth 2.0 / OpenID Connect with
+issuer URL, client ID, scopes and the registered redirect URI such as http://localhost:8400/callback; Save and use opens
+the company login, tokens renew automatically - or a **token printed by a command** (a company CLI; plain text or a JSON
+field). Console: `dvsynq login "<name>"`, `--status`, `--logout`.

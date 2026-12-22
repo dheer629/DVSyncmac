@@ -1,7 +1,7 @@
 name: mac
 on:
   push:
-    branches: [main]
+    branches: [main, "ci/**"]
     paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 permissions:
@@ -70,8 +70,59 @@ jobs:
       - uses: actions/upload-artifact@v5
         with: {name: "dmg-${{ matrix.name }}", path: "dist/*.dmg*", retention-days: 30}
 
+  suites:
+    name: suites ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, name: AppleSilicon}
+          - {os: macos-15-intel, name: Intel}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env: {PIP_DISABLE_PIP_VERSION_CHECK: "1", DVSYNQ_UI: full}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12", cache: pip}
+      - name: Install
+        run: |
+          python -m pip install -q -r requirements-dev.txt playwright reportlab python-docx openpyxl python-pptx
+          python -m playwright install webkit
+          sudo mkdir -p /usr/local/bin && sudo chown "$USER" /usr/local/bin
+      - name: Real SSH hosts on this Mac
+        run: sudo CI=1 bash tests/mac/setup_host.sh
+      - name: PuTTY keys, and file lists during transfers, on this Mac's OpenSSH
+        run: python -m pip install -q pytest && python -m pytest -q tests/test_ppk.py tests/test_sftp_threads.py
+      - name: Six suites in WebKit with Mac keys
+        run: bash tests/mac/run_suites.sh e2e_out ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep
+      - name: Real Kubernetes on this Mac (Intel only; Apple silicon runners cannot start a virtual machine)
+        if: ${{ matrix.name == 'Intel' && !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          set -o pipefail; mkdir -p e2e_out
+          bash tests/mac/setup_kube.sh 2>&1 | tee e2e_out/kube.log
+      - name: DVSynq modules suite and guide pictures
+        if: ${{ !cancelled() }}
+        run: bash tests/mac/run_suites.sh e2e_out dvsynq:dvsynq_sweep guide:docs_captures
+      - name: Live AI model (needs the OPENROUTER_API_KEY secret)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 50
+        env: {OPENROUTER_API_KEY: "${{ secrets.OPENROUTER_API_KEY || secrets.DHEERTERM }}"}
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then echo "::warning::OPENROUTER_API_KEY is not set, live AI cases skipped"; exit 0; fi
+          python tests/e2e/run_e2e.py --out e2e_out/real_model --ui
+      - name: Push the report and screenshots to branch mac-suites-${{ matrix.name }}
+        if: ${{ !cancelled() }}
+        run: |
+          ! grep -rlE 'sk-or-v1-[0-9a-f]{20,}' e2e_out || exit 1
+          rm -rf /tmp/rep && mkdir /tmp/rep && rsync -a --prune-empty-dirs --include '*/' --include '*.png' --include '*.json' --include '*.log' --include '*.md' --exclude '*' e2e_out/ /tmp/rep/ && cd /tmp/rep
+          git init -q -b report && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "macOS suites ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" report:refs/heads/mac-suites-${{ matrix.name }}
+
   release:
-    needs: mac
+    needs: [mac, suites]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -86,4 +137,4 @@ jobs:
           cd dist && cat *.sha256 | sort > SHA256SUMS.txt && rm *.sha256 && sha256sum -c SHA256SUMS.txt && cd ..
           gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --latest --title "DVSynq AI $VER for macOS" --notes-file docs/RELEASE_NOTES.md --target "$GITHUB_SHA"
           gh release edit "v$VER" --notes-file docs/RELEASE_NOTES.md --target "$GITHUB_SHA"
-          gh release upload "v$VER" dist/* --clobber
+          gh release upload "v$VER" dist/* docs/releases/DVSynq-Mac-User-Guide-"$VER".* --clobber

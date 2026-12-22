@@ -78,6 +78,11 @@ def test_chatgpt_identity_and_session(tmp_path, monkeypatch):
     jwks = {"keys": [dict(kid="fixture", kty="RSA", n=encode(pub.n.to_bytes(256, "big")), e="AQAB")]}
     args = parse_qs(urlsplit(auth.begin(st, pending, "openai", 7654, {})).query)
     assert args["client_id"] == ["dynamic_agent_client"]
+    # OpenAI's documented requirements (developers.openai.com/siwc/token-sharing-open-source/sign-in)
+    assert args["ext_agent_host_id"][0].startswith("urn:uuid:")
+    assert args["redirect_uri"] == ["http://127.0.0.1:7654/auth/callback"]
+    assert set(args["scope"][0].split()) == {"openid", "profile", "email", "offline_access", "resource.invoke", "chatgpt.tokens.use.direct"}
+    assert args["resource"] == ["https://api.openai.com/v1"] and args["agent_name_hint"] == ["DVSynq AI"]
     claims = dict(sub="a", iss=auth.AUTH, aud="issued", exp=time.time()+500, nonce=args["nonce"][0])
     payload = encode(b'{"alg":"RS256","kid":"fixture"}') + "." + encode(json.dumps(claims).encode())
     token = payload + "." + encode(key.sign(payload.encode(), padding.PKCS1v15(), hashes.SHA256()))
@@ -127,3 +132,15 @@ def test_plan_adapter():
     with pytest.raises(LLMError):
         asyncio.run(plan.consume(lines(False), None, None))
     assert asyncio.run(plan.consume(lines(True), None, None))["tool_calls"][0]["name"] == "demo"
+
+
+def test_openai_host_id_from_older_builds_is_upgraded(tmp_path):
+    """1.1.24-1.1.30 stored a bare UUID; OpenAI rejected it (invalid_authorize_request, ext_agent_host_id)."""
+    st, pending = Store(tmp_path), {}
+    auth.write(st, "openai", {"host": "3f2a6c1e-8d4b-4c2a-9e1f-0a1b2c3d4e5f"})
+    args = parse_qs(urlsplit(auth.begin(st, pending, "openai", 7654, {})).query)
+    assert args["ext_agent_host_id"] == ["urn:uuid:3f2a6c1e-8d4b-4c2a-9e1f-0a1b2c3d4e5f"]
+    assert auth.read(st, "openai")["host"] == "urn:uuid:3f2a6c1e-8d4b-4c2a-9e1f-0a1b2c3d4e5f"
+    again = parse_qs(urlsplit(auth.begin(st, pending, "openai", 7655, {})).query)
+    assert again["ext_agent_host_id"] == args["ext_agent_host_id"]            # stable for this host
+    assert auth.host_urn("did:key:z6Mk") == "did:key:z6Mk" and auth.host_urn("junk").startswith("urn:uuid:")

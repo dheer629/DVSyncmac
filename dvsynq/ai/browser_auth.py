@@ -100,6 +100,18 @@ def status(store, provider):
     return {"signed_in": bool(active), "account": active, "accounts": choices}
 
 
+def host_urn(value: str) -> str:
+    """A stable ext_agent_host_id in a form OpenAI accepts. Older builds stored a bare UUID, which OpenAI rejects
+    ("Invalid authorize request", param ext_agent_host_id); keep the same UUID, add the urn:uuid: prefix."""
+    value = (value or "").strip()
+    if value.startswith(("urn:uuid:", "urn:ietf:params:oauth:jwk-thumbprint:", "did:key:")):
+        return value
+    try:
+        return uuid.UUID(value).urn
+    except ValueError:
+        return uuid.uuid4().urn
+
+
 def endpoint_ok(provider, url):
     if provider == "azure":
         return bool(re.fullmatch(r"https://[a-zA-Z0-9-]+\.(?:openai\.azure\.com|services\.ai\.azure\.com)/openai/v1", url))
@@ -126,13 +138,15 @@ def begin(store, pending, provider, port, options):
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
     host = "localhost" if provider == "azure" else "127.0.0.1"
-    redirect = f"http://{host}:{port}/oauth/{provider}/callback"
+    # OpenAI accepts only http://127.0.0.1:<port>/auth/callback (only the port may vary)
+    redirect = f"http://127.0.0.1:{port}/auth/callback" if provider == "openai" else f"http://{host}:{port}/oauth/{provider}/callback"
     args = dict(response_type="code", redirect_uri=redirect, state=state, code_challenge=challenge,
                 code_challenge_method="S256")
     config = {}
     if provider == "openai":
-        if not db.get("host"):
-            db["host"] = str(uuid.uuid4())
+        host_id = host_urn(db.get("host", ""))
+        if host_id != db.get("host"):
+            db["host"] = host_id          # OpenAI requires urn:uuid:, a JWK-thumbprint URN or did:key - not a bare UUID
             write(store, provider, db)
         account = options.get("account") or ""
         previous = db.get("accounts", {}).get(account)
@@ -174,7 +188,7 @@ def auth_network(store):
     if ai.get("ca_file"):
         context = ssl.create_default_context()
         try:
-            context.load_verify_locations(ai["ca_file"])
+            context.load_verify_locations(os.path.expanduser(ai["ca_file"]))
         except (OSError, ValueError) as exc:
             raise LLMError("Check the saved CA certificate file in AI settings.") from exc
     return {"proxy": ai.get("proxy") or None, "ssl": context, "allow_redirects": False}

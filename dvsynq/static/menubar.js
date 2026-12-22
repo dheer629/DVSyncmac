@@ -126,6 +126,7 @@ const MENUS = {
     ["JWT decoder…", () => jwtDlg()],
     ["Scripts…", () => scriptsDlg()],
     ["New MOP…", () => newMop()],
+    ["New cheat sheet…", () => newCheatsheet()],
     "-",
     ["Command palette…   Ctrl+Shift+P", () => palette()],
   ],
