@@ -346,6 +346,7 @@ def scenario(R: Run):
     R.step("Multi-run on four hosts", s)
 
     def s(ok):
+        js("panelVisible('multirun') && hidePanel('multirun'); 0")
         js(f"activate({json.dumps(R.ops)}); S.sftp.tab = S.active; S.sftp.path = '.'; showPanel('sftp'); 0")
         ok("remote folder listed over SFTP", R.wait(lambda: any(x["name"] == "logs" for x in js("S.sftp.entries || []")), 15), js("(S.sftp.entries||[]).length"))
         big = R.dl / "payload ü.bin"
@@ -385,6 +386,8 @@ def scenario(R: Run):
         f = R.wait(lambda: next((x for x in set(R.dl.iterdir()) - n1 if not x.name.startswith('.')), None), 8)
         ok("Save scrollback writes a file", f and f.stat().st_size > 100, f)
         ok("a toast offers Show in Finder", R.wait(lambda: "Show in Finder" in js("$('#toasts').innerText"), 5), js("$('#toasts').innerText"))
+        R.shot("save-output")
+        js("$('#toasts').innerHTML = ''; 0")
     R.step("Save files from the native window", s, "save-output")
 
     class H(http.server.BaseHTTPRequestHandler):
@@ -470,7 +473,7 @@ def scenario(R: Run):
     R.step("Light, dark and brand themes", s, "themes")
 
     def s(ok):
-        js(f"activate({json.dumps(R.ops)}); if (panelVisible('multirun')) closePanel?.('multirun'); 0")
+        js(f"activate({json.dumps(R.ops)}); 0")
         R.later("runMenuItem('session', 'Rename tab')")
         time.sleep(1.2)
         R.shot("native-prompt", screen=True)
@@ -486,6 +489,7 @@ def scenario(R: Run):
             time.sleep(0.7)
             txt = js("$('.overlay').innerText")
             ok(f"{name}: no Windows-only wording", not re.search(r"DPAPI|%APPDATA%|WinSCP path|DVSynq\.exe|Ctrl\+", txt), re.findall(r".*(?:DPAPI|%APPDATA%|WinSCP path|DVSynq\.exe|Ctrl\+).*", txt)[:3])
+            ok(f"{name}: fits without sideways scrolling", js("(() => { const m = $('.overlay .mb'); return m.scrollWidth <= m.clientWidth + 1; })()"))
             if want:
                 ok(f"{name}: expected text", want.lower() in txt.lower() or want in js("$('.overlay').innerHTML"), txt[:200])
             R.shot(f"dialog-{name}")
