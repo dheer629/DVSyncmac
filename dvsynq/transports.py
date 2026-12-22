@@ -822,6 +822,7 @@ class LocalTransport(Transport):
                                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return
         import pty
+        self._stop, self._fd_lock = threading.Event(), threading.Lock()
         master, slave = pty.openpty()
         self._set_winsize(slave)
         self.proc = subprocess.Popen([shell, "-l"] if shell.endswith(("bash", "zsh")) else [shell],
@@ -841,14 +842,26 @@ class LocalTransport(Transport):
 
     def _reader(self) -> None:
         if self.mode == "pty":
-            while True:
-                try:
+            # Wait with a time limit instead of blocking in read(): on macOS, closing a terminal that another thread is
+            # reading blocks for good. This thread owns the descriptor and closes it when the shell ends or the tab closes.
+            import select
+            try:
+                while not self._stop.is_set():
+                    if not select.select([self.master], [], [], 0.25)[0]:
+                        if self.proc.poll() is not None:
+                            break
+                        continue
                     data = os.read(self.master, 65536)
-                except OSError:
-                    break
-                if not data:
-                    break
-                self.on_data(data)
+                    if not data:
+                        break
+                    self.on_data(data)
+            except (OSError, ValueError):
+                pass
+            finally:
+                with self._fd_lock:
+                    fd, self.master = self.master, -1
+                    if fd >= 0:
+                        os.close(fd)
         elif self.mode == "winpty":
             while self.proc.isalive():
                 try:
@@ -866,7 +879,9 @@ class LocalTransport(Transport):
 
     def write(self, data: bytes) -> None:
         if self.mode == "pty":
-            os.write(self.master, data)
+            view = memoryview(data)
+            while view:                                 # a long paste can fill the pty buffer
+                view = view[os.write(self.master, view):]
         elif self.mode == "winpty":
             self.proc.write(data.decode("utf-8", "replace"))
         else:
@@ -892,7 +907,12 @@ class LocalTransport(Transport):
         super().close()
         try:
             if self.mode == "pty":
-                os.close(self.master)
+                self._stop.set()                        # the reader closes the descriptor
+                import signal
+                try:
+                    os.killpg(self.proc.pid, signal.SIGHUP)     # what closing a terminal window does
+                except (ProcessLookupError, PermissionError):
+                    pass
             if self.mode == "winpty":
                 self.proc.terminate(force=True)
             else:
