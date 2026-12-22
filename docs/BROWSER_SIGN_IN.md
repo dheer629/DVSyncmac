@@ -1,6 +1,6 @@
-# Browser sign-in · DVSynq AI 1.1.29
+# Browser sign-in · DVSynq AI for macOS
 
-**1.1.30 candidate** · For managed networks, save the approved AI proxy and CA file before signing in. Browser authorization uses your browser’s network settings. DVSynq uses its saved settings for the token exchange and refresh. See [Windows validation](PRODUCTION.md).
+For managed networks, save the approved AI proxy and CA file before signing in. Browser authorization uses your browser’s network settings. DVSynq uses its saved settings for the token exchange and refresh.
 
 Open **Settings → AI agent** and choose the target provider. Keep DVSynq running on the same computer as the browser. The app listens only on the local loopback interface. Each new attempt expires after ten minutes for Google, Microsoft and ChatGPT.
 
@@ -23,8 +23,6 @@ Open **Settings → AI agent** and choose the target provider. Keep DVSynq runni
 4. Review Google's Cloud Platform permission. It can extend beyond Gemini. Choose an API key instead if your policies require narrower credentials. The project supplies quota and billing. Confirm the account can use the project.
 5. Click **Browse**, select an available model, **Test connection**, then **Save**.
 
-![Google Desktop client setup](images/1.1.24/gemini.jpg)
-
 Optional startup variables are `DVSYNQ_GOOGLE_CLIENT_ID`, `DVSYNQ_GOOGLE_CLIENT_SECRET` and `DVSYNQ_GOOGLE_PROJECT`. See [Google OAuth setup](https://ai.google.dev/gemini-api/docs/oauth).
 
 ## Microsoft Entra for Azure OpenAI
@@ -33,15 +31,11 @@ Optional startup variables are `DVSYNQ_GOOGLE_CLIENT_ID`, `DVSYNQ_GOOGLE_CLIENT_
 2. Enter the application client ID and tenant ID or domain. The default tenant is `organizations`. The app requests `offline_access` and `https://ai.azure.com/.default`. Ensure delegated consent and Azure role assignments permit inference.
 3. Under Advanced use `https://RESOURCE.openai.azure.com/openai/v1` with your resource name. Use the deployment name for Model. Select **Sign in with Microsoft**, test and save.
 
-![Microsoft desktop client settings](images/1.1.24/azure.jpg)
-
 Optional variables are `DVSYNQ_AZURE_CLIENT_ID` and `DVSYNQ_AZURE_TENANT`. See [Microsoft endpoint guidance](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/switching-endpoints).
 
 ## ChatGPT and OpenAI
 
 Choose **Continue with ChatGPT** and approve plan access if available. An identity-only grant cannot run models. A saved registration can be selected again or you can add another. Check the active label before browsing models. If your account lacks access, use an OpenAI API key with API billing.
-
-![ChatGPT browser sign-in](images/1.1.24/openai.jpg)
 
 ChatGPT plan requests use the public streaming Responses API with storage disabled. Tool calls pass through DVSynq's existing approval checks. See [OpenAI's open-source sign-in guide](https://developers.openai.com/siwc/token-sharing-open-source).
 
@@ -50,7 +44,7 @@ ChatGPT plan requests use the public streaming Responses API with storage disabl
 - Authorization stores the session immediately. Save selects the provider and model. Start a new conversation before sending prompts under a different account.
 - A connected session takes precedence over saved keys. **Sign out** removes local session tokens. Existing saved or environment keys can then apply. For OpenRouter, **Clear** removes the saved key.
 - Google and Microsoft consent can be removed from the provider account. ChatGPT sign-out attempts remote revocation and retains the registration label and client ID for reauthorization.
-- Windows uses DPAPI for browser credentials. Development builds on other systems use owner-only local files. Keep the data folder private. Configuration exports exclude browser sessions.
-- If the browser cannot return to the app, check that it runs on the same PC. Restart the flow after a timeout. For HTTP 403, check project, tenant, permissions and model availability. An approved sign-in alone does not guarantee quota or inference access.
+- Browser credentials are encrypted with a key kept in the macOS login Keychain. Keep the data folder private. Configuration exports exclude browser sessions.
+- If the browser cannot return to the app, check that it runs on the same Mac. Restart the flow after a timeout. For HTTP 403, check project, tenant, permissions and model availability. An approved sign-in alone does not guarantee quota or inference access.
 
 [Return to the full user guide](USER_GUIDE.md)

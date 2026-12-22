@@ -51,6 +51,8 @@ jobs:
         timeout-minutes: 12
         run: bash tests/mac/app_e2e.sh dist/DVSynq-*.dmg e2e_out/app
       - name: Capacity - 100 SSH sessions for 60 s
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
         run: python -m tools.session_probe --sessions 100 --seconds 60 --output e2e_out/load-${{ matrix.name }}.jsonl
       - name: No keys in reports
         if: ${{ !cancelled() }}
