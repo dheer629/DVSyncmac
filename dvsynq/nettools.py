@@ -73,13 +73,14 @@ def port_answers(port: int, host: str = "127.0.0.1") -> bool:
 
 
 def local_port_free(port: int, host: str = "127.0.0.1") -> bool:
+    if IS_MAC and port_answers(int(port), host):
+        return False        # BSD would let 127.0.0.1:N bind next to another program's *:N, so ask before binding
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         if not IS_WINDOWS:
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         s.bind((host, int(port)))
-        # BSD lets 127.0.0.1:N bind next to another program's *:N, so ask whether anything answers there already
-        return not (IS_MAC and port_answers(int(port), host))
+        return True
     except OSError:
         return False
     finally:

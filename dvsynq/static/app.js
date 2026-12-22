@@ -903,6 +903,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#ctxmenu")) $("
 function modal(title, html, buttons = [], opt = {}) {
   const ov = document.createElement("div"); ov.className = "overlay";
   ov.innerHTML = `<div class="modal ${opt.wide ? "wide" : ""} ${opt.cls || ""}"><div class="mh">${title}<span class="grow"></span><button class="icon" data-close>✕</button></div><div class="mb">${html}</div>${buttons.length ? `<div class="mf"></div>` : ""}</div>`;
+  macLabels(ov);
   const close = () => { ov.remove(); opt.onclose && opt.onclose(); };
   ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
   $("[data-close]", ov).onclick = close;
@@ -2261,7 +2262,7 @@ setInterval(renderStatus, 5000);
   await initLayout();
   applySettings(); renderSessions(); renderSnippets(); renderButtonBar(); renderMacros(); renderTunnels(); setView("tabs");
   connectWS();
-  addMsg("ai", md(`Hi! I'm **DVSynq Brain** — *Think. Connect. Command.* I turn plain English into literal CLI, and my **DVSynq Agents** run commands, trace logs, fix tunnels, manage sessions, SFTP, scripts and write MOPs - and read anything you attach (📎, drag & drop, or paste a screenshot with Ctrl+V).\nMode: **${S.settings.ai.mode}** — all AI shell commands need your approval.`));
+  addMsg("ai", md(`Hi! I'm **DVSynq Brain** — *Think. Connect. Command.* I turn plain English into literal CLI, and my **DVSynq Agents** run commands, trace logs, fix tunnels, manage sessions, SFTP, scripts and write MOPs - and read anything you attach (📎, drag & drop, or paste a screenshot with ${IS_MAC ? "⌘V" : "Ctrl+V"}).\nMode: **${S.settings.ai.mode}** — all AI shell commands need your approval.`));
   if (S.state.has_last_layout && S.settings.restore_last_layout && !S.state.tabs.length) {
     $("#restore-box").innerHTML = `<button class="btn primary" id="restore-last">Restore last workspace</button>`;
     $("#restore-last").onclick = guard(async () => { await post("/api/layouts", { action: "load", name: "__last__" }); });

@@ -985,6 +985,7 @@ def test_terminal_approval_pins_targets_and_rechecks_edits(sshd, store):
         try:
             one = await core.open_session("lab")
             two = await core.open_session("lab")
+            await core.tabs.wait_for(one, r"\$ ", 10, since=0)       # the login banner has arrived
             core.ui_state["active_tab"] = one.id
             writes = []
             orig = core.tabs.write

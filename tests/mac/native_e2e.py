@@ -480,7 +480,7 @@ def scenario(R: Run):
             msgs = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"]
             tool = [m["content"] for m in msgs if m["role"] == "tool"]
             if tool:
-                m = {"role": "assistant", "content": "This host runs " + (re.search(r"macOS|Darwin", str(tool[-1])) or [["unknown"]])[0] + " (checked with `sw_vers`)."}
+                m = {"role": "assistant", "content": "This host runs " + (re.search(r"macOS|Darwin", str(tool[-1])) or ["an unknown system"])[0] + " (checked with `sw_vers`)."}
             else:
                 m = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": {
                     "name": "run_command", "arguments": json.dumps({"command": "sw_vers", "reason": "Read the OS name. Read-only."})}}]}

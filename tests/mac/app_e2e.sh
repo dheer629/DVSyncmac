@@ -7,7 +7,8 @@ DATA="$HOME/Library/Application Support/DVSynq"; APP=/Applications/DVSynq.app; B
 : > "$OUT/results.txt"
 ok() { N=$((N+1)); echo "ok    $1" | tee -a "$OUT/results.txt"; }
 bad() { N=$((N+1)); FAIL=$((FAIL+1)); echo "FAIL  $1" | tee -a "$OUT/results.txt"; }
-check() { local n="$1"; shift; if "$@" >/tmp/chk.out 2>&1; then ok "$n"; else bad "$n: $(tail -c 300 /tmp/chk.out)"; fi; }
+limit() { "$@" & local p=$!; ( sleep 150; kill -9 $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; return $r; }
+check() { local n="$1"; shift; if limit "$@" >/tmp/chk.out 2>&1; then ok "$n"; else bad "$n: $(tail -c 300 /tmp/chk.out)"; fi; }
 shot() { screencapture -x "$OUT/screenshots/$1.png"; }
 key() { osascript -e "tell application \"System Events\" to $1"; }
 api() { python3 - "$DATA" "$1" "${2:-}" <<'P'
@@ -20,6 +21,7 @@ P
 }
 waitfor() { for _ in $(seq 1 "$1"); do eval "$2" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
+security delete-generic-password -s "DVSynq AI" -a vault-key >/dev/null 2>&1   # a key made by another program would raise a prompt
 MNT=$(hdiutil attach -nobrowse "$DMG" | awk -F'\t' '/Volumes/{print $NF}')
 check "DMG mounts with the app and an Applications shortcut" test -d "$MNT/DVSynq.app" -a -L "$MNT/Applications"
 open "$MNT"; sleep 3; shot app-01-dmg
