@@ -12,7 +12,7 @@ jobs:
       - run: |
           sw_vers; uname -m; ls /Applications | tr '\n' ' '; system_profiler SPDisplaysDataType | grep -i resol
           sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -40 || true
-          which docker colima lima kubectl kind brew tesseract sshpass; id
+          which docker colima lima kubectl kind brew tesseract sshpass; id; true
       - run: python -m pip install -q -r requirements-dev.txt pywebview playwright && python -m playwright install webkit
       - run: |
           sudo sysadminctl -addUser opsuser -password 'E2e-Passw0rd!' -home /Users/opsuser -shell /bin/bash; sudo createhomedir -c -u opsuser; id opsuser
