@@ -14,10 +14,22 @@ const MAC_KEYS = [
 ];
 const macText = s => IS_MAC && s ? MAC_KEYS.reduce((t, [rx, to]) => t.replace(rx, to), String(s)) : s;
 
+// Labels written in the page itself. User content (code, output, editors) is never touched.
+function macLabels(root) {
+  if (!IS_MAC) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode;
+    if (/Ctrl|Alt\+|Explorer|DPAPI|his PC/.test(n.data) && !n.parentElement.closest("pre,textarea,code,script,style,.out,.mono,.xterm,.msg,article,table")) {
+      const t = macText(n.data);
+      if (t !== n.data) n.data = t;
+    }
+  }
+}
 if (IS_MAC) {
   const fix = (el, a) => { const v = el.getAttribute(a), n = macText(v); if (v && n !== v) el.setAttribute(a, n); };
   document.addEventListener("mouseover", e => { const el = e.target.closest?.("[title]"); if (el) fix(el, "title"); }, true);
-  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("[placeholder]").forEach(el => fix(el, "placeholder")));
+  document.addEventListener("DOMContentLoaded", () => { document.querySelectorAll("[placeholder]").forEach(el => fix(el, "placeholder")); macLabels(document.body); });
   document.addEventListener("focusin", e => { if (e.target.placeholder) fix(e.target, "placeholder"); });
 }
 

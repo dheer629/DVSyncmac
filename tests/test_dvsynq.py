@@ -237,6 +237,7 @@ def test_window_watchdog_offers_fallback(monkeypatch, tmp_path):
     from dvsynq import __main__ as m
     monkeypatch.setenv("APPDATA", str(tmp_path))
     monkeypatch.setattr(m.sys, "platform", "linux")
+    monkeypatch.setattr(m, "IS_MAC", False)               # the Mac path shows a native alert first
     opened = []
     monkeypatch.setattr(m, "_app_window", lambda url: opened.append(url) or True)
 
