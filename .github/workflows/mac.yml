@@ -27,26 +27,32 @@ jobs:
       - name: Lint
         run: python -m pyflakes dvsynq tests tools
       - name: Unit and integration tests
+        timeout-minutes: 12
         run: python -m pytest -v -rs --timeout=60 --durations=12 tests
       - name: Build DVSynq.app and DMG
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
         run: bash tools/build_mac.sh
       - name: Real SSH hosts on this Mac
+        if: ${{ !cancelled() }}
         run: sudo CI=1 bash tests/mac/setup_host.sh
       - name: Native window end to end (real keys, SSH, SFTP/SCP, tunnels, Keychain)
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.DHEERTERM }}
+        timeout-minutes: 17
         run: python tests/mac/native_e2e.py --out e2e_out/native
       - name: Installed app end to end (DMG, Finder start, CLI, quit, restart)
-        if: always()
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
         run: bash tests/mac/app_e2e.sh dist/DVSynq-*.dmg e2e_out/app
       - name: Capacity - 100 SSH sessions for 60 s
         run: python -m tools.session_probe --sessions 100 --seconds 60 --output e2e_out/load-${{ matrix.name }}.jsonl
       - name: No keys in reports
-        if: always()
+        if: ${{ !cancelled() }}
         run: "! grep -rlE 'sk-or-v1-[0-9a-f]{20,}' e2e_out"
       - uses: actions/upload-artifact@v5
-        if: always()
+        if: ${{ !cancelled() }}
         with: {name: "e2e-${{ matrix.name }}", path: e2e_out, retention-days: 30}
       - uses: actions/upload-artifact@v5
         with: {name: "dmg-${{ matrix.name }}", path: "dist/*.dmg*", retention-days: 30}
