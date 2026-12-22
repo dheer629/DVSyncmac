@@ -20,6 +20,8 @@ Press **⌘/** for a searchable guide. ⌘ is for DVSynq. ⌃ (Control) always g
 | ⌘X, ⌘Z, ⇧⌘Z | Cut, undo and redo in editable fields |
 | ⌘+, ⌘-, ⌘0 | Adjust terminal size or reset just the zoom |
 | ⌘, | Settings |
+| ⌘K | Clear scrollback |
+| ⌥⌘T | Show or hide the quick-access toolbar |
 
 Search supports case, whole words, match counts and JavaScript regular expressions. Enable Regex to use capture groups such as `$1` in a replacement. Escape dismisses search. The existing ⇧⌘F shortcut still finds text in the active terminal.
 

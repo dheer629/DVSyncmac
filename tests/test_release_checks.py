@@ -56,7 +56,7 @@ def test_embedded_help_tracks_approval_and_provider_rules():
         assert "nothing is uploaded anywhere" not in text
     assert all(name in agent.replace(" ", "") for name in PROVIDERS)
     assert "require approval in every mode" in agent and "only dangerous operations ask" not in agent
-    assert all(key in guide for key in ("Ctrl+H", "Ctrl+Shift+H", "Ctrl+N", "Ctrl+T", "Ctrl+W", "Ctrl+0"))
+    assert all(key in guide for key in ("⌥⌘F", "⇧⌘H", "⌘N", "⌘T", "⌘W", "⌘0"))
 
 
 def test_provider_probe_dry_run_and_inference(tmp_path):

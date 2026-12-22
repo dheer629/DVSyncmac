@@ -30,8 +30,17 @@ Another program (PuTTY, device manager tool) holds the COM port. Close it. Check
 ## X11 forwarding shows nothing
 Install XQuartz (`brew install --cask xquartz`), log out and in, start it, set display `localhost:0`, enable X11 on the session, and make sure the server has `X11Forwarding yes` and `xauth` installed.
 
-## Local shell has no colors / prompt on Windows
-Install pywinpty (bundled in the exe). Without it the local shell runs in basic pipe mode.
+## macOS says DVSynq cannot be opened (unidentified developer)
+The app is not notarised by Apple. Open it once, then go to System Settings → Privacy & Security and click **Open Anyway**. This is asked once per version.
+
+## macOS asks to use the Keychain
+DVSynq keeps the key for saved passwords in the login Keychain. Choose **Always Allow**. The question can come back after an update. If you deny it, saved passwords cannot be read and DVSynq asks for them at login.
+
+## No route to host for machines on the local network
+Allow DVSynq in System Settings → Privacy & Security → Local Network, then reconnect.
+
+## kubectl or helm not found in a local tab
+DVSynq uses the PATH of your login shell plus Homebrew. Set PATH in `~/.zprofile`, then restart DVSynq.
 
 ## AI agent: HTTP 401 / 403
 Check the selected provider, endpoint, account and model. In Settings → AI agent, sign in or enter the provider key, test the connection and save. Save the proxy and CA file before browser sign-in. Some services require a deployment name or separate API permission.
