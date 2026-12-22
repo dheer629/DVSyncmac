@@ -1,0 +1,11 @@
+name: mac-probe
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - run: |
+          sw_vers; uname -m; python3 --version; ls /Applications | head -60
+          screencapture -x a.png; ls -l a.png
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -40
