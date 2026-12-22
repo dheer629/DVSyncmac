@@ -27,7 +27,7 @@ jobs:
       - name: Lint
         run: python -m pyflakes dvsynq tests tools
       - name: Unit and integration tests
-        run: python -m pytest -q -rs --timeout=120 tests
+        run: python -m pytest -v -rs --timeout=60 --durations=12 tests
       - name: Build DVSynq.app and DMG
         run: bash tools/build_mac.sh
       - name: Real SSH hosts on this Mac
