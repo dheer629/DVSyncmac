@@ -319,7 +319,7 @@ def test_putty_dynamic_forward_missed_by_old_import_is_found(sshd, store, monkey
     from dvsynq import importers
     dport = nettools.find_free_port(46500)
     a = add_test_session(store, sshd, name="Hendrix-gw", tunnels=[])
-    b = add_test_session(store, sshd, name="CJY-ui", proxy={"type": "socks5", "host": "localhost", "port": dport, "localhost": True})
+    b = add_test_session(store, sshd, name="CHARLIE-ui", proxy={"type": "socks5", "host": "localhost", "port": dport, "localhost": True})
     reg = {"Hendrix-gw": {"name": "Hendrix-gw", "host": "127.0.0.1", "port": sshd.port, "protocol": "ssh",
                           "tunnels": importers._putty_forwards("D%d=" % dport)}}
     monkeypatch.setattr(importers, "putty_all", lambda: reg)

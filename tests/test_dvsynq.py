@@ -271,13 +271,13 @@ def test_putty_proxy_settings_imported_and_merged():
     from dvsynq import importers
     reg = (r'''Windows Registry Editor Version 5.00
 
-[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\RSG%20gateway]
+[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\GATEWAY%20gateway]
 "HostName"="gw.example.net"
-"PortForwardings"="D1080,L8443=10.32.162.141:8443"
+"PortForwardings"="D1080,L8443=192.0.2.141:8443"
 
-[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\CJY%20GitOps]
-"HostName"="10.14.113.38"
-"UserName"="e017832"
+[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\CHARLIE%20GitOps]
+"HostName"="192.0.2.38"
+"UserName"="opsuser"
 "ProxyMethod"=dword:00000002
 "ProxyHost"="localhost"
 "ProxyPort"=dword:00000438
@@ -290,13 +290,13 @@ def test_putty_proxy_settings_imported_and_merged():
 "ProxyUsername"="jumper"
 ''')
     ps = {p["name"]: p for p in importers.import_putty_reg(reg)}
-    px = ps["CJY GitOps"]["proxy"]
+    px = ps["CHARLIE GitOps"]["proxy"]
     assert px["type"] == "socks5" and px["host"] == "localhost" and px["port"] == 1080
     assert ps["Via bastion"]["jump"] == {"host": "bastion.example.net", "port": 22, "username": "jumper"}
-    assert {"type": "D", "listen_host": "127.0.0.1", "listen_port": 1080} in ps["RSG gateway"]["tunnels"]
-    sp = importers.import_superputty_xml('<ArrayOfSessionData><SessionData SessionId="PROD/CJY" SessionName="CJY" '
-                                         'Host="10.14.113.38" Port="22" Proto="SSH" PuttySession="CJY GitOps" Username="" /></ArrayOfSessionData>')[0]
-    assert importers.merge_putty_into(sp, ps["CJY GitOps"]) and sp["proxy"]["port"] == 1080 and sp["username"] == "e017832"
+    assert {"type": "D", "listen_host": "127.0.0.1", "listen_port": 1080} in ps["GATEWAY gateway"]["tunnels"]
+    sp = importers.import_superputty_xml('<ArrayOfSessionData><SessionData SessionId="PROD/CHARLIE" SessionName="CHARLIE" '
+                                         'Host="192.0.2.38" Port="22" Proto="SSH" PuttySession="CHARLIE GitOps" Username="" /></ArrayOfSessionData>')[0]
+    assert importers.merge_putty_into(sp, ps["CHARLIE GitOps"]) and sp["proxy"]["port"] == 1080 and sp["username"] == "opsuser"
 
 
 def test_putty_dynamic_forward_with_empty_value_is_imported():
@@ -306,10 +306,10 @@ def test_putty_dynamic_forward_with_empty_value_is_imported():
 
 
 def test_superputty_user_at_host_is_split(tmp_path):
-    """SuperPuTTY Host="e017832@10.31.239.62" (PuTTY splits it): user and host are separated, old saved sessions too."""
+    """SuperPuTTY Host="opsuser@192.0.2.62" (PuTTY splits it): user and host are separated, old saved sessions too."""
     from dvsynq.config import Store
     st = Store(tmp_path)
-    s = st.upsert_session({"name": "Telstra--Tunnel-Model1-EM-GUI", "host": "e017832@10.31.239.62", "port": 22})
-    assert (s["host"], s["username"]) == ("10.31.239.62", "e017832")
-    s = st.upsert_session({"name": "Localhost-tunnelled", "host": "e017832@localhost", "port": 3333, "username": "other"})
+    s = st.upsert_session({"name": "PROD--Tunnel-Model1-EM-GUI", "host": "opsuser@192.0.2.62", "port": 22})
+    assert (s["host"], s["username"]) == ("192.0.2.62", "opsuser")
+    s = st.upsert_session({"name": "Localhost-tunnelled", "host": "opsuser@localhost", "port": 3333, "username": "other"})
     assert (s["host"], s["username"]) == ("localhost", "other")

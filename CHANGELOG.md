@@ -154,13 +154,13 @@ First release for macOS, built from DVSynq 1.1.30 (dheer629/DVSynq 75c95cf). Sam
   - SuperPuTTY sessions also pick these up from the PuTTY saved session they load, from the live registry.
   - Before, these settings were dropped, so such sessions tried the customer IP directly and timed out.
 - **The session that provides the tunnel is connected automatically, first.**
-  - Example: CJY uses SOCKS 127.0.0.1:1080, which the RSG gateway session's D1080 forward provides.
-  - Opening CJY first connects the RSG session (you log in there as usual), waits for its forward, then connects CJY through it.
+  - Example: CHARLIE uses SOCKS 127.0.0.1:1080, which the GATEWAY gateway session's D1080 forward provides.
+  - Opening CHARLIE first connects the GATEWAY session (you log in there as usual), waits for its forward, then connects CHARLIE through it.
   - Sessions whose host is 127.0.0.x:port served by another session's L forward work the same way.
 - **Connection sharing for jump hosts.** If the jump host is already open in a tab, its connection is reused: no second login
   or second 2FA prompt.
 - **Clear messages** such as "the SOCKS5 proxy 127.0.0.1:1080 is not reachable - it is normally provided by another session's
-  tunnel (D1080)", "SOCKS5 proxy could not reach 10.14.113.38:22: host unreachable", and "port 8443 is already forwarded by
+  tunnel (D1080)", "SOCKS5 proxy could not reach 192.0.2.38:22: host unreachable", and "port 8443 is already forwarded by
   DVSynq tab ...".
 - **Session editor:** a new Proxy row (type, host, port, user, command).
   Proxy and jump settings are no longer dropped when a session is saved.
@@ -181,7 +181,7 @@ First release for macOS, built from DVSynq 1.1.30 (dheer629/DVSynq 75c95cf). Sam
     203.35.185.76:8080 (host down, port closed or firewalled)".
 
 ## DVSynq AI 1.1.10 - next-hop ssh through gateways, PuTTY copy/paste
-- **`ssh nexthop` on a jump gateway (e.g. RSG -> customer) no longer hangs** after "Connecting to ... as user ...".
+- **`ssh nexthop` on a jump gateway (e.g. GATEWAY -> customer) no longer hangs** after "Connecting to ... as user ...".
   - Cause: with agent forwarding on (imported from PuTTY's AgentFwd) and no Pageant running, the forwarded agent channel was
     never answered, so the next hop waited forever.
   - Fix: forwarded agent requests now go to Pageant or the Windows OpenSSH agent when one is running. Otherwise they get an
@@ -214,7 +214,7 @@ First release for macOS, built from DVSynq 1.1.30 (dheer629/DVSynq 75c95cf). Sam
   View -> "Always start in the minimal view".
 - **Port forwards of a session start the way PuTTY's do.**
   - Forwards that can't start produce one short block, for example
-    `L 0.0.0.0:8443 -> 10.32.162.141:8443 - port 8443 is already in use by putty.exe (pid 4412)`, instead of a raw
+    `L 0.0.0.0:8443 -> 192.0.2.141:8443 - port 8443 is already in use by putty.exe (pid 4412)`, instead of a raw
     `{'type': ...} failed: [WinError 10013]` line per forward.
   - The block names the program that holds the port, or the Windows reserved port range (Hyper-V/WSL/Docker),
     and adds a tip when PuTTY or SuperPuTTY already has the same session open.
