@@ -9,7 +9,7 @@ if (IS_MAC) document.documentElement.classList.add("mac");
 const MAC_KEYS = [
   [/Send Ctrl\+C/g, "Send ⌃C"], [/Ctrl\+Shift\+Tab/g, "⌃⇧Tab"], [/Ctrl\+Tab/g, "⌃Tab"], [/Ctrl\+F1\b/g, "⌥⌘T"],
   [/Ctrl\+Shift\+([CV])\b/g, "⌘$1"], [/Ctrl\+H\b/g, "⌥⌘F"], [/Ctrl\+G\b/g, "⌘L"], [/Alt\+(\d)/g, "⌘$1"], [/Shift\+F3\b/g, "⇧F3"], [/(^|\s)F3\b/g, "$1⌘G"], [/(^|\s)F1\b/g, "$1⌘?"],
-  [/Ctrl\+Shift\+/g, "⇧⌘"], [/Ctrl\+/g, "⌘"], [/Ctrl ([+−-])/g, "⌘$1"], [/Ctrl\/Shift/g, "⌘/⇧"],
+  [/Ctrl\+Shift\+/g, "⇧⌘"], [/Ctrl\+/g, "⌘"], [/Ctrl ([+−-])/g, "⌘$1"], [/Ctrl\/Shift/g, "⌘/⇧"], [/\bShift\+(?=F\d)/g, "⇧"],
   [/\bWindows Explorer\b|\bExplorer\b/g, "Finder"], [/\b[Tt]his PC\b/g, m => m[0] + "his Mac"], [/DPAPI encrypted/g, "encrypted, key in the macOS Keychain"],
 ];
 const macText = s => IS_MAC && s ? MAC_KEYS.reduce((t, [rx, to]) => t.replace(rx, to), String(s)) : s;

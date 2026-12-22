@@ -326,6 +326,7 @@ def scenario(R: Run):
             js(f"activate({json.dumps(i)}); 0")
             R.focus_term()
             R.type("cat prod/app.conf", enter=True)
+            R.sees("^site=", i)                     # let the window take every key before the next tab is activated
         ok("each tab shows its own site", all(R.sees(f"site={u.upper()}", i) for u, i in zip(("alpha", "bravo", "charlie", "delta"), ids)))
         raw = (R.home / "secrets.json").read_text()
         ok("saved passwords are encrypted, never plain or base64", "keychain:" in raw and "b64:" not in raw and PW not in raw, raw[:120])
@@ -469,7 +470,7 @@ def scenario(R: Run):
     R.step("Light, dark and brand themes", s, "themes")
 
     def s(ok):
-        js(f"activate({json.dumps(R.ops)}); 0")
+        js(f"activate({json.dumps(R.ops)}); if (panelVisible('multirun')) closePanel?.('multirun'); 0")
         R.later("runMenuItem('session', 'Rename tab')")
         time.sleep(1.2)
         R.shot("native-prompt", screen=True)

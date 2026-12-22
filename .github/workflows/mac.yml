@@ -9,6 +9,7 @@ permissions:
 concurrency: {group: "mac-${{ github.ref }}", cancel-in-progress: true}
 jobs:
   mac:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +34,9 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 20
         run: bash tools/build_mac.sh
+      - name: Larger display for the screenshots
+        if: ${{ !cancelled() }}
+        run: python -c "import sys; sys.path.insert(0,'tests/mac'); import native_e2e; native_e2e.bigger_display()"
       - name: Real SSH hosts on this Mac
         if: ${{ !cancelled() }}
         run: sudo CI=1 bash tests/mac/setup_host.sh
@@ -63,3 +67,21 @@ jobs:
         with: {name: "e2e-${{ matrix.name }}", path: e2e_out, retention-days: 30}
       - uses: actions/upload-artifact@v5
         with: {name: "dmg-${{ matrix.name }}", path: "dist/*.dmg*", retention-days: 30}
+
+  release:
+    needs: mac
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: {pattern: "dmg-*", path: dist, merge-multiple: true}
+      - name: Publish both DMGs (every suite passed on both Macs)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(python3 -c "import dvsynq;print(dvsynq.__version__)")
+          cd dist && cat *.sha256 | sort > SHA256SUMS.txt && rm *.sha256 && sha256sum -c SHA256SUMS.txt && cd ..
+          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --latest --title "DVSynq AI $VER for macOS" --notes-file docs/RELEASE_NOTES.md --target "$GITHUB_SHA"
+          gh release edit "v$VER" --notes-file docs/RELEASE_NOTES.md --target "$GITHUB_SHA"
+          gh release upload "v$VER" dist/* --clobber

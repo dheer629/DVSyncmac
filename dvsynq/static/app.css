@@ -707,3 +707,14 @@ html.ui-minimal .tree .item .proto.ssh{display:none}
 @media(max-width:740px){.rca-columns{grid-template-columns:1fr}}
 /* ---- macOS ---- */
 html.mac body,html.mac body[class*=theme-]{--font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--mono:Menlo,"SF Mono",Monaco,monospace}
+/* own scrollbars: the system ones leave stray thumbs beside nested scroll areas in WKWebView */
+html.mac ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+html.mac ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 55%,transparent);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+html.mac ::-webkit-scrollbar-thumb:hover{background-color:var(--mut)}
+html.mac ::-webkit-scrollbar-corner{background:transparent}
+html.mac #tabbar{scrollbar-width:none}
+html.mac .form{grid-template-columns:150px minmax(0,1fr)}
+html.mac .tree .btn{max-width:100%;white-space:normal;text-align:left}
+/* flat pop-up buttons instead of the old glossy WebKit ones */
+html.mac select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;padding-right:20px;background-repeat:no-repeat;background-position:right 6px center;background-size:9px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%238b9ab0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
