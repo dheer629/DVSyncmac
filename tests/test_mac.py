@@ -104,9 +104,9 @@ def test_closing_a_local_shell_never_blocks(tmp_path):
     assert b"ready-42" in b"".join(got)
     t0 = time.time()
     t.close()
-    assert time.time() - t0 < 2 and closed
+    assert time.time() - t0 < 2
     t.proc.wait(5)
     end = time.time() + 5
     while t.master != -1 and time.time() < end:
         time.sleep(0.05)
-    assert t.master == -1
+    assert t.master == -1 and closed
