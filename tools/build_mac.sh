@@ -10,8 +10,13 @@ PY="${PYTHON:-python3}"
 VER=$("$PY" -c 'import dvsynq; print(dvsynq.__version__)')
 ARCH=$(uname -m); [ "$ARCH" = arm64 ] && NAME=AppleSilicon || NAME=Intel
 rm -rf build dist
+export MACOS_MIN="${MACOS_MIN:-14.0}"
 "$PY" -m PyInstaller --noconfirm DVSynq-mac.spec
 rm -rf dist/DVSynq
+# Every bundled library must run on the oldest macOS the app claims to support.
+find dist/DVSynq.app -type f \( -name '*.so' -o -name '*.dylib' -o -perm +111 \) -print0 | xargs -0 -n 40 otool -l 2>/dev/null |
+  awk -v max="$MACOS_MIN" '/:$/{f=$0} $1=="minos"||($1=="version"&&v){split($2,a,".");split(max,m,"."); if(a[1]+0>m[1]+0||(a[1]+0==m[1]+0&&a[2]+0>m[2]+0)){print "needs macOS " $2 ": " f; bad=1}} {v=($2=="LC_VERSION_MIN_MACOSX")||(v&&$1!="version")} END{exit bad}'
+echo "all libraries run on macOS $MACOS_MIN or newer"
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then
   codesign --force --deep --options runtime --timestamp --entitlements installer/mac/entitlements.plist --sign "$CODESIGN_IDENTITY" dist/DVSynq.app
 else

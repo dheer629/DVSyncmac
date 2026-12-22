@@ -310,6 +310,8 @@ def tidy_menu_bar() -> None:
         if not bar:
             return
         items = {str(i.submenu().title()): i for i in bar.itemArray()[1:] if i.submenu()}
+        if "Window" in items:
+            return                          # done already
         win = AppKit.NSMenu.alloc().initWithTitle_("Window")
         win.addItemWithTitle_action_keyEquivalent_("Minimize", "performMiniaturize:", "m")
         win.addItemWithTitle_action_keyEquivalent_("Zoom", "performZoom:", "")
@@ -328,7 +330,7 @@ def tidy_menu_bar() -> None:
             app.setHelpMenu_(items["Help"].submenu())
     try:
         from PyObjCTools import AppHelper
-        AppHelper.callAfter(go)
+        AppHelper.callAfter(lambda: AppHelper.callLater(0.5, go))       # pywebview builds its menus when the window gets focus
     except Exception:
         pass
 
