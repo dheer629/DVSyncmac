@@ -7,6 +7,7 @@ PW='E2e-Passw0rd!'
 for u in opsuser alpha bravo charlie delta; do
   id "$u" >/dev/null 2>&1 || sysadminctl -addUser "$u" -password "$PW" -home "/Users/$u" -shell /bin/bash 2>&1 | tail -1
   createhomedir -c -u "$u" >/dev/null 2>&1 || true
+  dseditgroup -o edit -a "$u" -t user com.apple.access_ssh       # macOS "Remote Login: allow access for"
   mkdir -p "/Users/$u/logs" "/Users/$u/prod"
   printf 'export PS1="\\u@\\h:\\W\\$ "\nexport BASH_SILENCE_DEPRECATION_WARNING=1\n' > "/Users/$u/.bash_profile"
   printf 'site=%s\nrole=production\ntls_min_version=1.3\nmax_sftp_sessions=200\n' "$(echo "$u" | tr a-z A-Z)" > "/Users/$u/prod/app.conf"
