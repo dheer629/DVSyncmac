@@ -1,11 +1,33 @@
 name: mac-probe
-on: [push, workflow_dispatch]
+on: [workflow_dispatch, push]
 jobs:
   probe:
-    runs-on: macos-15
-    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-15-intel]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
       - run: |
-          sw_vers; uname -m; python3 --version; ls /Applications | head -60
-          screencapture -x a.png; ls -l a.png
-          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -40
+          sw_vers; uname -m; ls /Applications | tr '\n' ' '; system_profiler SPDisplaysDataType | grep -i resol
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value from access" | head -40 || true
+          which docker colima lima kubectl kind brew tesseract sshpass; id
+      - run: python -m pip install -q -r requirements-dev.txt pywebview playwright && python -m playwright install webkit
+      - run: |
+          sudo sysadminctl -addUser opsuser -password 'E2e-Passw0rd!' -home /Users/opsuser -shell /bin/bash; sudo createhomedir -c -u opsuser; id opsuser
+          printf 'Port 2222\nListenAddress 127.0.0.1\nPasswordAuthentication yes\nUsePAM yes\nSubsystem sftp internal-sftp\nPidFile /tmp/s.pid\nHostKey /tmp/hk\n' > /tmp/s.conf
+          ssh-keygen -q -t ed25519 -N '' -f /tmp/hk; sudo chown root /tmp/hk; sudo /usr/sbin/sshd -f /tmp/s.conf
+          python -c "
+          import paramiko; c=paramiko.SSHClient(); c.set_missing_host_key_policy(paramiko.AutoAddPolicy()); c.connect('127.0.0.1',2222,'opsuser','E2e-Passw0rd!',allow_agent=False,look_for_keys=False); print(c.exec_command('uname -a; id')[1].read())"
+        continue-on-error: true
+      - run: |
+          DVSYNQ_HOME=/tmp/dd python -m dvsynq --gui > app.log 2>&1 &
+          sleep 25; screencapture -x shot.png
+          osascript -e 'tell application "System Events" to keystroke "t" using command down' ; osascript -e 'tell application "System Events" to get name of every process whose background only is false'
+          sleep 3; screencapture -x shot2.png; cat app.log; ls -l *.png
+        continue-on-error: true
+      - run: python -m pytest -q -rs tests 2>&1 | tail -60
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with: {name: "probe-${{ matrix.os }}", path: "*.png"}
