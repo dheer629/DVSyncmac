@@ -301,6 +301,38 @@ def native_menu(run_js):
             for title, items in MENU]
 
 
+def tidy_menu_bar() -> None:
+    """Usual Mac order (File, Edit, View, ...) and a Window menu, which pywebview leaves out. Runs on the main thread."""
+    def go():
+        import AppKit
+        app = AppKit.NSApplication.sharedApplication()
+        bar = app.mainMenu()
+        if not bar:
+            return
+        items = {str(i.submenu().title()): i for i in bar.itemArray()[1:] if i.submenu()}
+        win = AppKit.NSMenu.alloc().initWithTitle_("Window")
+        win.addItemWithTitle_action_keyEquivalent_("Minimize", "performMiniaturize:", "m")
+        win.addItemWithTitle_action_keyEquivalent_("Zoom", "performZoom:", "")
+        win.addItem_(AppKit.NSMenuItem.separatorItem())
+        win.addItemWithTitle_action_keyEquivalent_("Bring All to Front", "arrangeInFront:", "")
+        wi = AppKit.NSMenuItem.alloc().init()
+        wi.setSubmenu_(win)
+        items["Window"] = wi
+        order = [n for n in ("File", "Edit", "View", "Session", "Tools", "AI", "Window", "Help") if n in items]
+        for n in [n for n in items if n != "Window"]:
+            bar.removeItem_(items[n])
+        for n in order + [n for n in items if n not in order]:
+            bar.addItem_(items[n])
+        app.setWindowsMenu_(win)
+        if "Help" in items:
+            app.setHelpMenu_(items["Help"].submenu())
+    try:
+        from PyObjCTools import AppHelper
+        AppHelper.callAfter(go)
+    except Exception:
+        pass
+
+
 def keep_awake_in_background():
     """No App Nap: SSH keepalives and tunnels must not slow down when the window is hidden. Keep the returned object."""
     try:

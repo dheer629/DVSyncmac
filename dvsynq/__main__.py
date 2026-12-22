@@ -306,6 +306,7 @@ def main(argv=None) -> int:
             if IS_MAC:
                 webview.settings["ALLOW_DOWNLOADS"] = True
                 opts["menu"] = mac.native_menu(win.evaluate_js)
+                win.events.shown += lambda *a: mac.tidy_menu_bar()
                 core.activity = mac.keep_awake_in_background()
             _stage(f"opening {'WKWebView' if IS_MAC else 'WebView2'} window (pywebview {getattr(webview, '__version__', '?')})")
             _window_watchdog(core, url, float(os.environ.get("DVSYNQ_WINDOW_WAIT") or 40))

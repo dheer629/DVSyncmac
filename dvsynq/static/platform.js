@@ -17,6 +17,10 @@ const macText = s => IS_MAC && s ? MAC_KEYS.reduce((t, [rx, to]) => t.replace(rx
 // Labels written in the page itself. User content (code, output, editors) is never touched.
 function macLabels(root) {
   if (!IS_MAC) return;
+  for (const k of root.querySelectorAll("kbd")) {                 // <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
+    const s = { Ctrl: "⌘", Shift: "⇧", Alt: "⌥" }[k.textContent];
+    if (s) { k.textContent = s; if (k.nextSibling?.data === "+") k.nextSibling.data = " "; }
+  }
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const n = w.currentNode;
