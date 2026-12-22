@@ -73,12 +73,15 @@ def _smoke(tmp: Path):
         return repr(t)
     _()
 
-    @check("data dir + secrets roundtrip (DPAPI on Windows)")
+    @check("data dir + secrets roundtrip (DPAPI on Windows, Keychain on macOS)")
     def _():
         from .config import Store
         st = Store(tmp / "data")
         st.secrets.set("t", "s3cr3t")
         assert st.secrets.get("t") == "s3cr3t"
+        if sys.platform == "darwin":
+            raw = (st.root / "secrets.json").read_text()
+            assert "keychain:" in raw and "b64:" not in raw, "secret not protected by the Keychain key"
         return str(st.root)
     _()
 

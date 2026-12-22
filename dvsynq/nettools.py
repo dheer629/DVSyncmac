@@ -7,7 +7,7 @@ import socket
 import subprocess
 import time
 
-from .config import IS_WINDOWS
+from .config import IS_MAC, IS_WINDOWS, mac
 
 
 def tcp_check(host: str, port: int, timeout: float = 3) -> dict:
@@ -64,13 +64,22 @@ def dns_lookup(name: str) -> dict:
         return {"name": name, "error": str(e)}
 
 
+def port_answers(port: int, host: str = "127.0.0.1") -> bool:
+    try:
+        with socket.create_connection((host if host not in ("", "*", "0.0.0.0") else "127.0.0.1", port), 0.3):
+            return True
+    except OSError:
+        return False
+
+
 def local_port_free(port: int, host: str = "127.0.0.1") -> bool:
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         if not IS_WINDOWS:
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         s.bind((host, int(port)))
-        return True
+        # BSD lets 127.0.0.1:N bind next to another program's *:N, so ask whether anything answers there already
+        return not (IS_MAC and port_answers(int(port), host))
     except OSError:
         return False
     finally:
@@ -109,6 +118,8 @@ def excluded_port_ranges() -> list[tuple[int, int]]:
 
 def listeners() -> dict[int, dict]:
     """All listening TCP ports -> {pid, process}, from ONE netstat + tasklist call (Windows) or psutil."""
+    if IS_MAC:                       # psutil needs root for this on macOS
+        return mac.listeners()
     res: dict[int, dict] = {}
     try:
         if IS_WINDOWS:
@@ -166,6 +177,9 @@ def explain_bind_failure(port: int, err: str, owners: dict | None = None) -> str
 def who_uses_port(port: int) -> list[dict]:
     """Which local process listens on a TCP port (netstat on Windows, ss/lsof elsewhere)."""
     port = int(port)
+    if IS_MAC:
+        o = mac.listeners().get(port)
+        return [o] if o else []
     res = []
     try:
         if IS_WINDOWS:

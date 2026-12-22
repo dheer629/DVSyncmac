@@ -793,7 +793,7 @@ def default_local_shell() -> str:
             if which(cand):
                 return cand
         return os.environ.get("COMSPEC", "cmd.exe")
-    return os.environ.get("SHELL", "/bin/bash")
+    return os.environ.get("SHELL", "/bin/zsh" if sys.platform == "darwin" else "/bin/bash")
 
 
 class LocalTransport(Transport):
@@ -805,6 +805,9 @@ class LocalTransport(Transport):
         env = dict(os.environ)
         env.update(self.session.get("env") or {})
         env["TERM"] = "xterm-256color"
+        if sys.platform == "darwin":
+            env.setdefault("LANG", "en_US.UTF-8")
+            env["TERM_PROGRAM"] = "DVSynq"
         self.mode = "pipe"
         if IS_WINDOWS:
             try:

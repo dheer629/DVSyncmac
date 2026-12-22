@@ -254,7 +254,7 @@ function listBookmarks() {
 function clearBookmarks() { Object.values(S.bookmarks).flat().forEach(b => { b.deco && b.deco.dispose(); b.marker.dispose(); }); S.bookmarks = {}; toast("Bookmarks cleared", "ok", "", 1000); }
 document.addEventListener("keydown", e => {
   if (e.key !== "F2") return;
-  if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); toggleBookmark(); return; }
+  if (modDown(e)) { e.preventDefault(); e.stopPropagation(); toggleBookmark(); return; }
   if ((S.bookmarks[S.active] || []).some(b => !b.marker.isDisposed)) { e.preventDefault(); e.stopPropagation(); gotoBookmark(e.shiftKey ? -1 : 1); }
 }, true);
 
@@ -429,7 +429,7 @@ function textWorkbench(input) {
       <div class="tw-ops">${TEXT_OPS.map(([g, ops]) => `<div class="tw-g"><div class="muted small">${g}</div>${ops.map(([n]) => `<button class="btn small" type="button" data-op="${esc(n)}">${esc(n)}</button>`).join("")}</div>`).join("")}
         <div class="tw-g"><div class="muted small">Find / replace (regex, $1 groups)</div><input id="tw-f" placeholder="find" spellcheck="false"><input id="tw-r" placeholder="replace with" spellcheck="false">
           <button class="btn small" type="button" id="tw-rep">Replace all</button><input id="tw-col" placeholder="column N (awk)" style="width:110px"><button class="btn small" type="button" id="tw-colb">Column</button></div></div>
-      <div class="tw-col"><div class="row"><b>Output</b> <select id="tw-save" title="Encoding / EOL used by Save .txt"><option value="utf8-crlf">UTF-8 · Windows (CR LF)</option><option value="utf8bom-crlf">UTF-8-BOM · Windows (CR LF)</option><option value="utf8-lf">UTF-8 · Unix (LF)</option><option value="utf8bom-lf">UTF-8-BOM · Unix (LF)</option></select> <span class="muted small" id="tw-stat"></span><span class="grow"></span><button class="btn small" type="button" id="tw-use" title="Use output as the next input (chain operations)">⇐ use as input</button></div>
+      <div class="tw-col"><div class="row"><b>Output</b> <select id="tw-save" title="Encoding / EOL used by Save .txt">${IS_MAC ? '<option value="utf8-lf">UTF-8 · Unix (LF)</option>' : ""}<option value="utf8-crlf">UTF-8 · Windows (CR LF)</option><option value="utf8bom-crlf">UTF-8-BOM · Windows (CR LF)</option>${IS_MAC ? "" : '<option value="utf8-lf">UTF-8 · Unix (LF)</option>'}<option value="utf8bom-lf">UTF-8-BOM · Unix (LF)</option></select> <span class="muted small" id="tw-stat"></span><span class="grow"></span><button class="btn small" type="button" id="tw-use" title="Use output as the next input (chain operations)">⇐ use as input</button></div>
         <textarea id="tw-out" class="mono" spellcheck="false"></textarea></div></div>`,
     [["Copy output", "", () => { clipWrite($("#tw-out", m.el).value); toast("Copied", "ok", "", 1000); }],
      ["Save .txt", "", () => saveText($("#tw-out", m.el).value || $("#tw-in", m.el).value, $("#tw-save", m.el).value, S.twName)],
@@ -474,8 +474,8 @@ function decodeText(b) {
   if (s.length && ctrl / s.length > .1) return { binary: true };
   try { return done(new TextDecoder("utf-8", { fatal: true }).decode(b), "UTF-8"); } catch (e) { return done(new TextDecoder("windows-1252").decode(b), "ANSI (Windows-1252)"); }
 }
-function saveText(text, mode = "utf8-crlf", name) {
-  const [enc, eol] = mode.split("-"), body = text.replace(/\r\n?/g, "\n").replace(/\n/g, eol === "lf" ? "\n" : "\r\n");
+function saveText(text, mode, name) {
+  const [enc, eol] = (mode || (IS_MAC ? "utf8-lf" : "utf8-crlf")).split("-"), body = text.replace(/\r\n?/g, "\n").replace(/\n/g, eol === "lf" ? "\n" : "\r\n");
   const bytes = new TextEncoder().encode(body), out = enc === "utf8bom" ? new Uint8Array([0xEF, 0xBB, 0xBF, ...bytes]) : bytes;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "text/plain" }));
   a.download = name ? name.replace(/(\.[^.]+)?$/, "_edited$1") : `text_${Date.now()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);

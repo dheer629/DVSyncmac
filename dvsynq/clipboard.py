@@ -4,12 +4,14 @@ Windows: Win32 clipboard via ctypes (CF_UNICODETEXT). Elsewhere: wl-copy/xclip/p
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
 import time
 
 IS_WINDOWS = sys.platform.startswith("win")
+IS_MAC = sys.platform == "darwin"
 CF_UNICODETEXT = 13
 GMEM_MOVEABLE = 0x0002
 
@@ -39,7 +41,13 @@ def _open(u32) -> bool:
     return False
 
 
+def _mac_env() -> dict:
+    return {**os.environ, "LC_ALL": "en_US.UTF-8"}      # pbcopy/pbpaste follow the locale; Finder-started apps have none
+
+
 def read() -> str:
+    if IS_MAC:
+        return subprocess.run(["/usr/bin/pbpaste"], capture_output=True, timeout=5, env=_mac_env()).stdout.decode("utf-8", "replace")
     if IS_WINDOWS:
         ctypes, u32, k32 = _win()
         if not _open(u32):
@@ -62,6 +70,9 @@ def read() -> str:
 
 
 def write(text: str) -> None:
+    if IS_MAC:
+        subprocess.run(["/usr/bin/pbcopy"], input=(text or "").encode(), timeout=5, env=_mac_env(), check=True)
+        return
     if IS_WINDOWS:
         ctypes, u32, k32 = _win()
         data = (text or "").encode("utf-16-le") + b"\x00\x00"

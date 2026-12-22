@@ -26,6 +26,7 @@ const MENUS = {
     ["Open text file…   Ctrl+O", () => $("#tw-file",textWorkbench("").el).click()],
     ["Save tab output to file   Ctrl+S", () => saveOutput()],
     ["Open data folder", () => tool("datadir")],
+    ...(IS_MAC ? [["Install the dvsynq command…", guard(async () => { const r = await post("/api/native/install_cli"); toast("Installed " + r.installed + " - type dvsynq help in Terminal", "ok"); })]] : []),
     "-",
     ["Settings…   Ctrl+,", () => settingsDlg()],
   ],
@@ -42,12 +43,13 @@ const MENUS = {
       ["Find next   F3", () => SearchUI.step(false)],
       ["Find previous   Shift+F3", () => SearchUI.step(true)],
       ["Go to line…   Ctrl+G", SearchUI.goToLine],
-      [ck(shellKeys()) + "Pass Ctrl keys to shell", toggleShellKeys],
+      IS_MAC ? [ck(localStorage.getItem("dvs-option-types") !== "1") + "Option key is Meta (Esc+) in terminals", toggleOptionMeta]
+        : [ck(shellKeys()) + "Pass Ctrl keys to shell", toggleShellKeys],
       ["Find in all tabs…   Ctrl+Shift+H", () => { if (!L.hotbar) toggleBar("hotbar"); globalShortcutsExtra.h(); }],
       ["Toggle bookmark   Ctrl+F2", () => toggleBookmark()], ["List bookmarks", () => listBookmarks()],
       "-",
       ["Copy all output", () => copyOutput()],
-      ["Clear scrollback", need(t => t.term.clear())],
+      ["Clear scrollback" + (IS_MAC ? "   ⌘K" : ""), need(t => t.term.clear())],
       ["Send Ctrl+C", need(t => wsSend({ t: "in", tab: t.id, connection: t.info.connection_id, d: "\x03" }))],
     ];
   },
@@ -141,7 +143,7 @@ const MENUS = {
     ["Keyboard shortcuts   Ctrl+/", shortcutGuide],
     ["Command palette   Ctrl+Shift+P", () => palette()],
     "-",
-    ["Releases and updates on GitHub", () => post("/api/open_url", { url: "https://github.com/dheer629/DVSynq/releases/latest" }).catch(e => toast(e.message, "err"))],
+    ["Releases and updates on GitHub", () => post("/api/open_url", { url: "https://github.com/dheer629/DVSyncmac/releases/latest" }).catch(e => toast(e.message, "err"))],
     ["Open data and log folder", () => tool("datadir")],
     "-",
     ["About DVSynq AI", () => brandAbout()],
@@ -165,7 +167,7 @@ function openMenu(name) {
 }
 document.addEventListener("keydown", e => {
   const m = $("#ctxmenu"), open = !m.classList.contains("hidden") && openMenuName;
-  if (e.altKey && !e.ctrlKey && !e.shiftKey && MENU_KEYS[e.key.toLowerCase()] && openMenu(MENU_KEYS[e.key.toLowerCase()])) { e.preventDefault(); e.stopPropagation(); return; }
+  if (!IS_MAC && e.altKey && !e.ctrlKey && !e.shiftKey && MENU_KEYS[e.key.toLowerCase()] && openMenu(MENU_KEYS[e.key.toLowerCase()])) { e.preventDefault(); e.stopPropagation(); return; }
   if (!open) return;
   const items = $$("#ctxmenu > div"), i = items.findIndex(x => x.classList.contains("hl"));
   const names = $$("#menubar [data-menu]").map(b => b.dataset.menu), k = names.indexOf(openMenuName);
@@ -184,6 +186,19 @@ document.addEventListener("keydown", e => {
 new MutationObserver(() => { if ($("#ctxmenu").classList.contains("hidden")) { openMenuName = null; $$("#menubar button").forEach(x => x.classList.remove("open")); } })
   .observe($("#ctxmenu"), { attributes: true, attributeFilter: ["class"] });
 document.addEventListener("keydown", e => { if (e.key === "F1" && !e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); tool("help"); } });
+
+// called by the macOS menu bar at the top of the screen: run the in-app item whose label starts with `label`
+function runMenuItem(menu, label) {
+  const it = MENUS[menu]().find(i => i !== "-" && i[0].replace(/^[☑☐◉○] /, "").startsWith(label));
+  if (!it) return false;
+  it[1](); return true;
+}
+function toggleOptionMeta() {
+  const types = localStorage.getItem("dvs-option-types") !== "1";
+  localStorage.setItem("dvs-option-types", types ? "1" : "0");
+  for (const t of S.tabs.values()) t.term.options.macOptionIsMeta = !types;
+  toast(types ? "Option types special characters (#, @, |, ~ on non-US keyboards)" : "Option is Meta: Option+B / Option+F move by word", "ok");
+}
 
 // quick-access toolbar: one click (or Ctrl+F1, or double-click the empty menu-bar area) expands / minimises it - like a ribbon
 function toggleQuickbar() { setUiMode(L.minimal ? "full" : "minimal"); }

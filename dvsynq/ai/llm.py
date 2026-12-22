@@ -151,7 +151,7 @@ class LLMClient:
         if self.browser and self.provider == "gemini":
             headers["x-goog-user-project"] = self.project
         if self.provider == "openrouter":
-            headers["HTTP-Referer"] = "https://github.com/dheer629/DVSynq"
+            headers["HTTP-Referer"] = "https://github.com/dheer629/DVSyncmac"
             headers["X-Title"] = "DVSynq"
         return headers
 

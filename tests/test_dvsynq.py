@@ -24,15 +24,14 @@ def test_brand_identity():
                      "DVSynq Insight", "DVSynq Vault", "DVSynq Memory", "DVSynq Agents"]
     assert brand.COLOURS == {"midnight_black": "#07090D", "electric_cyan": "#00E5FF", "neon_violet": "#A855F7"}
     info = brand.info(__version__)
-    assert info["exe"] == "DVSynq.exe" and info["cli"] == "dvsynq" and info["config"] == "dvsynq.yaml" and info["database"] == "dvsynq.db"
+    assert info["exe"] == ("DVSynq.app" if sys.platform == "darwin" else "DVSynq.exe") and info["cli"] == "dvsynq" and info["config"] == "dvsynq.yaml" and info["database"] == "dvsynq.db"
 
 
-def test_versions_consistent():
-    iss = (ROOT / "installer" / "DVSynq.iss").read_text(encoding="utf-8")
-    vi = (ROOT / "assets" / "version_info.txt").read_text(encoding="utf-8")
-    assert f'#define AppVer "{__version__}"' in iss and f"'ProductVersion', '{__version__}'" in vi
-    assert "AppName=DVSynq AI" in iss and "dvsynq.cmd" in iss and "dheeraj-vishwakarma-61350918" in iss
-    assert (ROOT / "installer" / "dvsynq.cmd").read_bytes().count(b"\r\n") >= 3
+def test_mac_packaging_consistent():
+    spec = (ROOT / "DVSynq-mac.spec").read_text(encoding="utf-8")
+    assert "NSLocalNetworkUsageDescription" in spec and "NSAppSleepDisabled" in spec and 'bundle_identifier="com.dheer629.dvsynq"' in spec
+    assert (ROOT / "assets" / "DVSynq.icns").read_bytes()[:4] == b"icns"
+    assert f"## DVSynq AI {__version__}" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
 def test_migration_from_dheerterm(tmp_path):

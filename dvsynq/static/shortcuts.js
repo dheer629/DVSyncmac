@@ -36,7 +36,7 @@ const SearchUI = (() => {
       '<div class="small">Editable copy only. Your session and original output stay unchanged.</div>' +
       '<textarea id="search-copy" class="mono" aria-label="Editable copy" spellcheck="false"></textarea>',
       [["Copy text", "", () => { clipWrite(area.value); }],
-       ["Save as .txt", "primary", () => { saveText(area.value, "utf8-crlf", "terminal-output.txt"); }]],
+       ["Save as .txt", "primary", () => { saveText(area.value, undefined, "terminal-output.txt"); }]],
       {wide:true, onclose:()=>{ close(false); if (!top()) tab?.term.focus(); }});
     const area = $("#search-copy", m.el);
     area.value = text;
@@ -208,18 +208,33 @@ const SearchUI = (() => {
 })();
 
 // Capture before xterm translates shortcuts to control bytes. Preserve OS and IME shortcuts.
-function shellKeys() { return localStorage.getItem("dvs-shell-keys") === "1"; }
+function shellKeys() { return !IS_MAC && localStorage.getItem("dvs-shell-keys") === "1"; }
 function toggleShellKeys() {
   localStorage.setItem("dvs-shell-keys",shellKeys()?"0":"1");
   toast(shellKeys()?"Terminal Ctrl keys go to the shell":"Windows shortcuts enabled","ok");
 }
 document.addEventListener("keydown", e => {
-  if (e.isComposing || e.defaultPrevented || e.altKey || e.metaKey) return;
-  const key=e.key.toLowerCase(), ctrl=e.ctrlKey, shift=e.shiftKey;
+  if (e.isComposing || e.defaultPrevented) return;
+  if (IS_MAC ? (e.altKey && !e.metaKey) || (e.ctrlKey && (e.metaKey || e.key !== "Tab")) : e.altKey || e.metaKey) return;
+  // With Option held, e.key is the typed symbol (Option+F = ƒ): read the physical key instead.
+  let key=IS_MAC && e.altKey ? e.code.replace("Key","").toLowerCase() : e.key.toLowerCase();
+  const ctrl=IS_MAC ? e.metaKey || e.ctrlKey : e.ctrlKey, shift=e.shiftKey;
   const modal=$$("#modal-root .overlay").at(-1), term=e.target.closest(".xterm");
   const input=e.target.closest("input,textarea,select,[contenteditable=true]") && !term;
   const tab=S.tabs.get(S.active);
   function handle(fn) { e.preventDefault(); e.stopImmediatePropagation(); fn(); }
+  if (IS_MAC && e.metaKey) {
+    if (e.altKey) {
+      if (key==="t") return handle(toggleQuickbar);
+      if (key!=="f") return;
+      key="h";                                                   // Option+Command+F: find and replace
+    } else if (key==="h" && !shift) return;                      // Command+H hides the app
+    else if (key==="g" && !shift) return handle(()=>SearchUI.step(false));
+    else if (key==="l" && !shift) return handle(SearchUI.goToLine);
+    else if (shift && e.code==="Slash") return handle(()=>tool("help"));
+    else if (key==="k" && !shift && tab && !modal && !input) return handle(()=>tab.term.clear());
+    else if (shift && (e.code==="BracketLeft" || e.code==="BracketRight") && !modal) return handle(()=>cycleTab(e.code==="BracketLeft"?-1:1));
+  }
   if (key==="escape" && SearchUI.escape(e)) return handle(()=>{});
   if (term && ctrl && !shift && shellKeys()) return;
   if (ctrl && !shift && key==="g") return handle(SearchUI.goToLine);
@@ -233,7 +248,7 @@ document.addEventListener("keydown", e => {
   if (modal) {
     if (ctrl && key==="s" && !shift) {
       const copy=$("#search-copy",modal), code=$("#sc-code",modal), ed=$("#ed",modal);
-      if (copy) return handle(()=>saveText(copy.value,"utf8-crlf","terminal-output.txt"));
+      if (copy) return handle(()=>saveText(copy.value,undefined,"terminal-output.txt"));
       if (ed) return handle(()=>$(".mf .primary",modal)?.click());
       if (code) return handle(()=>$$(".mf button",modal).find(b=>b.textContent==="Save")?.click());
       if ($("#tw-in",modal)) return handle(()=>saveText($("#tw-out",modal).value || $("#tw-in",modal).value,$("#tw-save",modal).value,S.twName));
@@ -296,10 +311,19 @@ function shortcutGuide() {
       ["Ctrl+F1 / F1 / Ctrl+/","Toggle toolbar / user guide / shortcuts"]
     ]
   };
-  const m = modal("Keyboard shortcuts", '<p>Ctrl+C interrupts the shell when nothing is selected. For shell-first editing, choose Edit → Pass Ctrl keys to shell.</p>' +
+  if (IS_MAC) {
+    const fr = groups["Find and replace"], ft = groups["Files and tabs"], ev = groups["Editing and view"];
+    fr[2][0] = "⌘G / ⇧F3"; fr.find(r=>r[0].startsWith("Ctrl+F2"))[0] = "⌘F2 / F2 / ⇧F2";
+    ft.find(r=>r[0].startsWith("Ctrl+W"))[0] = "⌘W"; ft.find(r=>r[0].startsWith("Ctrl+PgUp"))[0] = "⇧⌘[ / ⇧⌘]";
+    ft.find(r=>r[0].startsWith("Ctrl+1"))[0] = "⌘1 … ⌘8 / ⌘9";
+    ev.find(r=>r[0].startsWith("Ctrl+X"))[0] = "⌘X / ⌘Z / ⇧⌘Z"; ev.find(r=>r[0].startsWith("Ctrl+Insert")).splice(0,2,"⌘K","Clear scrollback");
+    ev.push(["⌃⌘F / ⌘H / ⌘Q","Full screen / hide / quit"]);
+  }
+  const m = modal("Keyboard shortcuts", (IS_MAC ? "<p>⌘ is for DVSynq. ⌃ always goes to the shell, so ⌃C, ⌃R, ⌃W and ⌃A work as in Terminal.</p>" :
+    '<p>Ctrl+C interrupts the shell when nothing is selected. For shell-first editing, choose Edit → Pass Ctrl keys to shell.</p>') +
     '<input id="shortcut-filter" type="search" aria-label="Filter shortcuts" placeholder="Find a command or key…">' +
     Object.entries(groups).map(([name,rows])=>'<section><h3>'+esc(name)+'</h3><table class="grid">'+
-      rows.map(([keys,description])=>'<tr><td><kbd>'+esc(keys)+'</kbd></td><td>'+esc(description)+'</td></tr>').join("")+
+      rows.map(([keys,description])=>'<tr><td><kbd>'+esc(macText(keys))+'</kbd></td><td>'+esc(description)+'</td></tr>').join("")+
       '</table></section>').join(""),[],{cls:"key-guide"});
   $("#shortcut-filter",m.el).oninput = e => {
     const q = e.target.value.trim().toLowerCase();

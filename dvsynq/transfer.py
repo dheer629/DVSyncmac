@@ -35,6 +35,11 @@ def drives() -> list[str]:
     if IS_WINDOWS:
         import string
         return [f"{d}:\\" for d in string.ascii_uppercase if os.path.exists(f"{d}:\\")]
+    if sys.platform == "darwin":
+        try:
+            return ["/"] + sorted(e.path for e in os.scandir("/Volumes") if e.is_dir() and not e.is_symlink())
+        except OSError:
+            pass
     return ["/"]
 
 
@@ -81,7 +86,7 @@ def local_op(action: str, path: str, new_name: str = "") -> dict:
             os.startfile(str(p))  # type: ignore[attr-defined]
         else:
             import subprocess
-            subprocess.Popen(["xdg-open", str(p)])
+            subprocess.Popen(["/usr/bin/open" if sys.platform == "darwin" else "xdg-open", str(p)])
     else:
         raise ValueError(f"unknown action {action}")
     return {"ok": True}

@@ -33,7 +33,7 @@ Review prompts, logs, attachments and retrieved passages before sharing them. Ma
 - "Open all sessions in folder PROD/ALPHA in grid view and run uptime on all"
 
 ## Explain selection
-Select text in a terminal and press Ctrl+Shift+E (or right-click → Explain with AI).
+Select text in a terminal and press ⇧⌘E (or right-click → Explain with AI).
 
 ## Natural language to command
 In the command bar type `# show pods not running in all namespaces` and press Enter. The command is inserted for review.

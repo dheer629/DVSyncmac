@@ -1,7 +1,7 @@
 "use strict";
 // One presentation layer for every terminal. Never write formatted output back to a shell.
-const readingFonts = ["Segoe UI","Aptos","Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Georgia","Times New Roman"];
-const fixedFonts = ["Cascadia Mono","Consolas","Lucida Console","Courier New","DejaVu Sans Mono"];
+const readingFonts = [...(IS_MAC ? ["Helvetica Neue","Avenir Next"] : []),"Segoe UI","Aptos","Calibri","Arial","Verdana","Tahoma","Trebuchet MS","Georgia","Times New Roman"];
+const fixedFonts = [...(IS_MAC ? ["Menlo","SF Mono","Monaco"] : []),"Cascadia Mono","Consolas","Lucida Console","Courier New","DejaVu Sans Mono"];
 const fontChoices = ["Sans serif", ...readingFonts, ...fixedFonts];
 const typeDefaults = {size:0, family:"", bold:false, italic:false, underline:false, strike:false,
   spacing:0, height:1, scheme:"", foreground:"", background:""};
@@ -23,7 +23,7 @@ function restoreTypography(saved) {
 function fontStack(family, fallback) {
   if (!family) return fallback;
   if (fixedFonts.includes(family)) return '"' + family + '", ' + fallback + ', monospace';
-  const sans = '"Segoe UI", Arial, sans-serif';
+  const sans = IS_MAC ? "-apple-system, 'Helvetica Neue', Arial, sans-serif" : '"Segoe UI", Arial, sans-serif';
   return family === "Sans serif" ? sans : '"' + family + '", ' +
     (["Georgia","Times New Roman"].includes(family) ? "serif" : sans);
 }
@@ -198,7 +198,7 @@ function pageView(t) {
 document.addEventListener("DOMContentLoaded", () => {
   mountFormatBar($("#typebar"));
   $("#terms").addEventListener("wheel", e => {
-    if (!e.ctrlKey || !e.deltaY || !S.tabs.has(S.active)) return;
+    if (!(e.ctrlKey || IS_MAC && e.metaKey) || !e.deltaY || !S.tabs.has(S.active)) return;
     e.preventDefault();
     e.stopPropagation();
     adjustTypography(e.deltaY < 0 ? "plus" : "minus");
