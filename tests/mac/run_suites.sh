@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 OUT="$1"; shift; mkdir -p "$OUT"; BAD=0
-[ $# -gt 0 ] || set -- ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep dvsynq:dvsynq_sweep guide:docs_captures
+[ $# -gt 0 ] || set -- ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep putty:putty_settings_sweep tools:tools_sweep matrix:tunnel_matrix_sweep dvsynq:dvsynq_sweep guide:docs_captures
 for s in "$@"; do
   name=${s%%:*}; py=${s##*:}
   python - "$OUT" "$name" "$py" <<'P' || BAD=1

@@ -269,7 +269,7 @@ SESSION_FIELDS: dict[str, Any] = {
     "startup_commands": "",  # newline separated, sent after login
     "term_type": "xterm-256color",
     "encoding": "utf-8",
-    "keepalive": 30,
+    "keepalive": None,     # seconds; None = the global setting, 0 = off
     "log_session": False,
     "color": "",
     "notes": "",
@@ -304,6 +304,7 @@ SESSION_FIELDS: dict[str, Any] = {
     "data_bits": 8,
     "parity": "N",
     "stop_bits": 1,
+    "flow_control": "",    # "" none | xon | rts | dsr
     # local
     "shell": "",
 }

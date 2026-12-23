@@ -233,6 +233,12 @@ def proxy_socket(proxy: dict, host: str, port: int, user: str = "", timeout: flo
     return sock
 
 
+def _keepalive(session: dict, store: Store) -> int:
+    """Seconds between keepalives. 0 in the session means off; only a session without a value takes the global one."""
+    ka = session.get("keepalive")
+    return max(0, int(store.settings.get("keepalive_seconds") or 0 if ka in (None, "") else ka))
+
+
 def finish_password_auth(client, session: dict, store: Store, username: str, password: str):
     """Authenticate on a connection that is already open (it asked for a password). Wrong password: raises and the
     connection stays usable for the next try, as long as the server allows more attempts."""
@@ -242,7 +248,9 @@ def finish_password_auth(client, session: dict, store: Store, username: str, pas
         raise TransportError("connection closed")
     try:
         tr.auth_password(username, password)
-    except paramiko.BadAuthenticationType:
+    except paramiko.BadAuthenticationType as e:
+        if "password" not in e.allowed_types and "keyboard-interactive" not in e.allowed_types:
+            raise TransportError(_auth_hint(f"authentication failed: {e}", session.get("key_file"))) from None
         tr.auth_interactive(username, lambda t, i, prompts: [password for _ in prompts])
     except paramiko.AuthenticationException:
         try:     # some servers (PAM / RHEL) only take the password through keyboard-interactive
@@ -253,10 +261,33 @@ def finish_password_auth(client, session: dict, store: Store, username: str, pas
             raise TransportError("authentication failed")
     if not tr.is_authenticated():
         raise TransportError("authentication failed")
-    ka = int(session.get("keepalive") or store.settings.get("keepalive_seconds") or 0)
+    ka = _keepalive(session, store)
     if ka > 0:
         tr.set_keepalive(ka)
     return client
+
+
+def _auth_types(tr, username: str) -> list[str]:
+    """Login methods the server offers (empty when it does not say)."""
+    import paramiko
+    try:
+        tr.auth_none(username)
+    except paramiko.BadAuthenticationType as e:
+        return list(e.allowed_types)
+    except Exception:
+        pass
+    return []
+
+
+def _auth_hint(msg: str, key_file: str | None) -> str:
+    """Say what to do when a server only takes keys (cloud VMs such as AWS EC2) or refuses the key given."""
+    if "['publickey']" in msg and not key_file:
+        return (msg + " - this server accepts only keys (like a cloud VM). Set Private key file in the session's "
+                "Authentication settings: the key pair's .pem, a PuTTY .ppk or an OpenSSH key (Import key… copies it in).")
+    if "['publickey']" in msg and key_file:
+        return (msg + f" - the server did not accept {os.path.basename(key_file)}. Check the user name (cloud images use "
+                "ec2-user, ubuntu, admin, centos or rocky) and that this is the key pair the server was created with.")
+    return msg
 
 
 def _login_key(path: str | None, auth: str, saved_pw: str | None, typed: str | None) -> dict:
@@ -365,8 +396,12 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
                 tr.auth_interactive(kw["username"], lambda t, i, prompts: [pw for _ in prompts])
             except Exception:
                 client.close()
-                raise TransportError(f"authentication failed: {e}")
+                raise TransportError(_auth_hint(f"authentication failed: {e}", key_file))
         elif not pw:
+            types = getattr(e, "allowed_types", None) or _auth_types(tr, kw["username"])
+            if types and all(x == "publickey" for x in types):          # asking for a password cannot help
+                client.close()
+                raise TransportError(_auth_hint(f"authentication failed: Bad authentication type; allowed types: {types}", key_file))
             # keep this connection open: the password typed next is tried on it (like PuTTY), instead of a whole
             # new TCP + key exchange (+ jump host / proxy) round - that made every password login slow
             client._dt_jump = jump_client if own_jump else None
@@ -376,10 +411,14 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
             raise e2
         else:
             client.close()
-            raise TransportError(f"authentication failed: {e}")
+            raise TransportError(_auth_hint(f"authentication failed: {e}", key_file))
     except paramiko.SSHException as e:
         tr0 = client.get_transport()
         if "No authentication methods available" in str(e) and not pw and tr0 and tr0.is_active():
+            types = _auth_types(tr0, kw["username"])
+            if types and all(x == "publickey" for x in types):
+                client.close()
+                raise TransportError(_auth_hint(f"authentication failed: Bad authentication type; allowed types: {types}", key_file))
             client._dt_jump = jump_client if own_jump else None
             e2 = NeedPassword("password required")
             e2.client, e2.username = client, kw["username"]
@@ -390,7 +429,7 @@ def open_ssh_client(session: dict, store: Store, password: str | None, depth: in
             raise NeedPassword("password required")
         raise TransportError(str(e))
     tr = client.get_transport()
-    ka = int(session.get("keepalive") or store.settings.get("keepalive_seconds") or 0)
+    ka = _keepalive(session, store)
     if tr and ka > 0:
         tr.set_keepalive(ka)
     client._dt_jump = jump_client if own_jump else None  # keep our own bastion alive (a shared one belongs to its tab)
@@ -451,6 +490,41 @@ def _agent_forward_handler(channel) -> None:
     threading.Thread(target=serve, daemon=True, name="agent-forward").start()
 
 
+def _x11_cookie(num: str) -> bytes:
+    """The real cookie of display :num on this computer (empty when the X server does not use one)."""
+    try:
+        raw = Path(os.environ.get("XAUTHORITY") or Path.home() / ".Xauthority").read_bytes()
+    except OSError:
+        return b""
+    i, best = 0, b""
+    while i + 2 <= len(raw):
+        i += 2                                           # address family
+        f = []
+        for _ in range(4):                               # address, display number, protocol name, data
+            n = int.from_bytes(raw[i:i + 2], "big")
+            f.append(raw[i + 2:i + 2 + n])
+            i += 2 + n
+        if f[2] == b"MIT-MAGIC-COOKIE-1" and f[1] in (num.encode(), b""):
+            best = f[3]
+            if f[1]:
+                break
+    return best
+
+
+def _x11_login(channel, fake: bytes, real: bytes) -> bytes:
+    """First packet of an X client: check the one-time cookie given to the server, put the real one in its place."""
+    head = _recv_n(channel.recv, 12)
+    order = "big" if head[:1] == b"B" else "little"
+    n, d = int.from_bytes(head[6:8], order), int.from_bytes(head[8:10], order)
+    name = _recv_n(channel.recv, n + -n % 4)[:n]
+    data = _recv_n(channel.recv, d + -d % 4)[:d]
+    if name != b"MIT-MAGIC-COOKIE-1" or data != fake:
+        raise ValueError("unexpected X11 cookie")
+    name = name if real else b""
+    return (head[:6] + len(name).to_bytes(2, order) + len(real).to_bytes(2, order) + head[10:12]
+            + name + bytes(-len(name) % 4) + real + bytes(-len(real) % 4))
+
+
 class SSHTransport(Transport):
     protocol = "ssh"
     supports_exec = True
@@ -493,7 +567,8 @@ class SSHTransport(Transport):
         chan.get_pty(term=self.session.get("term_type") or "xterm-256color", width=self.cols, height=self.rows)
         if self.session.get("x11"):
             try:
-                chan.request_x11(handler=self._x11_handler)
+                self._x11_fake = os.urandom(16)
+                chan.request_x11(auth_protocol="MIT-MAGIC-COOKIE-1", auth_cookie=self._x11_fake.hex(), handler=self._x11_handler)
             except Exception:
                 self.on_data(b"\r\n[DVSynq] X11 forwarding request rejected by server\r\n")
         chan.invoke_shell()
@@ -505,16 +580,31 @@ class SSHTransport(Transport):
         host, _, num = disp.rpartition(":")
         num = num.split(".")[0] or "0"
         try:
-            if not host and not IS_WINDOWS and os.path.exists(f"/tmp/.X11-unix/X{num}"):
+            # XQuartz and most X servers listen on the local socket only, whatever "localhost:0" suggests
+            local = disp if disp.startswith("/") and os.path.exists(disp) else f"/tmp/.X11-unix/X{num}"
+            if (not host or _is_loopback(host) or disp.startswith("/")) and not IS_WINDOWS and os.path.exists(local):
                 sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-                sock.connect(f"/tmp/.X11-unix/X{num}")
+                sock.connect(local)
             else:
                 sock = socket.create_connection((host or "127.0.0.1", 6000 + int(num)), timeout=5)
                 sock.settimeout(None)
         except Exception:
             channel.close()
+            if not getattr(self, "_x11_told", False):
+                self._x11_told = True
+                start = "start XQuartz" if sys.platform == "darwin" else "start VcXsrv or Xming" if IS_WINDOWS else "start an X server"
+                self.on_data(f"\r\n\x1b[33m[DVSynq] X11: no X server is running at {disp} on this computer - {start}\x1b[0m\r\n".encode())
             return
-        pump(channel, sock)
+
+        def go():
+            try:
+                sock.sendall(_x11_login(channel, self._x11_fake, _x11_cookie(num)))
+            except Exception:
+                channel.close()
+                sock.close()
+                return
+            pump(channel, sock)
+        threading.Thread(target=go, daemon=True, name="x11").start()
 
     def _reader(self) -> None:
         while True:
@@ -522,6 +612,7 @@ class SSHTransport(Transport):
             if not data:
                 break
             self.on_data(data)
+        self.chan.status_event.wait(1.5)                 # the exit status can arrive just after the end of the output
         if self.chan.exit_status_ready():
             self._fire_close(f"remote shell exited ({self.chan.recv_exit_status()})")
 
@@ -679,13 +770,33 @@ class TelnetTransport(Transport):
     protocol = "telnet"
 
     def connect(self) -> None:
-        self.sock = socket.create_connection((self.session["host"], int(self.session["port"] or 23)), timeout=15)
+        host, port = self.session["host"], int(self.session["port"] or 23)
+        proxy = self.session.get("proxy")
+        if proxy_applies(proxy, host):
+            self.sock = proxy_socket(proxy, host, port, self.session.get("username") or "")
+        else:
+            self.sock = socket.create_connection((host, port), timeout=15)
         self.sock.settimeout(None)
+        if self.session.get("tcp_nodelay", True) and isinstance(self.sock, socket.socket):
+            self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.server_echo = False
         self._naws = False
         self._state = 0
         self._sb: bytearray = bytearray()
         self._cmd = 0
         self._wlock = threading.Lock()
+        ka = _keepalive(self.session, self.store)
+        if ka and self.protocol == "telnet":
+            threading.Thread(target=self._keep, args=(ka,), daemon=True, name="telnet-keepalive").start()
+
+    def _keep(self, ka: int) -> None:
+        while not self.closed:
+            time.sleep(ka)
+            try:
+                if not self.closed:
+                    self._send_raw(bytes([IAC, 241]))            # NOP
+            except Exception:
+                return
 
     def _send_raw(self, b: bytes) -> None:
         with self._wlock:
@@ -707,10 +818,14 @@ class TelnetTransport(Transport):
             else:
                 self._send_raw(bytes([IAC, WONT, opt]))
         elif cmd == WILL:
+            if opt == OPT_ECHO:
+                self.server_echo = True
             self._send_raw(bytes([IAC, DO if opt in (OPT_ECHO, OPT_SGA) else DONT, opt]))
         elif cmd == DONT:
             self._send_raw(bytes([IAC, WONT, opt]))
         elif cmd == WONT:
+            if opt == OPT_ECHO:
+                self.server_echo = False
             self._send_raw(bytes([IAC, DONT, opt]))
 
     def _subneg(self, data: bytes) -> None:
@@ -811,10 +926,12 @@ class SerialTransport(Transport):
         except ImportError:
             raise TransportError("pyserial is not installed (pip install pyserial)")
         s = self.session
+        flow = s.get("flow_control") or ""
         self.ser = serial.Serial(
             port=s.get("serial_port") or "COM1", baudrate=int(s.get("baud") or 115200),
             bytesize=int(s.get("data_bits") or 8), parity=(s.get("parity") or "N")[0].upper(),
-            stopbits=float(s.get("stop_bits") or 1), timeout=0.2)
+            stopbits=float(s.get("stop_bits") or 1), timeout=0.2,
+            xonxoff=flow == "xon", rtscts=flow == "rts", dsrdtr=flow == "dsr")
 
     def _reader(self) -> None:
         while not self.closed:
@@ -852,7 +969,7 @@ class LocalTransport(Transport):
         shell = self.session.get("shell") or default_local_shell()
         env = dict(os.environ)
         env.update(self.session.get("env") or {})
-        env["TERM"] = "xterm-256color"
+        env["TERM"] = self.session.get("term_type") or "xterm-256color"
         if sys.platform == "darwin":
             env.setdefault("LANG", "en_US.UTF-8")
             env["TERM_PROGRAM"] = "DVSynq"

@@ -90,12 +90,17 @@ jobs:
           python -m pip install -q -r requirements-dev.txt playwright reportlab python-docx openpyxl python-pptx
           python -m playwright install webkit
           sudo mkdir -p /usr/local/bin && sudo chown "$USER" /usr/local/bin
+      - name: PuTTYgen and an X server
+        timeout-minutes: 12
+        run: |
+          if [ "$(uname -m)" = arm64 ]; then brew install -q putty && puttygen --version | head -1; fi      # Intel: built from source, far too slow
+          brew install -q --cask xquartz && ls /opt/X11/bin/Xvfb /opt/X11/bin/xauth /opt/X11/bin/xdpyinfo
       - name: Real SSH hosts on this Mac
-        run: sudo CI=1 bash tests/mac/setup_host.sh
+        run: sudo CI=1 PATH="$PATH" bash tests/mac/setup_host.sh
       - name: PuTTY keys, and file lists during transfers, on this Mac's OpenSSH
         run: python -m pip install -q pytest && python -m pytest -q tests/test_ppk.py tests/test_sftp_threads.py
-      - name: Six suites in WebKit with Mac keys
-        run: bash tests/mac/run_suites.sh e2e_out ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep
+      - name: Nine suites in WebKit with Mac keys
+        run: bash tests/mac/run_suites.sh e2e_out ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep putty:putty_settings_sweep tools:tools_sweep matrix:tunnel_matrix_sweep
       - name: Real Kubernetes on this Mac (Intel only; Apple silicon runners cannot start a virtual machine)
         if: ${{ matrix.name == 'Intel' && !cancelled() }}
         continue-on-error: true

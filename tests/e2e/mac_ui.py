@@ -48,6 +48,10 @@ async def clipboard(W) -> str:
     if DARWIN:
         import subprocess
         return subprocess.run(["pbpaste"], capture_output=True, env={**os.environ, "LC_ALL": "en_US.UTF-8"}).stdout.decode()
+    import shutil
+    if os.environ.get("DISPLAY") and shutil.which("xclip"):      # the app writes the system clipboard, headless Chrome has its own
+        import subprocess
+        return subprocess.run(["xclip", "-selection", "clipboard", "-o"], capture_output=True, text=True, timeout=5).stdout
     return await W.js("navigator.clipboard.readText()")
 
 

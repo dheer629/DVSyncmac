@@ -774,6 +774,14 @@ def build_app(core: App) -> web.Application:
             d += f"; provided by '{prov['name']}'" + ("" if up else " - it is connected first when you open this session")
         elif _is_loopback(ph):
             d += "; no saved or PuTTY session forwards this port - pick one under 'Connect this session first'"
+        if up and sess.get("host"):                       # go through it for real: wrong proxy passwords and refusals show here
+            from .transports import proxy_socket
+            tgt = f"{sess['host']}:{int(sess.get('port') or 22)}"
+            try:
+                (await loop.run_in_executor(None, lambda: proxy_socket(px, sess["host"], int(sess.get("port") or 22), sess.get("username") or "", 8))).close()
+                d = f"{px['type'].upper()} {ph}:{pp} connects to {tgt}"
+            except Exception as e:
+                return J({"ok": False, "detail": str(e), "provider": prov.get("id") if prov else ""})
         return J({"ok": up or bool(prov), "detail": d, "provider": prov.get("id") if prov else ""})
 
     async def ssh_algorithms(req):

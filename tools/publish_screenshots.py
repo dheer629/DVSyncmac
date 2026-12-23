@@ -2,7 +2,7 @@
 
     python tools/publish_screenshots.py <AppleSilicon report folder> [<Intel report folder>]
 
-A report folder holds native/, app/ and one folder per suite (ui, features, ai, tunnels, rag, npp_ocr, dvsynq, real_model).
+A report folder holds native/, app/ and one folder per suite (ui, features, ai, tunnels, rag, npp_ocr, putty, tools, matrix, dvsynq, real_model).
 """
 import json
 import shutil
@@ -42,7 +42,8 @@ SHOTS = [  # (file in the report, name in docs, caption)
 
 SUITES = [("ui", "Workspace, sessions and terminals"), ("features", "Formatting, Page view, spelling, safe commands"),
           ("ai", "DVSynq Brain (local test model)"), ("tunnels", "PuTTY import and tunnels"), ("rag", "Local document search, MOPs and cheat sheets"),
-          ("npp_ocr", "Notepad++ files and OCR"), ("dvsynq", "Connect, Transfer, Kube, Pulse, Memory, Vault, command line")]
+          ("npp_ocr", "Notepad++ files and OCR"), ("putty", "Every PuTTY setting, against real servers"),
+          ("tools", "Settings, text and network tools, every menu entry"), ("matrix", "Port forwarding matrix"), ("dvsynq", "Connect, Transfer, Kube, Pulse, Memory, Vault, command line")]
 
 
 def suite(folder: Path, key: str) -> dict | None:
@@ -79,7 +80,7 @@ def main(folders: list[Path]) -> None:
     out = [f"# Mac test report: DVSynq AI {v}", "",
            "Run on GitHub's macOS machines by [mac.yml](../../../.github/workflows/mac.yml), against real macOS OpenSSH servers. In the native window key "
            "presses go through macOS, and results are checked outside the app: files on the host, the pasteboard, the Keychain and HTTP answers through a "
-           "tunnel. The seven suites drive the same app in WebKit, the Mac web engine, with Mac keys. Pictures are in the [feature gallery](../../GALLERY.md).", "",
+           "tunnel. The ten suites drive the same app in WebKit, the Mac web engine, with Mac keys. Pictures are in the [feature gallery](../../GALLERY.md).", "",
            "| | " + " | ".join(names[r["arch"]] for r, _ in runs) + " |", "|---|" + "---|" * len(runs),
            "| macOS | " + " | ".join(r["macos"] for r, _ in runs) + " |",
            "| Native window | " + " | ".join(f"{sum(s['status'] == 'PASS' for s in r['steps'])}/{len(r['steps'])} steps, {r['checks']} checks" for r, _ in runs) + " |",
@@ -90,7 +91,7 @@ def main(folders: list[Path]) -> None:
         out.append("- A real Kubernetes cluster on a Mac. The test Macs could not start one.")
     if not any(live):
         out.append("- A live cloud AI model on the Mac. The AI scenarios use a local server that speaks the same protocol.")
-    out += ["- RDP, VNC and serial connections, and Macs running macOS 14.", "", "## Native window", "", "| Step | Checks |", "|---|---|"]
+    out += ["- RDP and VNC, a physical serial port (a virtual serial line was used), and Macs running macOS 14.", "", "## Native window", "", "| Step | Checks |", "|---|---|"]
 
     def rows(steps):
         return [f"| {s['id']} {s['title'].replace('|', '/')} | " + "<br>".join(("✓ " if c["ok"] else "✗ ") + c["name"].replace("|", "/") for c in s["checks"]) + " |" for s in steps]

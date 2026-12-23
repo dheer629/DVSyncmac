@@ -1,5 +1,33 @@
 # Changelog
 
+## DVSynq AI 1.1.37 · Mac edition
+
+Every PuTTY setting and every tool was tested against real servers. These faults were found and fixed.
+
+**Security**
+- **Remote forwards (`-R`) without a listen address asked the server to open the port on every network interface.** They now
+  ask for `localhost`, as PuTTY and `ssh` do. Type an address to choose another.
+- **X11 forwarding** sends the server a one-time cookie and replaces it on this Mac, so your real X cookie never leaves it.
+
+**Connection settings that did not work**
+- **Proxy test** showed ✔ without using the proxy. It now connects through it. Telnet and Raw sessions use the proxy too.
+- **Keepalive**: 0 turns it off, empty uses the value in Settings (which had no effect before), and Telnet sends keepalives.
+- **Local echo and line editing** for Raw and Telnet: Auto shows and edits the line here when the server does not echo.
+- **Window size** set or changed while connecting reaches the server. **Remote character set** changes at once.
+- **Close window on exit: only on clean exit** recognises a clean exit.
+- **Local and dynamic forwards on an IPv6 address** (`[::1]`) start. Before, they always failed.
+- **Serial flow control**: None, XON/XOFF, RTS/CTS or DSR/DTR.
+- **PuTTY import** brings over about 20 more settings: character set, local echo, Backspace, bell, cursor, scrollback, window
+  title, closing, logging, environment, compression, X display and serial line. Fonts and colours stay with the DVSynq theme.
+- A server that accepts only keys (Amazon EC2, for example) says so, and names what to change.
+
+**Tools**
+- Sort, unique, reverse and the other line operations no longer count the end of the last line as an empty line.
+- JSON pretty, minify and → YAML keep numbers above 2^53 exact (charging IDs, 64-bit counters).
+- **Copy grep command** gives a command `grep -E` understands: `\d`, `(?:…)`, named groups and lazy repeats are translated.
+
+**Tests**: three new suites (29 PuTTY setting scenarios, 14 port forwarding scenarios, 10 for settings, tools and menus).
+
 ## DVSynq AI 1.1.36 · Mac edition
 
 Brings the Mac edition level with DVSynq 1.1.36 for Windows (dheer629/DVSynq c6e6459).

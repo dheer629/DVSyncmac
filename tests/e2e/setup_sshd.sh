@@ -17,6 +17,8 @@ PermitRootLogin no
 AllowTcpForwarding yes
 GatewayPorts no
 UsePAM yes
+AcceptEnv LANG LC_* DVS_*
+X11Forwarding yes
 AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/e2e/ppk_keys
 PidFile /run/sshd_2222.pid
 Subsystem sftp internal-sftp
@@ -25,6 +27,32 @@ sed -e 's/^Port 2222/Port 2223/' -e 's/^AllowTcpForwarding yes/AllowTcpForwardin
   /etc/ssh/e2e/sshd_2222.conf > /etc/ssh/e2e/sshd_2223.conf
 sed -e 's/^Port 2222/Port 2224/' -e 's#/run/sshd_2222.pid#/run/sshd_2224.pid#' -e '/^Subsystem sftp/d' \
   /etc/ssh/e2e/sshd_2222.conf > /etc/ssh/e2e/sshd_2224.conf
+sed -e 's/^Port 2222/Port 2225/' -e 's#/run/sshd_2222.pid#/run/sshd_2225.pid#' -e 's/^PasswordAuthentication yes/PasswordAuthentication no/' \
+  -e 's/^KbdInteractiveAuthentication yes/KbdInteractiveAuthentication no/' /etc/ssh/e2e/sshd_2222.conf > /etc/ssh/e2e/sshd_2225.conf
+echo 'AuthenticationMethods publickey' >> /etc/ssh/e2e/sshd_2225.conf
+echo 'AllowUsers ec2-user' >> /etc/ssh/e2e/sshd_2225.conf
+id ec2-user >/dev/null 2>&1 || useradd -m -s /bin/bash ec2-user
+passwd -l ec2-user >/dev/null 2>&1 || true
+usermod -p '*' ec2-user 2>/dev/null || true          # no password at all, but not "locked" for key logins
+C=/etc/ssh/e2e/client
+rm -rf "$C"; mkdir -p "$C" /home/ec2-user/.ssh
+ssh-keygen -q -t rsa -b 2048 -m PEM -N '' -C ec2-keypair -f "$C/ec2-keypair.pem"      # what the EC2 console downloads
+mv "$C/ec2-keypair.pem.pub" "$C/ec2-keypair.pub"
+cat "$C/ec2-keypair.pub" > /home/ec2-user/.ssh/authorized_keys
+if command -v puttygen >/dev/null; then                    # the same kinds of key PuTTYgen makes on Windows
+  printf 'Ec2-Passphr4se\n' > "$C/.pass"
+  puttygen -q -t ed25519 -C ec2-ed25519 -o "$C/ec2-ed25519.ppk" --new-passphrase /dev/null
+  puttygen -q -t rsa -b 2048 -C ec2-rsa-v2 -o "$C/ec2-rsa-v2.ppk" --ppk-param version=2 --new-passphrase /dev/null
+  puttygen -q -t ecdsa -b 256 -C ec2-ecdsa -o "$C/ec2-ecdsa.ppk" --new-passphrase /dev/null
+  puttygen -q -t ed25519 -C ec2-protected -o "$C/ec2-protected.ppk" --new-passphrase "$C/.pass"
+  puttygen "$C/ec2-keypair.pem" -O private -o "$C/ec2-keypair.ppk" --new-passphrase /dev/null    # EC2 .pem converted
+  for k in ec2-ed25519 ec2-rsa-v2 ec2-ecdsa; do puttygen "$C/$k.ppk" -L >> /home/ec2-user/.ssh/authorized_keys; done
+  puttygen "$C/ec2-protected.ppk" -L --old-passphrase "$C/.pass" >> /home/ec2-user/.ssh/authorized_keys
+fi
+chown -R ec2-user:ec2-user /home/ec2-user/.ssh; chmod 700 /home/ec2-user/.ssh; chmod 600 /home/ec2-user/.ssh/authorized_keys
+chmod 755 "$C"; chmod 644 "$C"/* "$C"/.pass 2>/dev/null || true                            # test client keys (lab only)
+# 2226: the client may choose the address of a remote forward (GatewayPorts clientspecified)
+sed -e 's/^Port 2222/Port 2226/' -e 's#/run/sshd_2222.pid#/run/sshd_2226.pid#' -e 's/^GatewayPorts no/GatewayPorts clientspecified/' /etc/ssh/e2e/sshd_2222.conf > /etc/ssh/e2e/sshd_2226.conf
 /usr/sbin/sshd -t -f /etc/ssh/e2e/sshd_2222.conf
 /usr/sbin/sshd -t -f /etc/ssh/e2e/sshd_2223.conf
 /usr/sbin/sshd -t -f /etc/ssh/e2e/sshd_2224.conf
@@ -32,6 +60,8 @@ pkill -f 'sshd -f /etc/ssh/e2e/' || true
 /usr/sbin/sshd -f /etc/ssh/e2e/sshd_2222.conf
 /usr/sbin/sshd -f /etc/ssh/e2e/sshd_2223.conf
 /usr/sbin/sshd -f /etc/ssh/e2e/sshd_2224.conf
+/usr/sbin/sshd -f /etc/ssh/e2e/sshd_2225.conf
+/usr/sbin/sshd -f /etc/ssh/e2e/sshd_2226.conf
 command -v scp >/dev/null || { echo "scp binary missing on the test host"; exit 1; }
 # real system logs available on this host + an application log
 cp /var/log/dpkg.log /home/opsuser/logs/dpkg.log 2>/dev/null || true

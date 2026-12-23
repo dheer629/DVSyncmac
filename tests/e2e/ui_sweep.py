@@ -146,6 +146,14 @@ class Sweep:
             except Exception:
                 pass
 
+    async def prompt_shown(self, tid):
+        """The page has drawn the prompt that waits on the server: from here on a user would type."""
+        t = self.core.tabs.get(tid)
+        last = t.stream.rstrip().splitlines()[-1].strip()
+        await self.pg.wait_for_function("([id, conn, last]) => { const t = S.tabs.get(id), b = t?.term.buffer.active; "
+                                        "return t && t.info.connection_id === conn && b.getLine(b.baseY + b.cursorY)?.translateToString(true).trim() === last }",
+                                        arg=[tid, t.connection_id, last], timeout=15000)
+
     async def wait_status(self, tid, status="connected", timeout=20):
         end = time.time() + timeout
         while time.time() < end:

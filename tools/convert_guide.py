@@ -35,7 +35,7 @@ FIG = {
     "1.1.27/findings": ("features", "Safe_diagnosis__local"), "handbook/evidence": ("rag", "S01_"), "1.1.23/citation": ("rag", "itation"),
     "handbook/ocr": ("npp_ocr", "S09b_"), "handbook/result": ("rag", "earch"), "1.1.23/history": ("dvsynq", "S18_"),
     "1.1.23/snippet": ("ui", "Command_builder"), "handbook/script": ("ui", "Python_script"), "1.1.23/vault": ("native", "dialog-vault"),
-    "1.1.23/mop": ("ui", "MOP_generator"), "mac/import-ppk": ("tunnels", "a_import_ppk"), "mac/ppk-login": ("tunnels", "S13_PuTTY_key"),
+    "1.1.23/mop": ("ui", "MOP_generator"), "1.1.37/ec2-ppk-connected": ("tunnels", "a_ec2_ppk_connected"), "1.1.37/import-key": ("tunnels", "S11b_import_key"), "1.1.37/key-only-advice": ("tunnels", "S11_PuTTY__ppk"), "mac/ppk-login": ("tunnels", "S13_PuTTY_key"),
     "1.1.36/company-sso-form": ("ai", "company_sso_form"), "1.1.36/company-sso-signed-in": ("ai", "company_sso_signed_in"),
     "1.1.35/find-local-ai": ("ai", "a_find_local_ai"), "1.1.35/local-ai-selected": ("ai", "b_local_ai_selected"),
     "1.1.35/custom-api": ("ai", "c_custom_api"), "1.1.34/cheatsheet-dialog": ("rag", "a_cheatsheet_dialog"), "1.1.34/cheatsheet-html": ("rag", "b_cheatsheet_html"),
@@ -114,15 +114,7 @@ macOS can ask three more questions:
 
 """
 PPK = """
-### Use a PuTTY ppk key
-
-`.ppk` keys work as they are, version 2 and 3, with or without a passphrase. You don't need to convert them in PuTTYgen.
-
-1. Open the session's settings → **SSH** → **Auth** and click **Import key…**.
-2. Choose the `.ppk`, OpenSSH or PEM file. DVSynq copies it to `~/Library/Application Support/DVSynq/keys`, readable only by you, and shows its type and fingerprint.
-3. Set **Method** to *Private key file*, then save and open the session. The passphrase is asked in the terminal. To save it, enter it under **Password or key passphrase** and tick *save the password*.
-
-To use one key for many sessions, import it once in **Tools → DVSynq Vault** and select that identity in each session.
+### If a key is not accepted
 
 | Message in the terminal | What to do |
 |---|---|
@@ -130,11 +122,8 @@ To use one key for many sessions, import it once in **Tools → DVSynq Vault** a
 | wrong passphrase for the private key | Type it again. Return on an empty line skips the key when the method is *Auto* |
 | … did not accept the key | Add the public key to `~/.ssh/authorized_keys` on the host |
 
+To use one key for many sessions, import it once in **Tools → DVSynq Vault** and select that identity in each session.
 Key files are not part of a configuration export. Import them again on a new computer.
-
-![Import key shows the type, protection and fingerprint of the PuTTY key.](images/mac/import-ppk.png)
-
-*Figure 10d · Import key shows the type, protection and fingerprint of the PuTTY key.* [Full size](images/mac/import-ppk.png)
 
 ![The passphrase is asked in the terminal. A wrong one is reported.](images/mac/ppk-login.png)
 
@@ -142,6 +131,11 @@ Key files are not part of a configuration export. Import them again on a new com
 
 ---
 """
+CONNECTION = """- **Connection** and **Data**: keepalive (empty uses the value in Settings, 0 turns it off; Telnet sends keepalives too), automatic reconnect, Nagle, the auto-login user name, terminal type and environment variables.
+- **Terminal → Local echo**: *Auto* shows and edits the line on this Mac when a Telnet or Raw server does not echo. *On* and *Off* force it.
+- **Serial**: speed, data bits, parity, stop bits and **Flow control** (None, XON/XOFF, RTS/CTS or DSR/DTR).
+- **Tunnels**: a remote forward (`-R`) listens on the server's `localhost` unless you type another address. IPv6 addresses such as `[::1]` work for local and dynamic forwards.
+- **X11**: needs an X server such as [XQuartz](https://www.xquartz.org). The remote host gets a one-time cookie. The real one stays on this Mac."""
 s = SRC.read_text(encoding="utf-8")
 s = section(s, "## 1. Install and upgrade", "### Your first five minutes", INSTALL % {"v": VER})
 for a, b in [
@@ -189,6 +183,7 @@ for a, b in [
     ("| Check the install | `DVSynq.exe --smoke` (exit code 0 = OK) or `DVSynq.exe --selftest`. |", "| Check the install | `dvsynq --smoke` (exit code 0 = OK) or `dvsynq --selftest`. |"),
     ("Saved in the Windows-protected vault", "Saved in the vault, encrypted with the Keychain key"), ("nothing leaves the PC", "nothing leaves the Mac"),
     ("key file (OpenSSH/PEM · convert `.ppk` with PuTTYgen)", "key file (OpenSSH, PEM or [PuTTY `.ppk`](#use-a-putty-ppk-key))"),
+    ("- **Connection** and **Data**: keepalive, automatic reconnect, Nagle, the auto-login user name, terminal type and environment variables.", CONNECTION),
     ("\n## 4. ", PPK + "\n## 4. "),
     ("protected with Windows DPAPI", "encrypted with a key kept in the macOS Keychain"), ("encrypted with Windows DPAPI", "encrypted with a key kept in the macOS Keychain"), ("with DPAPI", "with a key in the macOS Keychain"), ("Windows-protected", "Keychain-protected"),
     ("locate the Windows downloads", "locate the Mac downloads"), ("Run `dvsynq version` in a new console. Confirm 1.1.29.", f"Run `dvsynq version` in Terminal. Confirm {VER}."),

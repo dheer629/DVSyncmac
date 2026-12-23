@@ -17,6 +17,11 @@ class _Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    def __init__(self, addr, handler):
+        if ":" in addr[0]:                                   # -L / -D on an IPv6 address, such as ::1
+            self.address_family = socket.AF_INET6
+        super().__init__(addr, handler)
+
     def server_bind(self):
         from .nettools import IS_MAC, port_answers
         if IS_MAC and self.server_address[1] and port_answers(self.server_address[1], self.server_address[0]):
@@ -25,12 +30,17 @@ class _Server(socketserver.ThreadingTCPServer):
         super().server_bind()
 
 
+def _h(host: str) -> str:
+    return f"[{host}]" if ":" in host else host
+
+
 class Tunnel:
     def __init__(self, spec: dict, client=None, owner: str = "", store=None):
         self.spec = dict(spec)
         self.id = spec.get("id") or uuid.uuid4().hex[:8]
         self.type = (spec.get("type") or "L").upper()[0]
-        self.listen_host = spec.get("listen_host") or ("127.0.0.1" if self.type != "R" else "")
+        self.listen_host = spec.get("listen_host") or ("127.0.0.1" if self.type != "R" else "localhost")      # "" would ask the server for every address
+        self.listen_host = str(self.listen_host).strip().strip("[]")          # PuTTY and ssh write IPv6 as [::1]
         self.listen_port = int(spec.get("listen_port") or 0)
         self.dest_host = spec.get("dest_host") or "127.0.0.1"
         self.dest_port = int(spec.get("dest_port") or 0)
@@ -53,8 +63,8 @@ class Tunnel:
 
     def describe(self) -> str:
         if self.type == "D":
-            return f"-D {self.listen_host}:{self.listen_port} (SOCKS5)"
-        return f"-{self.type} {self.listen_host}:{self.listen_port} -> {self.dest_host}:{self.dest_port}"
+            return f"-D {_h(self.listen_host)}:{self.listen_port} (SOCKS5)"
+        return f"-{self.type} {_h(self.listen_host)}:{self.listen_port} -> {_h(self.dest_host)}:{self.dest_port}"
 
     # ------------------------------------------------------------------
     def start(self) -> None:

@@ -141,3 +141,61 @@ def test_scp_listing_runs_on_this_system(tmp_path):
         exec = staticmethod(lambda c, t=30: run_local(c, t))
     e = scp.listdir(T, str(tmp_path))["entries"]
     assert [(x["name"], x["size"], x["mtime"]) for x in e] == [("a b.txt", 5, 1700000000.0)]
+
+
+def test_local_line_editing_for_servers_that_do_not_echo():
+    """Raw and Telnet without server echo: the line is edited here and sent whole."""
+    from types import SimpleNamespace as N
+    from dvsynq.terminal_mgr import TabManager
+    shown = []
+    tab = N(session={"protocol": "raw", "local_echo": ""}, transport=N(server_echo=False), line_buf="", ingest=lambda b: shown.append(b.decode()))
+    ed = lambda d: TabManager._local_edit(None, tab, d)          # noqa: E731
+    assert ed("helq\x7f") == "" and ed("lo\r") == "hello\r\n" and "".join(shown) == "helq\b \blo\r\n"
+    assert ed("ab\x03") == "ab\x03" and ed("x\x15ok\r") == "ok\r\n"
+    tab.session["local_echo"] = "off"
+    assert ed("a\r") == "a\r\n"
+    tab.session["protocol"], tab.transport.server_echo = "telnet", True
+    assert ed("a\r") == "a\r"
+
+
+def test_x11_cookie_is_replaced_and_a_wrong_one_refused(tmp_path, monkeypatch):
+    import pytest
+    from dvsynq import transports as tr
+    f = lambda b: len(b).to_bytes(2, "big") + b                   # noqa: E731
+    real, fake = os.urandom(16), os.urandom(16)
+    (tmp_path / "xa").write_bytes(b"\x01\x00" + f(b"mac") + f(b"3") + f(b"MIT-MAGIC-COOKIE-1") + f(b"z" * 16) + b"\x01\x00" + f(b"mac") + f(b"0") + f(b"MIT-MAGIC-COOKIE-1") + f(real))
+    monkeypatch.setenv("XAUTHORITY", str(tmp_path / "xa"))
+    assert tr._x11_cookie("0") == real and tr._x11_cookie("9") == b""
+
+    class C:
+        def __init__(self, b):
+            self.b = b
+
+        def recv(self, n):
+            r, self.b = self.b[:min(n, 5)], self.b[min(n, 5):]
+            return r
+    hello = b"l\0\x0b\0\0\0\x12\0\x10\0\0\0" + b"MIT-MAGIC-COOKIE-1\0\0" + fake
+    assert tr._x11_login(C(hello), fake, real) == hello.replace(fake, real)
+    assert tr._x11_login(C(hello), fake, b"") == b"l\0\x0b\0\0\0\0\0\0\0\0\0"
+    with pytest.raises(ValueError):
+        tr._x11_login(C(hello), real, real)
+
+
+def test_forwards_on_ipv6_loopback():
+    import socket
+    import pytest
+    from dvsynq import importers, nettools
+    from dvsynq.tunnels import Tunnel
+    assert [t["listen_host"] for t in importers._putty_forwards("6L8080=web:80,L[::1]:8081=web:80,L8082=web:80")] == ["::1", "::1", "127.0.0.1"]
+    try:
+        socket.create_server(("::1", 0), family=socket.AF_INET6).close()
+    except OSError:
+        pytest.skip("no IPv6 on this machine")
+
+    class Client:
+        get_transport = staticmethod(lambda: None)
+    t = Tunnel({"type": "D", "listen_host": "[::1]", "listen_port": 0}, client=Client(), owner="tab")
+    t.start()
+    assert t.running and nettools.port_answers(t.listen_port, "::1") and not nettools.local_port_free(t.listen_port, "::1")
+    t.stop()
+    assert nettools.local_port_free(t.listen_port, "::1")

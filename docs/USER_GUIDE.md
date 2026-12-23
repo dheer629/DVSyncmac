@@ -1,6 +1,6 @@
 # DVSynq AI · Mac user guide
 
-**Version 1.1.36** &nbsp; [Feature gallery: every scenario with screenshots](GALLERY.md) · [PDF for printing](https://github.com/dheer629/DVSyncmac/raw/refs/heads/main/docs/releases/DVSynq-Mac-User-Guide-1.1.36.pdf) · [Searchable offline ZIP](https://github.com/dheer629/DVSyncmac/raw/refs/heads/main/docs/releases/DVSynq-Mac-User-Guide-1.1.36.zip) · [Screenshot index](SCREENSHOTS.md) · [Mac release](https://github.com/dheer629/DVSyncmac/releases/latest) · [Repository](../README.md)
+**Version 1.1.37** &nbsp; [Feature gallery: every scenario with screenshots](GALLERY.md) · [PDF for printing](https://github.com/dheer629/DVSyncmac/raw/refs/heads/main/docs/releases/DVSynq-Mac-User-Guide-1.1.37.pdf) · [Searchable offline ZIP](https://github.com/dheer629/DVSyncmac/raw/refs/heads/main/docs/releases/DVSynq-Mac-User-Guide-1.1.37.zip) · [Screenshot index](SCREENSHOTS.md) · [Mac release](https://github.com/dheer629/DVSyncmac/releases/latest) · [Repository](../README.md)
 
 Open a local shell, manage remote sessions and investigate incidents from one workspace. AI is optional. For an offline copy, extract the ZIP and open **START-HERE.html**.
 
@@ -19,7 +19,7 @@ Select a chapter or a section. Screenshots come from the Mac test run and use la
 |---|---|
 | 1. [Install and upgrade](#1-install-and-upgrade) | [Your first five minutes](#your-first-five-minutes) |
 | 2. [Navigate the window](#2-navigate-the-window) | [Find sessions in the tree](#find-sessions-in-the-tree) · [Choose the right panel](#choose-the-right-panel) · [Set up the quick-access toolbar](#set-up-the-quick-access-toolbar) |
-| 3. [Connect and import sessions](#3-connect-and-import-sessions) | [Import](#import) · [Back up settings](#back-up-settings) · [Restore on another Mac or PC](#restore-on-another-mac-or-pc) · [Configure a connection](#configure-a-connection) |
+| 3. [Connect and import sessions](#3-connect-and-import-sessions) | [Keys for cloud servers such as AWS EC2](#keys-for-cloud-servers-such-as-aws-ec2) · [Import](#import) · [Back up settings](#back-up-settings) · [Restore on another Mac or PC](#restore-on-another-mac-or-pc) · [Configure a connection](#configure-a-connection) |
 | 4. [Work with terminal tabs](#4-work-with-terminal-tabs) | [Current terminal, recipients and new output](#current-terminal-recipients-and-new-output) · [Record and review session logs](#record-and-review-session-logs) · [Identify and select targets](#identify-and-select-targets) · [Send or collect a command](#send-or-collect-a-command) · [Compare two sites](#compare-two-sites) · [Read and format terminal output](#read-and-format-terminal-output) · [Read a terminal snapshot](#read-a-terminal-snapshot) · [Find a line in scrollback](#find-a-line-in-scrollback) |
 | 5. [Find and replace text](#5-find-and-replace-text) | [Filter, bookmark and transform](#filter-bookmark-and-transform) · [Test a regular expression](#test-a-regular-expression) · [Clean text in the workbench](#clean-text-in-the-workbench) · [Inspect token claims locally](#inspect-token-claims-locally) · [Inspect differences](#inspect-differences) |
 | 6. [Transfer files](#6-transfer-files) | [Check an upload](#check-an-upload) · [Check the queue and protocol](#check-the-queue-and-protocol) · [Edit a remote text file](#edit-a-remote-text-file) |
@@ -46,13 +46,13 @@ Select a chapter or a section. Screenshots come from the Mac test run and use la
 
 | Your Mac | File |
 |---|---|
-| Apple silicon (M1 and later) | `DVSynq-1.1.36-AppleSilicon.dmg` |
-| Intel | `DVSynq-1.1.36-Intel.dmg` |
+| Apple silicon (M1 and later) | `DVSynq-1.1.37-AppleSilicon.dmg` |
+| Intel | `DVSynq-1.1.37-Intel.dmg` |
 
 1. Download the file and `SHA256SUMS.txt` from the [release page](https://github.com/dheer629/DVSyncmac/releases/latest) and compare the hash:
 
 ```bash
-shasum -a 256 ~/Downloads/DVSynq-1.1.36-AppleSilicon.dmg
+shasum -a 256 ~/Downloads/DVSynq-1.1.37-AppleSilicon.dmg
 ```
 
 2. Open the DMG and drag **DVSynq** to **Applications**.
@@ -72,9 +72,9 @@ macOS can ask three more questions:
 
 **Moving from Windows.** On the PC choose **File → Export configuration**, tick *Include saved passwords and API keys* and set a passphrase. On the Mac choose **File → Import sessions / restore configuration** and pick that file.
 
-![First start from Applications.](images/1.1.36/guide/brand.jpg)
+![First start from Applications.](images/1.1.37/guide/brand.jpg)
 
-*Figure 01 · First start from Applications.* [Full size](images/1.1.36/guide/brand.jpg)
+*Figure 01 · First start from Applications.* [Full size](images/1.1.37/guide/brand.jpg)
 
 [Contents](#contents) · [Next](#your-first-five-minutes)
 
@@ -96,9 +96,9 @@ echo 'service=queue status=ready'
 
 **Example names** · Substitute your own sessions, paths, context and namespace throughout. Linux commands assume a compatible remote shell. Search the keyboard guide with **⌘/**.
 
-![A connected session with the command bar below the terminal.](images/1.1.36/guide/connect.jpg)
+![A connected session with the command bar below the terminal.](images/1.1.37/guide/connect.jpg)
 
-*Figure 02 · A connected session with the command bar below the terminal.* [Full size](images/1.1.36/guide/connect.jpg)
+*Figure 02 · A connected session with the command bar below the terminal.* [Full size](images/1.1.37/guide/connect.jpg)
 
 [Previous](#1-install-and-upgrade) · [Contents](#contents) · [Next](#2-navigate-the-window)
 
@@ -121,9 +121,9 @@ Start in **Connect** on the left. Double-click a session to open a terminal in t
 
 The most used commands are also in the macOS menu bar at the top of the screen. In an open menu, use the arrow keys, Return to select and Esc to close. **⌥⌘T** switches the quick-access toolbar on or off.
 
-![Search actions, sessions and themes from the command palette.](images/1.1.36/guide/palette.jpg)
+![Search actions, sessions and themes from the command palette.](images/1.1.37/guide/palette.jpg)
 
-*Figure 03 · Search actions, sessions and themes from the command palette.* [Full size](images/1.1.36/guide/palette.jpg)
+*Figure 03 · Search actions, sessions and themes from the command palette.* [Full size](images/1.1.37/guide/palette.jpg)
 
 [Previous](#your-first-five-minutes) · [Contents](#contents) · [Next](#choose-the-right-panel)
 
@@ -139,21 +139,21 @@ The **Connect** panel lists your saved sessions by folder. Every folder starts c
 - **View → Always show host/IP in the session tree** shows every address permanently.
 - **View → Command bar (bottom)** hides the command bar so the terminal uses the full height. Turning on Multi-tab (**⇧⌘B**) shows it again, because sending to several tabs needs it.
 
-![The session tree starts with every folder collapsed.](images/1.1.36/guide/tree-collapsed.jpg)
+![The session tree starts with every folder collapsed.](images/1.1.37/guide/tree-collapsed.jpg)
 
-*Figure 03a · The session tree starts with every folder collapsed.* [Full size](images/1.1.36/guide/tree-collapsed.jpg)
+*Figure 03a · The session tree starts with every folder collapsed.* [Full size](images/1.1.37/guide/tree-collapsed.jpg)
 
-![Hover a session to see its host, user, proxy and the session that provides it, tunnels and open tabs.](images/1.1.36/guide/tree-hover.jpg)
+![Hover a session to see its host, user, proxy and the session that provides it, tunnels and open tabs.](images/1.1.37/guide/tree-hover.jpg)
 
-*Figure 03b · Hover a session to see its host, user, proxy and the session that provides it, tunnels and open tabs.* [Full size](images/1.1.36/guide/tree-hover.jpg)
+*Figure 03b · Hover a session to see its host, user, proxy and the session that provides it, tunnels and open tabs.* [Full size](images/1.1.37/guide/tree-hover.jpg)
 
-![Right-click empty space for Expand all folders and Collapse all folders.](images/1.1.36/guide/tree-menu.jpg)
+![Right-click empty space for Expand all folders and Collapse all folders.](images/1.1.37/guide/tree-menu.jpg)
 
-*Figure 03c · Right-click empty space for Expand all folders and Collapse all folders.* [Full size](images/1.1.36/guide/tree-menu.jpg)
+*Figure 03c · Right-click empty space for Expand all folders and Collapse all folders.* [Full size](images/1.1.37/guide/tree-menu.jpg)
 
-![View menu: Always show host/IP, Command bar and the minimal view.](images/1.1.36/guide/view-menu.jpg)
+![View menu: Always show host/IP, Command bar and the minimal view.](images/1.1.37/guide/view-menu.jpg)
 
-*Figure 03d · View menu: Always show host/IP, Command bar and the minimal view.* [Full size](images/1.1.36/guide/view-menu.jpg)
+*Figure 03d · View menu: Always show host/IP, Command bar and the minimal view.* [Full size](images/1.1.37/guide/view-menu.jpg)
 
 [Previous](#2-navigate-the-window) · [Contents](#contents) · [Next](#choose-the-right-panel)
 
@@ -176,9 +176,9 @@ The **Connect** panel lists your saved sessions by folder. Every folder starts c
 
 Select the logo for **About** to find the current executable, CLI, configuration and database paths. This helps distinguish an installed copy from a portable one.
 
-![The session tree, active terminal and Brain panel share one window.](images/1.1.36/guide/home.jpg)
+![The session tree, active terminal and Brain panel share one window.](images/1.1.37/guide/home.jpg)
 
-*Figure 04 · The session tree, active terminal and Brain panel share one window.* [Full size](images/1.1.36/guide/home.jpg)
+*Figure 04 · The session tree, active terminal and Brain panel share one window.* [Full size](images/1.1.37/guide/home.jpg)
 
 [Previous](#2-navigate-the-window) · [Contents](#contents) · [Next](#set-up-the-quick-access-toolbar)
 
@@ -192,9 +192,9 @@ Select the logo for **About** to find the current executable, CLI, configuration
 
 **Three different resets** · ⌘0 resets zoom. The formatting reset clears terminal styling. Reset view changes panel placement. None of these actions should be used to clear a shell or its history.
 
-![The quick-access toolbar and Brain panel in the guide lab.](images/1.1.36/guide/toolbar.jpg)
+![The quick-access toolbar and Brain panel in the guide lab.](images/1.1.37/guide/toolbar.jpg)
 
-*Figure 05 · The quick-access toolbar and Brain panel in the guide lab.* [Full size](images/1.1.36/guide/toolbar.jpg)
+*Figure 05 · The quick-access toolbar and Brain panel in the guide lab.* [Full size](images/1.1.37/guide/toolbar.jpg)
 
 [Previous](#choose-the-right-panel) · [Contents](#contents) · [Next](#3-connect-and-import-sessions)
 
@@ -205,7 +205,7 @@ Select the logo for **About** to find the current executable, CLI, configuration
 **New session:** `+` in the Connect panel or **⌘N**. Use `/` in *Folder* for nesting, e.g. `PROD/ALPHA`.
 
 - **General:** name, folder, protocol (SSH, Telnet, Raw, Serial, local shell, RDP, VNC), host, port, username, colour, notes.
-- **Credentials:** auth (auto / password / key / agent), key file (OpenSSH, PEM or [PuTTY `.ppk`](#use-a-putty-ppk-key)), *save password* (encrypted, key in the macOS Keychain), vault identity, jump host (another saved SSH session).
+- **Credentials:** auth (auto / password / key / agent), key file (PuTTY `.ppk`, OpenSSH or `.pem`, used as they are; **Import key…** copies one in, see [Keys for cloud servers](#keys-for-cloud-servers-such-as-aws-ec2)), *save password* (encrypted, key in the macOS Keychain), vault identity, jump host (another saved SSH session).
 - **Advanced:** logon actions (SecureCRT-style expect/send pairs), startup commands (one per line), SSH tunnels started with the session, X11 forwarding, agent forwarding, auto-reconnect, keep-alive, session logging, keyword highlighting, terminal type, encoding, environment.
 
 Double-click a session to connect · logon actions and startup commands run, and the tab turns green.
@@ -217,11 +217,46 @@ Right-click a session to choose Connect, Edit, Duplicate, Delete, Move to folder
 Type `user@host:port` in the toolbar box (**⌘T**) and press Enter. Other protocols: `telnet://host:23`, `raw://host:7000`,
 `serial:///dev/cu.usbserial-1410@115200`, `local://`. Tick **save** to keep it as a session. Without a saved password you are prompted (never echoed).
 
-![Create a named session and choose its connection settings.](images/1.1.36/guide/session.jpg)
+![Create a named session and choose its connection settings.](images/1.1.37/guide/session.jpg)
 
-*Figure 06 · Create a named session and choose its connection settings.* [Full size](images/1.1.36/guide/session.jpg)
+*Figure 06 · Create a named session and choose its connection settings.* [Full size](images/1.1.37/guide/session.jpg)
 
-[Previous](#set-up-the-quick-access-toolbar) · [Contents](#contents) · [Next](#import)
+[Previous](#set-up-the-quick-access-toolbar) · [Contents](#contents) · [Next](#keys-for-cloud-servers-such-as-aws-ec2)
+
+---
+
+### Keys for cloud servers such as AWS EC2
+
+Cloud servers usually accept **only keys**, no passwords. DVSynq reads every common private key file directly, no conversion needed:
+
+| Key file | Made by |
+|---|---|
+| `.pem` | The key pair you download when you create an AWS EC2 instance (or from other clouds) |
+| `.ppk` version 3 and version 2 | PuTTYgen, including keys protected with a passphrase |
+| OpenSSH (`id_ed25519`, `id_rsa`, `id_ecdsa`) | `ssh-keygen` |
+
+RSA, Ed25519 and ECDSA keys are supported.
+
+1. **New session:** Host name = the instance's public DNS name or IP, port 22.
+2. **Connection → Data → Auto-login username:** the image's user: `ec2-user` (Amazon Linux, RHEL), `ubuntu` (Ubuntu), `admin` (Debian), `centos` or `rocky`.
+3. **Connection → SSH → Auth → Import key…:** choose the `.pem` or `.ppk`. DVSynq copies it to its data folder (`~/Library/Application Support/DVSynq/keys`), fills in the path, sets the method to use the key and shows the key type and fingerprint. You can also type the path of a key that stays where it is.
+4. **Open.** A key with a passphrase asks for it in the terminal (*Passphrase for the private key:*); tick *save the password* to keep it encrypted.
+
+PuTTY and SuperPuTTY sessions that point to a `.ppk` (PuTTY's *Auth → Private key file*) keep that key when you import them, and connect straight away. If a server accepts only keys and none is set, DVSynq says so instead of asking for a password. If the key is refused, check the user name and that it is the key pair the instance was launched with.
+
+![An imported PuTTY session with an Ed25519 .ppk key, connected as ec2-user to a key-only server.](images/1.1.37/guide/ec2-ppk-connected.jpg)
+
+*Figure 06a · An imported PuTTY session with an Ed25519 .ppk key, connected as ec2-user to a key-only server.* [Full size](images/1.1.37/guide/ec2-ppk-connected.jpg)
+
+![Import key… copies the EC2 .pem into DVSynq and fills in the path.](images/1.1.37/guide/import-key.jpg)
+
+*Figure 06b · Import key… copies the EC2 .pem into DVSynq and fills in the path.* [Full size](images/1.1.37/guide/import-key.jpg)
+
+![Key-only server and no key set: DVSynq explains what to set instead of asking for a password.](images/1.1.37/guide/key-only-advice.jpg)
+
+*Figure 06c · Key-only server and no key set: DVSynq explains what to set instead of asking for a password.* [Full size](images/1.1.37/guide/key-only-advice.jpg)
+
+[Previous](#3-connect-and-import-sessions) · [Contents](#contents) · [Next](#import)
 
 ---
 
@@ -236,11 +271,11 @@ File → **Import sessions / restore configuration**. Sources:
 > **Try it**
 > Save two lab hosts in the same folder. Open each and run `hostname` to verify the tab labels. Use SSH for sensitive work. Telnet traffic is unencrypted.
 
-![Import a session list or restore a DVSynq backup. Review imported startup actions before connecting.](images/1.1.36/guide/import.jpg)
+![Import a session list or restore a DVSynq backup. Review imported startup actions before connecting.](images/1.1.37/guide/import.jpg)
 
-*Figure 07 · Import a session list or restore a DVSynq backup. Review imported startup actions before connecting.* [Full size](images/1.1.36/guide/import.jpg)
+*Figure 07 · Import a session list or restore a DVSynq backup. Review imported startup actions before connecting.* [Full size](images/1.1.37/guide/import.jpg)
 
-[Previous](#3-connect-and-import-sessions) · [Contents](#contents) · [Next](#back-up-settings)
+[Previous](#keys-for-cloud-servers-such-as-aws-ec2) · [Contents](#contents) · [Next](#back-up-settings)
 
 ---
 
@@ -265,9 +300,9 @@ The dialog then shows its path and has an **Open folder** button.
 > **Try it**
 > Export a sessions-only file for a teammate. Inspect it for internal hostnames, usernames and logon actions before sharing.
 
-![Export options let you control which settings travel with the backup.](images/1.1.36/guide/export.jpg)
+![Export options let you control which settings travel with the backup.](images/1.1.37/guide/export.jpg)
 
-*Figure 08 · Export options let you control which settings travel with the backup.* [Full size](images/1.1.36/guide/export.jpg)
+*Figure 08 · Export options let you control which settings travel with the backup.* [Full size](images/1.1.37/guide/export.jpg)
 
 [Previous](#import) · [Contents](#contents) · [Next](#restore-on-another-mac-or-pc)
 
@@ -295,9 +330,9 @@ dvsynq config --import ~/Backup/dvsynq-config.json --skip-secrets
 > **Try it**
 > Start with Merge and skip secrets. Open one restored connection and confirm the folder, username, key path and proxy. Keep a separate protected backup before using Replace.
 
-![Choose the import mode and review the affected sessions.](images/1.1.36/guide/restore.jpg)
+![Choose the import mode and review the affected sessions.](images/1.1.37/guide/restore.jpg)
 
-*Figure 09 · Choose the import mode and review the affected sessions.* [Full size](images/1.1.36/guide/restore.jpg)
+*Figure 09 · Choose the import mode and review the affected sessions.* [Full size](images/1.1.37/guide/restore.jpg)
 
 [Previous](#back-up-settings) · [Contents](#contents) · [Next](#configure-a-connection)
 
@@ -330,38 +365,34 @@ Other pages worth knowing:
 - **Window**: fixed **Columns** and **Rows** (0 × 0 fits the tab), **Lines of scrollback** with a **Max** button (1,000,000), and the tab title. The global default is 100,000 lines.
 - **Appearance** and **Colours**: font, size, cursor and colour scheme for this session only.
 - **Keyboard** and **Bell**: Backspace sends Control-? (PuTTY's default) or Control-H; the bell can be silent, visual or a beep.
-- **Connection** and **Data**: keepalive, automatic reconnect, Nagle, the auto-login user name, terminal type and environment variables.
+- **Connection** and **Data**: keepalive (empty uses the value in Settings, 0 turns it off; Telnet sends keepalives too), automatic reconnect, Nagle, the auto-login user name, terminal type and environment variables.
+- **Terminal → Local echo**: *Auto* shows and edits the line on this Mac when a Telnet or Raw server does not echo. *On* and *Off* force it.
+- **Serial**: speed, data bits, parity, stop bits and **Flow control** (None, XON/XOFF, RTS/CTS or DSR/DTR).
+- **Tunnels**: a remote forward (`-R`) listens on the server's `localhost` unless you type another address. IPv6 addresses such as `[::1]` work for local and dynamic forwards.
+- **X11**: needs an X server such as [XQuartz](https://www.xquartz.org). The remote host gets a one-time cookie. The real one stays on this Mac.
 - **SSH → Kex & Cipher** and **Host keys** list the algorithms DVSynq negotiates, in order of preference.
 
-![Change Settings, Session page: host, connection type, the Saved Sessions list with Load / Save / Delete, and close-on-exit.](images/1.1.36/guide/settings-session.jpg)
+![Change Settings, Session page: host, connection type, the Saved Sessions list with Load / Save / Delete, and close-on-exit.](images/1.1.37/guide/settings-session.jpg)
 
-*Figure 10 · Change Settings, Session page: host, connection type, the Saved Sessions list with Load / Save / Delete, and close-on-exit.* [Full size](images/1.1.36/guide/settings-session.jpg)
+*Figure 10 · Change Settings, Session page: host, connection type, the Saved Sessions list with Load / Save / Delete, and close-on-exit.* [Full size](images/1.1.37/guide/settings-session.jpg)
 
-![A saved session's settings: filter the Saved Sessions list, then Load, Save, Delete or Open.](images/1.1.36/guide/settings-saved-sessions.jpg)
+![A saved session's settings: filter the Saved Sessions list, then Load, Save, Delete or Open.](images/1.1.37/guide/settings-saved-sessions.jpg)
 
-*Figure 10a · A saved session's settings: filter the Saved Sessions list, then Load, Save, Delete or Open.* [Full size](images/1.1.36/guide/settings-saved-sessions.jpg)
+*Figure 10a · A saved session's settings: filter the Saved Sessions list, then Load, Save, Delete or Open.* [Full size](images/1.1.37/guide/settings-saved-sessions.jpg)
 
-![Window page: fixed columns and rows, scrollback with a Max button, and the tab title.](images/1.1.36/guide/settings-window.jpg)
+![Window page: fixed columns and rows, scrollback with a Max button, and the tab title.](images/1.1.37/guide/settings-window.jpg)
 
-*Figure 10b · Window page: fixed columns and rows, scrollback with a Max button, and the tab title.* [Full size](images/1.1.36/guide/settings-window.jpg)
+*Figure 10b · Window page: fixed columns and rows, scrollback with a Max button, and the tab title.* [Full size](images/1.1.37/guide/settings-window.jpg)
 
-![Appearance page: font, size and cursor for this session.](images/1.1.36/guide/settings-appearance.jpg)
+![Appearance page: font, size and cursor for this session.](images/1.1.37/guide/settings-appearance.jpg)
 
-*Figure 10c · Appearance page: font, size and cursor for this session.* [Full size](images/1.1.36/guide/settings-appearance.jpg)
+*Figure 10c · Appearance page: font, size and cursor for this session.* [Full size](images/1.1.37/guide/settings-appearance.jpg)
 
 [Previous](#restore-on-another-mac-or-pc) · [Contents](#contents) · [Next](#4-work-with-terminal-tabs)
 
 ---
 
-### Use a PuTTY ppk key
-
-`.ppk` keys work as they are, version 2 and 3, with or without a passphrase. You don't need to convert them in PuTTYgen.
-
-1. Open the session's settings → **SSH** → **Auth** and click **Import key…**.
-2. Choose the `.ppk`, OpenSSH or PEM file. DVSynq copies it to `~/Library/Application Support/DVSynq/keys`, readable only by you, and shows its type and fingerprint.
-3. Set **Method** to *Private key file*, then save and open the session. The passphrase is asked in the terminal. To save it, enter it under **Password or key passphrase** and tick *save the password*.
-
-To use one key for many sessions, import it once in **Tools → DVSynq Vault** and select that identity in each session.
+### If a key is not accepted
 
 | Message in the terminal | What to do |
 |---|---|
@@ -369,15 +400,12 @@ To use one key for many sessions, import it once in **Tools → DVSynq Vault** a
 | wrong passphrase for the private key | Type it again. Return on an empty line skips the key when the method is *Auto* |
 | … did not accept the key | Add the public key to `~/.ssh/authorized_keys` on the host |
 
+To use one key for many sessions, import it once in **Tools → DVSynq Vault** and select that identity in each session.
 Key files are not part of a configuration export. Import them again on a new computer.
 
-![Import key shows the type, protection and fingerprint of the PuTTY key.](images/1.1.36/guide/mac-import-ppk.jpg)
+![The passphrase is asked in the terminal. A wrong one is reported.](images/1.1.37/guide/mac-ppk-login.jpg)
 
-*Figure 10d · Import key shows the type, protection and fingerprint of the PuTTY key.* [Full size](images/1.1.36/guide/mac-import-ppk.jpg)
-
-![The passphrase is asked in the terminal. A wrong one is reported.](images/1.1.36/guide/mac-ppk-login.jpg)
-
-*Figure 10e · The passphrase is asked in the terminal. A wrong one is reported.* [Full size](images/1.1.36/guide/mac-ppk-login.jpg)
+*Figure 10e · The passphrase is asked in the terminal. A wrong one is reported.* [Full size](images/1.1.37/guide/mac-ppk-login.jpg)
 
 ---
 
@@ -385,7 +413,7 @@ Key files are not part of a configuration export. Import them again on a new com
 
 ### Current terminal, recipients and new output
 
-![Split view showing Billing as the current terminal and Gateway selected for commands](images/1.1.36/guide/terminal-focus.jpg)
+![Split view showing Billing as the current terminal and Gateway selected for commands](images/1.1.37/guide/terminal-focus.jpg)
 
 The screenshot uses three local lab shells. **Current** marks Billing. **New** means Gateway received output since you last viewed it. A check mark on Gateway selects it for group actions. These states are independent.
 
@@ -404,9 +432,9 @@ The screenshot uses three local lab shells. **Current** marks Billing. **New** m
 
 **Scrollback** keeps 100,000 lines per tab by default (Settings → Scrollback lines, or **Max** for 1,000,000). A tab that is fully filled at 1,000,000 lines can use several hundred MB of memory. The last line always stays above the command bar, and the view follows new output unless you scroll up. Hide the command bar with **View → Command bar (bottom)** for a full-height terminal.
 
-![Command bar hidden: the terminal uses the full height. Multi-tab brings it back.](images/1.1.36/guide/cmdbar-hidden.jpg)
+![Command bar hidden: the terminal uses the full height. Multi-tab brings it back.](images/1.1.37/guide/cmdbar-hidden.jpg)
 
-*Figure 16a · Command bar hidden: the terminal uses the full height. Multi-tab brings it back.* [Full size](images/1.1.36/guide/cmdbar-hidden.jpg)
+*Figure 16a · Command bar hidden: the terminal uses the full height. Multi-tab brings it back.* [Full size](images/1.1.37/guide/cmdbar-hidden.jpg)
 
 - **Views:** tabs, grid (**⇧⌘G**), split vertical, split horizontal.
 
@@ -427,9 +455,9 @@ The screenshot uses three local lab shells. **Current** marks Billing. **New** m
 > **Try it**
 > Open two test sessions, toggle grid view and switch with ⌃Tab. Leave MultiExec off when entering a password or working at an interactive prompt.
 
-![Grid view keeps multiple shells visible at once.](images/1.1.36/guide/grid.jpg)
+![Grid view keeps multiple shells visible at once.](images/1.1.37/guide/grid.jpg)
 
-*Figure 11 · Grid view keeps multiple shells visible at once.* [Full size](images/1.1.36/guide/grid.jpg)
+*Figure 11 · Grid view keeps multiple shells visible at once.* [Full size](images/1.1.37/guide/grid.jpg)
 
 [Previous](#configure-a-connection) · [Contents](#contents) · [Next](#record-and-review-session-logs)
 
@@ -445,9 +473,9 @@ The screenshot uses three local lab shells. **Current** marks Billing. **New** m
 
 **Missing output?** Check that logging was active on the correct tab during the event. Saving current scrollback with ⌘S is a separate action.
 
-![The session log list identifies recorded sessions. Select the relevant time period before opening a log.](images/1.1.36/guide/handbook-logs.jpg)
+![The session log list identifies recorded sessions. Select the relevant time period before opening a log.](images/1.1.37/guide/handbook-logs.jpg)
 
-*Figure 12 · The session log list identifies recorded sessions. Select the relevant time period before opening a log.* [Full size](images/1.1.36/guide/handbook-logs.jpg)
+*Figure 12 · The session log list identifies recorded sessions. Select the relevant time period before opening a log.* [Full size](images/1.1.37/guide/handbook-logs.jpg)
 
 [Previous](#4-work-with-terminal-tabs) · [Contents](#contents) · [Next](#identify-and-select-targets)
 
@@ -465,9 +493,9 @@ open tabs share a colour while a free one exists, so ALPHA9, BRAVO9, CHARLIE9 an
 
 Press **⇧⌘B** and choose **None**. Select only the chips you need. Confirm the target count and hostnames. **Option-click** a chip to inspect its terminal. A focused tab and a selected broadcast target are separate states.
 
-![The selected tab group and the command target controls.](images/1.1.36/guide/group.jpg)
+![The selected tab group and the command target controls.](images/1.1.37/guide/group.jpg)
 
-*Figure 13 · The selected tab group and the command target controls.* [Full size](images/1.1.36/guide/group.jpg)
+*Figure 13 · The selected tab group and the command target controls.* [Full size](images/1.1.37/guide/group.jpg)
 
 [Previous](#record-and-review-session-logs) · [Contents](#contents) · [Next](#send-or-collect-a-command)
 
@@ -498,9 +526,9 @@ Snippets keep the original terminal connections across all lines. Switching tabs
 > **Try it**
 > Select two lab SSH tabs. Choose Collect and run `hostname`. Check for two separate results. Switch to Type and run `pwd` in the live shells. Return the target to the active tab afterwards.
 
-![Collect shows results in the Multi-run panel.](images/1.1.36/guide/compare.jpg)
+![Collect shows results in the Multi-run panel.](images/1.1.37/guide/compare.jpg)
 
-*Figure 14 · Collect shows results in the Multi-run panel.* [Full size](images/1.1.36/guide/compare.jpg)
+*Figure 14 · Collect shows results in the Multi-run panel.* [Full size](images/1.1.37/guide/compare.jpg)
 
 [Previous](#identify-and-select-targets) · [Contents](#contents) · [Next](#compare-two-sites)
 
@@ -520,9 +548,9 @@ Snippets keep the original terminal connections across all lines. Switching tabs
 
 **Optional AI question** · “Which values differ from the first host? Quote each source and flag missing results.” Review the selected output before sharing.
 
-![Compare tabs marks the lines that differ between two sessions.](images/1.1.36/guide/comparison.jpg)
+![Compare tabs marks the lines that differ between two sessions.](images/1.1.37/guide/comparison.jpg)
 
-*Figure 15 · Compare tabs marks the lines that differ between two sessions.* [Full size](images/1.1.36/guide/comparison.jpg)
+*Figure 15 · Compare tabs marks the lines that differ between two sessions.* [Full size](images/1.1.37/guide/comparison.jpg)
 
 [Previous](#send-or-collect-a-command) · [Contents](#contents) · [Next](#read-and-format-terminal-output)
 
@@ -535,9 +563,9 @@ Snippets keep the original terminal connections across all lines. Switching tabs
 3. Open **Format** for line spacing, letter spacing (tracking), colour schemes and custom text and background colours. **Auto colours** restores the session palette. Terminal colours from ANSI output stay available. Low-contrast colours may be adjusted for readability.
 4. Changes apply to earlier and incoming output, hidden tabs and new tabs. **Save default** remembers these overrides after restart. **Reset** returns to each session’s settings. Choose **Save default** after Reset to clear saved overrides.
 
-![The toolbar applies each change to every terminal, including retained scrollback.](images/1.1.36/guide/format.jpg)
+![The toolbar applies each change to every terminal, including retained scrollback.](images/1.1.37/guide/format.jpg)
 
-*Figure 16 · The toolbar applies each change to every terminal, including retained scrollback.* [Full size](images/1.1.36/guide/format.jpg)
+*Figure 16 · The toolbar applies each change to every terminal, including retained scrollback.* [Full size](images/1.1.37/guide/format.jpg)
 
 [Previous](#compare-two-sites) · [Contents](#contents) · [Next](#read-a-terminal-snapshot)
 
@@ -551,9 +579,9 @@ The live terminal uses a character grid for cursor placement. Choose a fixed-wid
 
 **Try it** · Open two tabs, run `hostname` in each and scroll up. Select Arial and 16 px. Return to the first tab and check the earlier output. Open Page view and choose **Copy text**. The clipboard receives plain text without formatting codes.
 
-![Page view shows a read-only snapshot with natural character spacing.](images/1.1.36/guide/document.jpg)
+![Page view shows a read-only snapshot with natural character spacing.](images/1.1.37/guide/document.jpg)
 
-*Figure 17 · Page view shows a read-only snapshot with natural character spacing.* [Full size](images/1.1.36/guide/document.jpg)
+*Figure 17 · Page view shows a read-only snapshot with natural character spacing.* [Full size](images/1.1.37/guide/document.jpg)
 
 [Previous](#read-and-format-terminal-output) · [Contents](#contents) · [Next](#find-a-line-in-scrollback)
 
@@ -569,9 +597,9 @@ Run the three service lines from the first exercise, then click the terminal.
 
 **If nothing matches** · Clear whole-word, case and regex options. Try a literal substring. Verify that the line is still in retained output. Search the saved log for older lines.
 
-![Find selects a match in a macOS install log. The shell input is left untouched.](images/1.1.36/guide/find.jpg)
+![Find selects a match in a macOS install log. The shell input is left untouched.](images/1.1.37/guide/find.jpg)
 
-*Figure 18 · Find selects a match in a macOS install log. The shell input is left untouched.* [Full size](images/1.1.36/guide/find.jpg)
+*Figure 18 · Find selects a match in a macOS install log. The shell input is left untouched.* [Full size](images/1.1.37/guide/find.jpg)
 
 [Previous](#read-a-terminal-snapshot) · [Contents](#contents) · [Next](#5-find-and-replace-text)
 
@@ -588,9 +616,9 @@ Run the three service lines from the first exercise, then click the terminal.
 
 **Regular expression example** · Enable Regex and find `service=(\w+) status=ready`. Replace with `$1 is healthy`. The first sample row becomes `api is healthy`. The pending worker row stays unchanged. Replacing terminal text cannot change a running service.
 
-![⌥⌘F opens an editable copy of the terminal output.](images/1.1.36/guide/replace.jpg)
+![⌥⌘F opens an editable copy of the terminal output.](images/1.1.37/guide/replace.jpg)
 
-*Figure 19 · ⌥⌘F opens an editable copy of the terminal output.* [Full size](images/1.1.36/guide/replace.jpg)
+*Figure 19 · ⌥⌘F opens an editable copy of the terminal output.* [Full size](images/1.1.37/guide/replace.jpg)
 
 [Previous](#find-a-line-in-scrollback) · [Contents](#contents) · [Next](#filter-bookmark-and-transform)
 
@@ -613,9 +641,9 @@ The toolbar above the terminals gives one-click access to the most used actions.
 > **Try it**
 > Filter for `pending` in the sample. Include context to see the neighboring services. Copy the result to the workbench and remove duplicate rows.
 
-![Filter lines keeps matching output together for review.](images/1.1.36/guide/filter.jpg)
+![Filter lines keeps matching output together for review.](images/1.1.37/guide/filter.jpg)
 
-*Figure 20 · Filter lines keeps matching output together for review.* [Full size](images/1.1.36/guide/filter.jpg)
+*Figure 20 · Filter lines keeps matching output together for review.* [Full size](images/1.1.37/guide/filter.jpg)
 
 [Previous](#5-find-and-replace-text) · [Contents](#contents) · [Next](#test-a-regular-expression)
 
@@ -634,9 +662,9 @@ Use `service=(\w+) status=(\w+)`. The first capture is the service name and the 
 
 In the editable copy, enable Regex and try `$1 → $2` as the replacement. Expect `api → ready` and `worker → pending`. If the dollar signs appear literally, check whether Regex is selected. Save under a new name.
 
-![The tester separates the pattern from the sample input so you can inspect groups before replacement.](images/1.1.36/guide/regex.jpg)
+![The tester separates the pattern from the sample input so you can inspect groups before replacement.](images/1.1.37/guide/regex.jpg)
 
-*Figure 21 · The tester separates the pattern from the sample input so you can inspect groups before replacement.* [Full size](images/1.1.36/guide/regex.jpg)
+*Figure 21 · The tester separates the pattern from the sample input so you can inspect groups before replacement.* [Full size](images/1.1.37/guide/regex.jpg)
 
 [Previous](#filter-bookmark-and-transform) · [Contents](#contents) · [Next](#clean-text-in-the-workbench)
 
@@ -650,9 +678,9 @@ In the editable copy, enable Regex and try `$1 → $2` as the replacement. Expec
 
 Other transformations include YAML formatting, Base64, time conversion and extracting IPs, pods or errors. Decoding makes data readable and can expose sensitive values.
 
-![The workbench presents text transformations alongside the editable document.](images/1.1.36/guide/text.jpg)
+![The workbench presents text transformations alongside the editable document.](images/1.1.37/guide/text.jpg)
 
-*Figure 22 · The workbench presents text transformations alongside the editable document.* [Full size](images/1.1.36/guide/text.jpg)
+*Figure 22 · The workbench presents text transformations alongside the editable document.* [Full size](images/1.1.37/guide/text.jpg)
 
 [Previous](#test-a-regular-expression) · [Contents](#contents) · [Next](#inspect-token-claims-locally)
 
@@ -670,9 +698,9 @@ Choose the JWT tool from **Tools**. Use an expired training token without real c
 
 **Trust boundary** · Decoding alone does not establish authenticity. The illustrated token has a deliberately invalid signature. Never use decoded fields alone to grant access or paste a live bearer token into a support ticket.
 
-![A synthetic token decoded offline: claims, roles and validity.](images/1.1.36/guide/claims.jpg)
+![A synthetic token decoded offline: claims, roles and validity.](images/1.1.37/guide/claims.jpg)
 
-*Figure 23 · A synthetic token decoded offline: claims, roles and validity.* [Full size](images/1.1.36/guide/claims.jpg)
+*Figure 23 · A synthetic token decoded offline: claims, roles and validity.* [Full size](images/1.1.37/guide/claims.jpg)
 
 [Previous](#clean-text-in-the-workbench) · [Contents](#contents) · [Next](#inspect-differences)
 
@@ -686,9 +714,9 @@ Choose the JWT tool from **Tools**. Use an expired training token without real c
 
 **Other tools** · Use the regex tester to inspect capture groups. Open Tools for network diagnostics or JWT decoding. Decoding a token does not verify its signature. Use synthetic values in examples and keep live tokens out of screenshots.
 
-![A side-by-side comparison highlights differing rows.](images/1.1.36/guide/diff.jpg)
+![A side-by-side comparison highlights differing rows.](images/1.1.37/guide/diff.jpg)
 
-*Figure 24 · A side-by-side comparison highlights differing rows.* [Full size](images/1.1.36/guide/diff.jpg)
+*Figure 24 · A side-by-side comparison highlights differing rows.* [Full size](images/1.1.37/guide/diff.jpg)
 
 [Previous](#inspect-token-claims-locally) · [Contents](#contents) · [Next](#6-transfer-files)
 
@@ -713,9 +741,9 @@ panel the two sides stack.
 | Existing files | Never overwritten silently: you get a list and an *Overwrite?* question. |
 | Rename / delete / chmod / edit | Row buttons on either side (Remote also has the editor, `tail -f` and *Analyze with AI*). |
 
-![Transfer shows local and remote folders alongside the transfer queue.](images/1.1.36/guide/transfer.jpg)
+![Transfer shows local and remote folders alongside the transfer queue.](images/1.1.37/guide/transfer.jpg)
 
-*Figure 25 · Transfer shows local and remote folders alongside the transfer queue.* [Full size](images/1.1.36/guide/transfer.jpg)
+*Figure 25 · Transfer shows local and remote folders alongside the transfer queue.* [Full size](images/1.1.37/guide/transfer.jpg)
 
 [Previous](#inspect-differences) · [Contents](#contents) · [Next](#check-an-upload)
 
@@ -731,9 +759,9 @@ Choose a disposable text file and an authorized scratch directory. Confirm the h
 
 **If a transfer fails** · Check directory permissions, available storage and protocol support. Inspect the destination for a partial file before retrying.
 
-![The Transfer panel shows local and remote paths and upload notifications.](images/1.1.36/guide/upload.jpg)
+![The Transfer panel shows local and remote paths and upload notifications.](images/1.1.37/guide/upload.jpg)
 
-*Figure 26 · The Transfer panel shows local and remote paths and upload notifications.* [Full size](images/1.1.36/guide/upload.jpg)
+*Figure 26 · The Transfer panel shows local and remote paths and upload notifications.* [Full size](images/1.1.37/guide/upload.jpg)
 
 [Previous](#6-transfer-files) · [Contents](#contents) · [Next](#check-the-queue-and-protocol)
 
@@ -761,9 +789,9 @@ Every transfer is recorded in the command history (source *transfer*). CLI: `dvs
 > **Try it**
 > Download a small test log to an empty folder. Wait for completion, check its size and open the copy. Verify a binary transfer with SHA-256 at both ends.
 
-![Browse directories and check the destination before starting a copy.](images/1.1.36/guide/folders.jpg)
+![Browse directories and check the destination before starting a copy.](images/1.1.37/guide/folders.jpg)
 
-*Figure 27 · Browse directories and check the destination before starting a copy.* [Full size](images/1.1.36/guide/folders.jpg)
+*Figure 27 · Browse directories and check the destination before starting a copy.* [Full size](images/1.1.37/guide/folders.jpg)
 
 [Previous](#check-an-upload) · [Contents](#contents) · [Next](#edit-a-remote-text-file)
 
@@ -779,9 +807,9 @@ Open a disposable text file from the remote Transfer pane. Check the path and th
 
 **Important** · The remote editor writes to the server. Terminal ⌥⌘F edits a separate copy of output. Use the copy when preparing incident notes.
 
-![The remote editor opens over Transfer. Saving here can modify a remote file.](images/1.1.36/guide/fileeditor.jpg)
+![The remote editor opens over Transfer. Saving here can modify a remote file.](images/1.1.37/guide/fileeditor.jpg)
 
-*Figure 28 · The remote editor opens over Transfer. Saving here can modify a remote file.* [Full size](images/1.1.36/guide/fileeditor.jpg)
+*Figure 28 · The remote editor opens over Transfer. Saving here can modify a remote file.* [Full size](images/1.1.37/guide/fileeditor.jpg)
 
 [Previous](#check-the-queue-and-protocol) · [Contents](#contents) · [Next](#7-ssh-tunnels-and-tunnel-doctor)
 
@@ -798,9 +826,9 @@ auto-start. Tunnels in a session start when the session connects.
 > **Try it**
 > For a lab HTTP service listening on the SSH host, create a local forward from port 18080 to `127.0.0.1:8080`. Start it, open `http://127.0.0.1:18080` locally, then stop the tunnel. Keep the listener private.
 
-![Tunnel Doctor reports a forwarding failure and possible causes.](images/1.1.36/guide/doctor.jpg)
+![Tunnel Doctor reports a forwarding failure and possible causes.](images/1.1.37/guide/doctor.jpg)
 
-*Figure 29 · Tunnel Doctor reports a forwarding failure and possible causes.* [Full size](images/1.1.36/guide/doctor.jpg)
+*Figure 29 · Tunnel Doctor reports a forwarding failure and possible causes.* [Full size](images/1.1.37/guide/doctor.jpg)
 
 [Previous](#edit-a-remote-text-file) · [Contents](#contents) · [Next](#choose-a-forwarding-direction)
 
@@ -818,25 +846,25 @@ PuTTY stores a dynamic forward as `D1080=` and SuperPuTTY may store `user@host` 
 
 **Check tunnels** (tab menu, Session menu or **⇧⌘U**) tests the proxy and each forward of the current tab through the server and shows the server's reason for any failure. **Change Settings → Proxy → Test proxy now** does the same for the proxy before you connect.
 
-![Opening the CHARLIE session connects its gateway first, then connects through the gateway's SOCKS tunnel.](images/1.1.36/guide/interdependent.jpg)
+![Opening the CHARLIE session connects its gateway first, then connects through the gateway's SOCKS tunnel.](images/1.1.37/guide/interdependent.jpg)
 
-*Figure 29a · Opening the CHARLIE session connects its gateway first, then connects through the gateway's SOCKS tunnel.* [Full size](images/1.1.36/guide/interdependent.jpg)
+*Figure 29a · Opening the CHARLIE session connects its gateway first, then connects through the gateway's SOCKS tunnel.* [Full size](images/1.1.37/guide/interdependent.jpg)
 
-![Proxy page: the SOCKS proxy, Test proxy now and Connect this session first.](images/1.1.36/guide/settings-proxy.jpg)
+![Proxy page: the SOCKS proxy, Test proxy now and Connect this session first.](images/1.1.37/guide/settings-proxy.jpg)
 
-*Figure 29b · Proxy page: the SOCKS proxy, Test proxy now and Connect this session first.* [Full size](images/1.1.36/guide/settings-proxy.jpg)
+*Figure 29b · Proxy page: the SOCKS proxy, Test proxy now and Connect this session first.* [Full size](images/1.1.37/guide/settings-proxy.jpg)
 
-![Check tunnels on the dependent session: its SOCKS proxy is reachable and provided by the gateway session.](images/1.1.36/guide/check-tunnels-proxy.jpg)
+![Check tunnels on the dependent session: its SOCKS proxy is reachable and provided by the gateway session.](images/1.1.37/guide/check-tunnels-proxy.jpg)
 
-*Figure 29c · Check tunnels on the dependent session: its SOCKS proxy is reachable and provided by the gateway session.* [Full size](images/1.1.36/guide/check-tunnels-proxy.jpg)
+*Figure 29c · Check tunnels on the dependent session: its SOCKS proxy is reachable and provided by the gateway session.* [Full size](images/1.1.37/guide/check-tunnels-proxy.jpg)
 
-![Check tunnels on the gateway: the SOCKS listener and the -L forward both work.](images/1.1.36/guide/check-tunnels-gateway.jpg)
+![Check tunnels on the gateway: the SOCKS listener and the -L forward both work.](images/1.1.37/guide/check-tunnels-gateway.jpg)
 
-*Figure 29d · Check tunnels on the gateway: the SOCKS listener and the -L forward both work.* [Full size](images/1.1.36/guide/check-tunnels-gateway.jpg)
+*Figure 29d · Check tunnels on the gateway: the SOCKS listener and the -L forward both work.* [Full size](images/1.1.37/guide/check-tunnels-gateway.jpg)
 
-![Tunnels page on an open tab: running forwards are marked; Add, Remove and Apply change them on the live connection.](images/1.1.36/guide/settings-tunnels.jpg)
+![Tunnels page on an open tab: running forwards are marked; Add, Remove and Apply change them on the live connection.](images/1.1.37/guide/settings-tunnels.jpg)
 
-*Figure 29e · Tunnels page on an open tab: running forwards are marked; Add, Remove and Apply change them on the live connection.* [Full size](images/1.1.36/guide/settings-tunnels.jpg)
+*Figure 29e · Tunnels page on an open tab: running forwards are marked; Add, Remove and Apply change them on the live connection.* [Full size](images/1.1.37/guide/settings-tunnels.jpg)
 
 [Previous](#7-ssh-tunnels-and-tunnel-doctor) · [Contents](#contents) · [Next](#choose-a-forwarding-direction)
 
@@ -854,9 +882,9 @@ Choose a saved SSH session. Bind a local lab listener to `127.0.0.1` and choose 
 
 **Common mistake** · For a local forward, the destination `127.0.0.1` refers to the SSH server itself. It may differ from the machine running the client.
 
-![A local forward (-L) created on a free port and running in the Tunnels panel.](images/1.1.36/guide/tunnelform.jpg)
+![A local forward (-L) created on a free port and running in the Tunnels panel.](images/1.1.37/guide/tunnelform.jpg)
 
-*Figure 30 · A local forward (-L) created on a free port and running in the Tunnels panel.* [Full size](images/1.1.36/guide/tunnelform.jpg)
+*Figure 30 · A local forward (-L) created on a free port and running in the Tunnels panel.* [Full size](images/1.1.37/guide/tunnelform.jpg)
 
 [Previous](#7-ssh-tunnels-and-tunnel-doctor) · [Contents](#contents) · [Next](#interpret-a-failed-tunnel)
 
@@ -874,9 +902,9 @@ Start with the first error in Tunnel Doctor. Several causes can appear during th
 
 Review proposed fixes individually. A port conflict does not justify editing server policy. Follow the normal change process for any privileged operation.
 
-![The lab shows a forwarding refusal and a busy local port. Each requires a separate check.](images/1.1.36/guide/trace.jpg)
+![The lab shows a forwarding refusal and a busy local port. Each requires a separate check.](images/1.1.37/guide/trace.jpg)
 
-*Figure 31 · The lab shows a forwarding refusal and a busy local port. Each requires a separate check.* [Full size](images/1.1.36/guide/trace.jpg)
+*Figure 31 · The lab shows a forwarding refusal and a busy local port. Each requires a separate check.* [Full size](images/1.1.37/guide/trace.jpg)
 
 [Previous](#choose-a-forwarding-direction) · [Contents](#contents) · [Next](#check-name-resolution)
 
@@ -890,9 +918,9 @@ Repeat with an authorized hostname. Record the returned addresses and which mach
 
 **Next check** · If the name resolves but the application fails, verify its expected port and protocol. An SSH host may use different DNS servers from your workstation.
 
-![A port scan of localhost lists the open ports and the SSH banner of each.](images/1.1.36/guide/dns.jpg)
+![A port scan of localhost lists the open ports and the SSH banner of each.](images/1.1.37/guide/dns.jpg)
 
-*Figure 32 · A port scan of localhost lists the open ports and the SSH banner of each.* [Full size](images/1.1.36/guide/dns.jpg)
+*Figure 32 · A port scan of localhost lists the open ports and the SSH banner of each.* [Full size](images/1.1.37/guide/dns.jpg)
 
 [Previous](#interpret-a-failed-tunnel) · [Contents](#contents) · [Next](#8-kubernetes-health-checks)
 
@@ -924,9 +952,9 @@ DVSynq never runs them silently. Check the context, namespace and resource name 
 > **Try it**
 > Check `kubectl config current-context` and `kubectl auth can-i list pods -n prod-demo` on the target. Run the sweep. Treat Forbidden as missing visibility. Record what was skipped.
 
-![Kube runs checks through the active session.](images/1.1.36/guide/kube.jpg)
+![Kube runs checks through the active session.](images/1.1.37/guide/kube.jpg)
 
-*Figure 33 · Kube runs checks through the active session.* [Full size](images/1.1.36/guide/kube.jpg)
+*Figure 33 · Kube runs checks through the active session.* [Full size](images/1.1.37/guide/kube.jpg)
 
 [Previous](#check-name-resolution) · [Contents](#contents) · [Next](#investigate-a-restarting-pod)
 
@@ -948,9 +976,9 @@ kubectl --context charlie9-11-k8s1-oidc get events -n charlie9-prod-app-1131 --f
 
 **Ask Brain** sends the result to DVSynq Brain for possible causes and suggested checks. Review the data first and verify any suggestion independently. CLI: [`dvsynq kube`](#18-command-line-reference).
 
-![Previous container logs help distinguish startup failures from later crashes.](images/1.1.36/guide/logs.jpg)
+![Previous container logs help distinguish startup failures from later crashes.](images/1.1.37/guide/logs.jpg)
 
-*Figure 34 · Previous container logs help distinguish startup failures from later crashes.* [Full size](images/1.1.36/guide/logs.jpg)
+*Figure 34 · Previous container logs help distinguish startup failures from later crashes.* [Full size](images/1.1.37/guide/logs.jpg)
 
 [Previous](#8-kubernetes-health-checks) · [Contents](#contents) · [Next](#read-a-kubernetes-cli-result)
 
@@ -969,9 +997,9 @@ dvsynq kube ALPHA9 previous -n prod-demo --pod crashy
 
 The application reported `connection refused` for `postgres-db:5432`. Check endpoints, listener readiness and the event timeline before assigning a cause. A successful retrieval does not establish that the service recovered.
 
-![The test console shows the fallback notice, actual log command and refused database connection.](images/1.1.36/guide/kubecli.jpg)
+![The test console shows the fallback notice, actual log command and refused database connection.](images/1.1.37/guide/kubecli.jpg)
 
-*Figure 35 · The test console shows the fallback notice, actual log command and refused database connection.* [Full size](images/1.1.36/guide/kubecli.jpg)
+*Figure 35 · The test console shows the fallback notice, actual log command and refused database connection.* [Full size](images/1.1.37/guide/kubecli.jpg)
 
 [Previous](#investigate-a-restarting-pod) · [Contents](#contents) · [Next](#9-monitor-hosts-with-pulse)
 
@@ -996,9 +1024,9 @@ CLI: `dvsynq monitor ALPHA9 BRAVO9 --watch 30`.
 > **Try it**
 > Start a 30-second watch over two SSH hosts. Compare warnings with `df -h / /var` on the same host. Press ⌃C in Terminal to end the watch.
 
-![Pulse shows load, memory, disk and uptime of each host.](images/1.1.36/guide/pulse.jpg)
+![Pulse shows load, memory, disk and uptime of each host.](images/1.1.37/guide/pulse.jpg)
 
-*Figure 36 · Pulse shows load, memory, disk and uptime of each host.* [Full size](images/1.1.36/guide/pulse.jpg)
+*Figure 36 · Pulse shows load, memory, disk and uptime of each host.* [Full size](images/1.1.37/guide/pulse.jpg)
 
 [Previous](#read-a-kubernetes-cli-result) · [Contents](#contents) · [Next](#monitor-from-terminal)
 
@@ -1018,9 +1046,9 @@ Read the exit code immediately after the single snapshot. **0** means OK, **1** 
 
 **Interpretation** · Check the host label, collection time and the metric behind a warning. Repeat the sample to separate a brief spike from sustained pressure. Record connection failures as gaps in coverage.
 
-![A console snapshot shows the monitored hosts and the measurements used to assess their health.](images/1.1.36/guide/clihealth.jpg)
+![A console snapshot shows the monitored hosts and the measurements used to assess their health.](images/1.1.37/guide/clihealth.jpg)
 
-*Figure 37 · A console snapshot shows the monitored hosts and the measurements used to assess their health.* [Full size](images/1.1.36/guide/clihealth.jpg)
+*Figure 37 · A console snapshot shows the monitored hosts and the measurements used to assess their health.* [Full size](images/1.1.37/guide/clihealth.jpg)
 
 [Previous](#9-monitor-hosts-with-pulse) · [Contents](#contents) · [Next](#10-set-up-dvsynq-brain)
 
@@ -1035,9 +1063,9 @@ Read the exit code immediately after the single snapshot. **0** means OK, **1** 
 
 **Privacy** · Sign-in stores a credential immediately. Browser sessions take priority over saved keys. Sign out to use an API key again. Review attached data and terminal context before sharing them with a model.
 
-![OpenAI offers ChatGPT plan sign-in and a separate API key option.](images/1.1.36/guide/openai.jpg)
+![OpenAI offers ChatGPT plan sign-in and a separate API key option.](images/1.1.37/guide/openai.jpg)
 
-*Figure 38 · OpenAI offers ChatGPT plan sign-in and a separate API key option.* [Full size](images/1.1.36/guide/openai.jpg)
+*Figure 38 · OpenAI offers ChatGPT plan sign-in and a separate API key option.* [Full size](images/1.1.37/guide/openai.jpg)
 
 [Previous](#monitor-from-terminal) · [Contents](#contents) · [Next](#sign-in-with-google-for-gemini)
 
@@ -1052,9 +1080,9 @@ Read the exit code immediately after the single snapshot. **0** means OK, **1** 
 
 **Example** · Use a dedicated development project and ask “Explain the difference between a Kubernetes pod and a deployment without using tools.”
 
-![Select Desktop app registration to load a Google OAuth client file.](images/1.1.36/guide/gemini.jpg)
+![Select Desktop app registration to load a Google OAuth client file.](images/1.1.37/guide/gemini.jpg)
 
-*Figure 39 · Select Desktop app registration to load a Google OAuth client file.* [Full size](images/1.1.36/guide/gemini.jpg)
+*Figure 39 · Select Desktop app registration to load a Google OAuth client file.* [Full size](images/1.1.37/guide/gemini.jpg)
 
 [Previous](#10-set-up-dvsynq-brain) · [Contents](#contents) · [Next](#sign-in-with-microsoft-for-azure)
 
@@ -1068,9 +1096,9 @@ Read the exit code immediately after the single snapshot. **0** means OK, **1** 
 
 **Sign out** · Google and Microsoft sign-out removes the session locally. Manage remote consent in your account. ChatGPT sign-out also requests session revocation. The local browser session is encrypted with a key in the macOS Keychain. DVSynq configuration exports exclude browser sessions.
 
-![Microsoft sign-in uses a public desktop client and your Azure resource.](images/1.1.36/guide/azure.jpg)
+![Microsoft sign-in uses a public desktop client and your Azure resource.](images/1.1.37/guide/azure.jpg)
 
-*Figure 40 · Microsoft sign-in uses a public desktop client and your Azure resource.* [Full size](images/1.1.36/guide/azure.jpg)
+*Figure 40 · Microsoft sign-in uses a public desktop client and your Azure resource.* [Full size](images/1.1.37/guide/azure.jpg)
 
 [Previous](#sign-in-with-google-for-gemini) · [Contents](#contents) · [Next](#provider-and-credential-reference)
 
@@ -1155,13 +1183,13 @@ The command option runs your command only when a token is needed and keeps the r
 
 From a console: `dvsynq login "Company AI"` signs in, `--status` shows who is signed in, `--logout` signs out, and `--no-browser` prints the link to open on another screen.
 
-![Browser sign-in for a company AI API: issuer, client ID, scopes and the registered redirect URI.](images/1.1.36/guide/company-sso-form.jpg)
+![Browser sign-in for a company AI API: issuer, client ID, scopes and the registered redirect URI.](images/1.1.37/guide/company-sso-form.jpg)
 
-*Figure 40d · Browser sign-in for a company AI API: issuer, client ID, scopes and the registered redirect URI.* [Full size](images/1.1.36/guide/company-sso-form.jpg)
+*Figure 40d · Browser sign-in for a company AI API: issuer, client ID, scopes and the registered redirect URI.* [Full size](images/1.1.37/guide/company-sso-form.jpg)
 
-![After signing in in the browser, the window shows the signed-in user and that the token renews automatically.](images/1.1.36/guide/company-sso-signed-in.jpg)
+![After signing in in the browser, the window shows the signed-in user and that the token renews automatically.](images/1.1.37/guide/company-sso-signed-in.jpg)
 
-*Figure 40e · After signing in in the browser, the window shows the signed-in user and that the token renews automatically.* [Full size](images/1.1.36/guide/company-sso-signed-in.jpg)
+*Figure 40e · After signing in in the browser, the window shows the signed-in user and that the token renews automatically.* [Full size](images/1.1.37/guide/company-sso-signed-in.jpg)
 
 **Test connection** sends one short request before you save. **Save and use** selects it at once. **Edit this API…** changes a saved one; **Delete** removes it and its key.
 
@@ -1173,17 +1201,17 @@ From a console: `dvsynq login "Company AI"` signs in, `--status` shows who is si
 dvsynq ask "Why are my Kubernetes pods restarting?" --session ALPHA9 --provider "Ollama (this Mac:11434)"
 ```
 
-![Find local AI lists the servers running on this Mac with their models.](images/1.1.36/guide/find-local-ai.jpg)
+![Find local AI lists the servers running on this Mac with their models.](images/1.1.37/guide/find-local-ai.jpg)
 
-*Figure 40a · Find local AI lists the servers running on this Mac with their models.* [Full size](images/1.1.36/guide/find-local-ai.jpg)
+*Figure 40a · Find local AI lists the servers running on this Mac with their models.* [Full size](images/1.1.37/guide/find-local-ai.jpg)
 
-![The local server selected as provider: no key needed, Test connection succeeds.](images/1.1.36/guide/local-ai-selected.jpg)
+![The local server selected as provider: no key needed, Test connection succeeds.](images/1.1.37/guide/local-ai-selected.jpg)
 
-*Figure 40b · The local server selected as provider: no key needed, Test connection succeeds.* [Full size](images/1.1.36/guide/local-ai-selected.jpg)
+*Figure 40b · The local server selected as provider: no key needed, Test connection succeeds.* [Full size](images/1.1.37/guide/local-ai-selected.jpg)
 
-![A company gateway that takes its key in a named header, with an extra tenant header.](images/1.1.36/guide/custom-api.jpg)
+![A company gateway that takes its key in a named header, with an extra tenant header.](images/1.1.37/guide/custom-api.jpg)
 
-*Figure 40c · A company gateway that takes its key in a named header, with an extra tenant header.* [Full size](images/1.1.36/guide/custom-api.jpg)
+*Figure 40c · A company gateway that takes its key in a named header, with an extra tenant header.* [Full size](images/1.1.37/guide/custom-api.jpg)
 
 [Previous](#provider-and-credential-reference) · [Contents](#contents) · [Next](#verify-a-provider-change)
 
@@ -1205,9 +1233,9 @@ Never put an API key in chat. A successful text reply verifies only the tested r
 
 **After an upgrade** · If a previously selected provider is unavailable, the app leaves the custom endpoint empty. Choose a supported provider, test it and save before sending messages.
 
-![Provider, model, approval mode and privacy controls are grouped under AI agent.](images/1.1.36/guide/settings.jpg)
+![Provider, model, approval mode and privacy controls are grouped under AI agent.](images/1.1.37/guide/settings.jpg)
 
-*Figure 41 · Provider, model, approval mode and privacy controls are grouped under AI agent.* [Full size](images/1.1.36/guide/settings.jpg)
+*Figure 41 · Provider, model, approval mode and privacy controls are grouped under AI agent.* [Full size](images/1.1.37/guide/settings.jpg)
 
 [Previous](#add-a-custom-api-or-locally-running-ai) · [Contents](#contents) · [Next](#ask-a-question-and-check-spelling)
 
@@ -1224,9 +1252,9 @@ manages tunnels, SFTP, the knowledge base and the UI itself - showing each step 
 > **Try it**
 > Type “Plese chek the connection” and click the suggestion for one word. Review hostnames and command flags manually. Enter sends the prompt and Shift+Enter starts a new line.
 
-![Spelling suggestions appear near the draft. Select a suggestion to apply it.](images/1.1.36/guide/spelling.jpg)
+![Spelling suggestions appear near the draft. Select a suggestion to apply it.](images/1.1.37/guide/spelling.jpg)
 
-*Figure 42 · Spelling suggestions appear near the draft. Select a suggestion to apply it.* [Full size](images/1.1.36/guide/spelling.jpg)
+*Figure 42 · Spelling suggestions appear near the draft. Select a suggestion to apply it.* [Full size](images/1.1.37/guide/spelling.jpg)
 
 [Previous](#verify-a-provider-change) · [Contents](#contents) · [Next](#check-a-proposal-before-approval)
 
@@ -1242,9 +1270,9 @@ Use a lab tab with a known working directory. Open Brain with **⇧⌘A**. Ask �
 
 **When to stop** · A busy terminal, changed context, unexpected target or ambiguous command is a reason to reject and ask again. Keep manual broadcast off during the exercise.
 
-![The approval card shows the command, its reason and the target before anything runs.](images/1.1.36/guide/approve.jpg)
+![The approval card shows the command, its reason and the target before anything runs.](images/1.1.37/guide/approve.jpg)
 
-*Figure 43 · The approval card shows the command, its reason and the target before anything runs.* [Full size](images/1.1.36/guide/approve.jpg)
+*Figure 43 · The approval card shows the command, its reason and the target before anything runs.* [Full size](images/1.1.37/guide/approve.jpg)
 
 [Previous](#ask-a-question-and-check-spelling) · [Contents](#contents) · [Next](#review-every-ai-shell-command)
 
@@ -1269,9 +1297,9 @@ You can edit the command in the card before approving. Rejected commands are nev
 > **Try it**
 > In a clean Linux lab shell ask “Propose pwd on this tab only.” Reject the first proposal and check that nothing ran. Ask again, verify the command and approve once. Watch the terminal for the command and output. Check the shell prompt before a retry.
 
-![A command that creates a file waits for approval in the named terminal.](images/1.1.36/guide/review.jpg)
+![A command that creates a file waits for approval in the named terminal.](images/1.1.37/guide/review.jpg)
 
-*Figure 44 · A command that creates a file waits for approval in the named terminal.* [Full size](images/1.1.36/guide/review.jpg)
+*Figure 44 · A command that creates a file waits for approval in the named terminal.* [Full size](images/1.1.37/guide/review.jpg)
 
 [Previous](#check-a-proposal-before-approval) · [Contents](#contents) · [Next](#attach-evidence-to-a-conversation)
 
@@ -1289,9 +1317,9 @@ quick chips (K8s health, Analyze screen, Tunnel doctor, MOP), conversation histo
 > **Try it**
 > Attach a sanitized error excerpt and ask “Quote the failing line, identify what remains unknown and propose one read-only check.” Confirm each quoted line against the source. Start a fresh conversation when changing environments.
 
-![Attachment previews in a test conversation.](images/1.1.36/guide/attach.jpg)
+![Attachment previews in a test conversation.](images/1.1.37/guide/attach.jpg)
 
-*Figure 45 · Attachment previews in a test conversation.* [Full size](images/1.1.36/guide/attach.jpg)
+*Figure 45 · Attachment previews in a test conversation.* [Full size](images/1.1.37/guide/attach.jpg)
 
 [Previous](#review-every-ai-shell-command) · [Contents](#contents) · [Next](#11-diagnose-with-insight)
 
@@ -1314,9 +1342,9 @@ Choose **AI → Insight**. Start with **Safe diagnosis** when you already have e
 
 **Exercise** · Trace a synthetic ID such as `REQ-1042`. Compare clocks and time zones before ordering events. Ask for the earliest observed failure and its source line.
 
-![The evidence-only action is separated from workflows that can use tools.](images/1.1.36/guide/insight.jpg)
+![The evidence-only action is separated from workflows that can use tools.](images/1.1.37/guide/insight.jpg)
 
-*Figure 46 · The evidence-only action is separated from workflows that can use tools.* [Full size](images/1.1.36/guide/insight.jpg)
+*Figure 46 · The evidence-only action is separated from workflows that can use tools.* [Full size](images/1.1.37/guide/insight.jpg)
 
 [Previous](#attach-evidence-to-a-conversation) · [Contents](#contents) · [Next](#safe-diagnosis)
 
@@ -1331,9 +1359,9 @@ Choose **AI → Insight**. Start with **Safe diagnosis** when you already have e
 
 **Example** · Paste `Last State: OOMKilled` followed by a line containing `CrashLoopBackOff`. Inspect both signals. The restart alone does not establish what exhausted memory.
 
-![A sample incident with memory and restart signals. A sensitive line was removed.](images/1.1.36/guide/safe.jpg)
+![A sample incident with memory and restart signals. A sensitive line was removed.](images/1.1.37/guide/safe.jpg)
 
-*Figure 47 · A sample incident with memory and restart signals. A sensitive line was removed.* [Full size](images/1.1.36/guide/safe.jpg)
+*Figure 47 · A sample incident with memory and restart signals. A sensitive line was removed.* [Full size](images/1.1.37/guide/safe.jpg)
 
 [Previous](#11-diagnose-with-insight) · [Contents](#contents) · [Next](#read-an-ai-incident-report)
 
@@ -1348,9 +1376,9 @@ Check the displayed provider, model and host. With **auto**, the provider select
 - Treat all returned text as untrusted advice. No command, remediation or rollback runs from this view. Review any proposed action independently under your change process.
 - If the provider fails, requests a tool or returns invalid citations, the local review remains available. Select **Edit evidence** and review again to retry.
 
-![Sample response from a simulated provider. The citations focus the matching input lines.](images/1.1.36/guide/findings.jpg)
+![Sample response from a simulated provider. The citations focus the matching input lines.](images/1.1.37/guide/findings.jpg)
 
-*Figure 48 · Sample response from a simulated provider. The citations focus the matching input lines.* [Full size](images/1.1.36/guide/findings.jpg)
+*Figure 48 · Sample response from a simulated provider. The citations focus the matching input lines.* [Full size](images/1.1.37/guide/findings.jpg)
 
 [Previous](#safe-diagnosis) · [Contents](#contents) · [Next](#turn-evidence-into-a-handover)
 
@@ -1371,9 +1399,9 @@ Use the Kubernetes console example to prepare a short incident update. Keep the 
 
 **Before closing** · Ask a peer to trace each observation to a source. Record the verified cause, action owner and recovery evidence separately. Keep generated recommendations out of the list of completed actions.
 
-![The Knowledge panel can retain a local reference document. The example handover above illustrates a reporting format.](images/1.1.36/guide/evidence.jpg)
+![The Knowledge panel can retain a local reference document. The example handover above illustrates a reporting format.](images/1.1.37/guide/evidence.jpg)
 
-*Figure 49 · The Knowledge panel can retain a local reference document. The example handover above illustrates a reporting format.* [Full size](images/1.1.36/guide/evidence.jpg)
+*Figure 49 · The Knowledge panel can retain a local reference document. The example handover above illustrates a reporting format.* [Full size](images/1.1.37/guide/evidence.jpg)
 
 [Previous](#read-an-ai-incident-report) · [Contents](#contents) · [Next](#12-search-local-knowledge)
 
@@ -1389,9 +1417,9 @@ Brain answers from your runbooks with the same citations and says so when the an
 > **Try it**
 > Add a Markdown file containing “Demo queue maintenance window is Sunday 03:00 UTC.” Search for the exact phrase. Open the citation and verify the source file and time before relying on an answer.
 
-![A knowledge result opens at the cited passage.](images/1.1.36/guide/citation.jpg)
+![A knowledge result opens at the cited passage.](images/1.1.37/guide/citation.jpg)
 
-*Figure 50 · A knowledge result opens at the cited passage.* [Full size](images/1.1.36/guide/citation.jpg)
+*Figure 50 · A knowledge result opens at the cited passage.* [Full size](images/1.1.37/guide/citation.jpg)
 
 [Previous](#turn-evidence-into-a-handover) · [Contents](#contents) · [Next](#verify-an-ocr-result)
 
@@ -1407,9 +1435,9 @@ Import a non-sensitive screenshot or scanned page into **Memory → Knowledge**.
 
 **Before reuse** · Never execute a command copied from OCR until you have checked each character. Local extraction and sending evidence to an AI provider are separate operations.
 
-![A document preview displays text recovered from a test image.](images/1.1.36/guide/ocr.jpg)
+![A document preview displays text recovered from a test image.](images/1.1.37/guide/ocr.jpg)
 
-*Figure 51 · A document preview displays text recovered from a test image.* [Full size](images/1.1.36/guide/ocr.jpg)
+*Figure 51 · A document preview displays text recovered from a test image.* [Full size](images/1.1.37/guide/ocr.jpg)
 
 [Previous](#12-search-local-knowledge) · [Contents](#contents) · [Next](#follow-a-citation-to-its-source)
 
@@ -1423,9 +1451,9 @@ Search for a distinctive phrase in an indexed document. Open a match to review t
 
 A highlighted passage helps locate evidence. If the text describes a different release, mark the mismatch. If there is no applicable source, record the gap and leave the step pending.
 
-![A matching passage is highlighted within a longer source document from the search test.](images/1.1.36/guide/result.jpg)
+![A matching passage is highlighted within a longer source document from the search test.](images/1.1.37/guide/result.jpg)
 
-*Figure 52 · A matching passage is highlighted within a longer source document from the search test.* [Full size](images/1.1.36/guide/result.jpg)
+*Figure 52 · A matching passage is highlighted within a longer source document from the search test.* [Full size](images/1.1.37/guide/result.jpg)
 
 [Previous](#verify-an-ocr-result) · [Contents](#contents) · [Next](#reuse-previous-commands)
 
@@ -1440,9 +1468,9 @@ Brain can search it too ("what did I run on DELTA9 last time?"), and so can `dvs
 > **Try it**
 > Run `dvsynq history kubectl --unique` in Terminal. Review the saved cluster and namespace before reusing a command. Avoid putting credentials on a command line.
 
-![Search the local history and inspect the source before reusing a command.](images/1.1.36/guide/history.jpg)
+![Search the local history and inspect the source before reusing a command.](images/1.1.37/guide/history.jpg)
 
-*Figure 53 · Search the local history and inspect the source before reusing a command.* [Full size](images/1.1.36/guide/history.jpg)
+*Figure 53 · Search the local history and inspect the source before reusing a command.* [Full size](images/1.1.37/guide/history.jpg)
 
 [Previous](#follow-a-citation-to-its-source) · [Contents](#contents) · [Next](#13-automate-with-flow)
 
@@ -1459,9 +1487,9 @@ Brain can search it too ("what did I run on DELTA9 last time?"), and so can `dvs
 > **Try it**
 > Save `kubectl -n {{namespace}} get pods` as a lab snippet. Supply `prod-demo` and verify the target before execution. Record a short macro with `hostname` and replay only in a compatible shell. Review Python scripts as executable code.
 
-![A reusable snippet can take inputs at run time.](images/1.1.36/guide/snippet.jpg)
+![A reusable snippet can take inputs at run time.](images/1.1.37/guide/snippet.jpg)
 
-*Figure 54 · A reusable snippet can take inputs at run time.* [Full size](images/1.1.36/guide/snippet.jpg)
+*Figure 54 · A reusable snippet can take inputs at run time.* [Full size](images/1.1.37/guide/snippet.jpg)
 
 [Previous](#reuse-previous-commands) · [Contents](#contents) · [Next](#run-a-local-script-example)
 
@@ -1480,9 +1508,9 @@ Run the script and check the script output for both messages in order. This exam
 
 **Before adding automation** · Review Python code and imports as carefully as any local program. Scripts can interact with sessions. Confirm the current prompt, host and expected response before adding any send or execute step. Never store passwords in script text.
 
-![A Python script opens a session, runs a command on the host and logs the result.](images/1.1.36/guide/script.jpg)
+![A Python script opens a session, runs a command on the host and logs the result.](images/1.1.37/guide/script.jpg)
 
-*Figure 55 · A Python script opens a session, runs a command on the host and logs the result.* [Full size](images/1.1.36/guide/script.jpg)
+*Figure 55 · A Python script opens a session, runs a command on the host and logs the result.* [Full size](images/1.1.37/guide/script.jpg)
 
 [Previous](#13-automate-with-flow) · [Contents](#contents) · [Next](#14-manage-credentials-in-vault)
 
@@ -1496,9 +1524,9 @@ Saved credentials are encrypted with AES-256. The key is in your login Keychain 
 > **Try it**
 > Use one lab identity on two sessions. Reconnect after updating the identity and test both. The Keychain ties stored secrets to this Mac account. Use protected export for migration.
 
-![Create a reusable identity and assign it to a session.](images/1.1.36/guide/vault.jpg)
+![Create a reusable identity and assign it to a session.](images/1.1.37/guide/vault.jpg)
 
-*Figure 56 · Create a reusable identity and assign it to a session.* [Full size](images/1.1.36/guide/vault.jpg)
+*Figure 56 · Create a reusable identity and assign it to a session.* [Full size](images/1.1.37/guide/vault.jpg)
 
 [Previous](#run-a-local-script-example) · [Contents](#contents) · [Next](#15-write-a-method-of-procedure)
 
@@ -1513,9 +1541,9 @@ All carry the DVSynq AI footer.
 > **Try it**
 > Create a document called “Pod health baseline”. Include scope, prechecks, commands, expected output, stop conditions and recovery steps. Export TXT for peer review. Inspect commands and remove sensitive output before distributing an executable script.
 
-![Create a method of procedure (MOP) from the steps of a task.](images/1.1.36/guide/mop.jpg)
+![Create a method of procedure (MOP) from the steps of a task.](images/1.1.37/guide/mop.jpg)
 
-*Figure 57 · Create a method of procedure (MOP) from the steps of a task.* [Full size](images/1.1.36/guide/mop.jpg)
+*Figure 57 · Create a method of procedure (MOP) from the steps of a task.* [Full size](images/1.1.37/guide/mop.jpg)
 
 ### MOPs go into Memory automatically
 
@@ -1527,13 +1555,13 @@ Every new MOP, from the New MOP window or from Brain, is also saved as an articl
 
 Memory search and Brain can find and cite it straight away. You don't need to upload it, and the folder stays on this Mac. Passages Brain uses in an answer are sent to the AI provider you chose, as with any Memory document.
 
-![New MOP window with the Memory option.](images/1.1.36/guide/mop-new.jpg)
+![New MOP window with the Memory option.](images/1.1.37/guide/mop-new.jpg)
 
-*Figure 57a · Leave Memory ticked to file the MOP in the local RAG folder.* [Full size](images/1.1.36/guide/mop-new.jpg)
+*Figure 57a · Leave Memory ticked to file the MOP in the local RAG folder.* [Full size](images/1.1.37/guide/mop-new.jpg)
 
-![Memory search finds the MOP that was just created.](images/1.1.36/guide/mop-memory.jpg)
+![Memory search finds the MOP that was just created.](images/1.1.37/guide/mop-memory.jpg)
 
-*Figure 57b · The new MOP is the first result, with a citation to its line.* [Full size](images/1.1.36/guide/mop-memory.jpg)
+*Figure 57b · The new MOP is the first result, with a citation to its line.* [Full size](images/1.1.37/guide/mop-memory.jpg)
 
 | Situation | What DVSynq does |
 |---|---|
@@ -1563,17 +1591,17 @@ Like a MOP, every new cheat sheet is also filed in the local RAG folder, so Memo
 
 Making the same cheat sheet again (same title and environment) replaces its article; one you edited yourself is kept and the new one gets a number. Untick **Memory** in the window to skip one, or clear **save every new cheat sheet to Memory** in Settings → General to skip them all.
 
-![The New cheat sheet window: one command per line with what it does, sections start with ##.](images/1.1.36/guide/cheatsheet-dialog.jpg)
+![The New cheat sheet window: one command per line with what it does, sections start with ##.](images/1.1.37/guide/cheatsheet-dialog.jpg)
 
-*Figure 57c · The New cheat sheet window: one command per line with what it does, sections start with ##.* [Full size](images/1.1.36/guide/cheatsheet-dialog.jpg)
+*Figure 57c · The New cheat sheet window: one command per line with what it does, sections start with ##.* [Full size](images/1.1.37/guide/cheatsheet-dialog.jpg)
 
-![The HTML cheat sheet: sections side by side, commands in dark blocks, tips at the end.](images/1.1.36/guide/cheatsheet-html.jpg)
+![The HTML cheat sheet: sections side by side, commands in dark blocks, tips at the end.](images/1.1.37/guide/cheatsheet-html.jpg)
 
-*Figure 57d · The HTML cheat sheet: sections side by side, commands in dark blocks, tips at the end.* [Full size](images/1.1.36/guide/cheatsheet-html.jpg)
+*Figure 57d · The HTML cheat sheet: sections side by side, commands in dark blocks, tips at the end.* [Full size](images/1.1.37/guide/cheatsheet-html.jpg)
 
-![Memory search finds the new cheat sheet first, from the Cheatsheets folder.](images/1.1.36/guide/cheatsheet-memory.jpg)
+![Memory search finds the new cheat sheet first, from the Cheatsheets folder.](images/1.1.37/guide/cheatsheet-memory.jpg)
 
-*Figure 57e · Memory search finds the new cheat sheet first, from the Cheatsheets folder.* [Full size](images/1.1.36/guide/cheatsheet-memory.jpg)
+*Figure 57e · Memory search finds the new cheat sheet first, from the Cheatsheets folder.* [Full size](images/1.1.37/guide/cheatsheet-memory.jpg)
 
 [Previous](#15-write-a-method-of-procedure) · [Contents](#contents) · [Next](#16-arrange-your-workspace)
 
@@ -1590,9 +1618,9 @@ The layout is saved and restored across restarts. **Layouts** saves sets of open
 > **Try it**
 > Dock Connect on the left and Brain on the right. Open your lab tabs and save their layout. Toggle focus mode twice. If a dock goes missing, reset the view with ⇧⌘0.
 
-![A workspace with panels docked below and beside the terminal.](images/1.1.36/guide/workspace.jpg)
+![A workspace with panels docked below and beside the terminal.](images/1.1.37/guide/workspace.jpg)
 
-*Figure 58 · A workspace with panels docked below and beside the terminal.* [Full size](images/1.1.36/guide/workspace.jpg)
+*Figure 58 · A workspace with panels docked below and beside the terminal.* [Full size](images/1.1.37/guide/workspace.jpg)
 
 [Previous](#make-a-user-cheat-sheet) · [Contents](#contents) · [Next](#save-and-reopen-a-layout)
 
@@ -1606,9 +1634,9 @@ Close the test tabs only after saving any work. Reopen the layout and verify eac
 
 **What to expect** · A layout is a convenient way to reopen tabs. A running process, unsaved shell input and scrollback are not a session backup. Save any required output independently.
 
-![A saved layout reopened its tabs after all tabs were closed.](images/1.1.36/guide/layouts.jpg)
+![A saved layout reopened its tabs after all tabs were closed.](images/1.1.37/guide/layouts.jpg)
 
-*Figure 59 · A saved layout reopened its tabs after all tabs were closed.* [Full size](images/1.1.36/guide/layouts.jpg)
+*Figure 59 · A saved layout reopened its tabs after all tabs were closed.* [Full size](images/1.1.37/guide/layouts.jpg)
 
 [Previous](#16-arrange-your-workspace) · [Contents](#contents) · [Next](#17-themes-and-accessibility)
 
@@ -1637,9 +1665,9 @@ For stronger contrast choose the **High contrast** theme.
 
 Settings also cover fonts, scrollback, copy-on-select, right-click paste, highlight rules, logging, keep-alive, tab colours, the apps used for SSH and SFTP links and the AI provider.
 
-![Choose an application theme and a terminal color scheme.](images/1.1.36/guide/theme.jpg)
+![Choose an application theme and a terminal color scheme.](images/1.1.37/guide/theme.jpg)
 
-*Figure 60 · Choose an application theme and a terminal color scheme.* [Full size](images/1.1.36/guide/theme.jpg)
+*Figure 60 · Choose an application theme and a terminal color scheme.* [Full size](images/1.1.37/guide/theme.jpg)
 
 [Previous](#save-and-reopen-a-layout) · [Contents](#contents) · [Next](#choose-colors-that-stay-readable)
 
@@ -1655,9 +1683,9 @@ Use the tab menu to assign a color. Pair it with a clear session name such as `L
 
 Always confirm the text label and target count before sending a command. Color is a supplementary cue.
 
-![The tab color picker helps distinguish open sessions. The session name remains the primary identifier.](images/1.1.36/guide/handbook-theme.jpg)
+![The tab color picker helps distinguish open sessions. The session name remains the primary identifier.](images/1.1.37/guide/handbook-theme.jpg)
 
-*Figure 61 · The tab color picker helps distinguish open sessions. The session name remains the primary identifier.* [Full size](images/1.1.36/guide/handbook-theme.jpg)
+*Figure 61 · The tab color picker helps distinguish open sessions. The session name remains the primary identifier.* [Full size](images/1.1.37/guide/handbook-theme.jpg)
 
 [Previous](#17-themes-and-accessibility) · [Contents](#contents) · [Next](#18-command-line-reference)
 
@@ -1683,9 +1711,9 @@ session name or `Folder/Name`, case-insensitively · saved passwords, keys and V
 
 Use `dvsynq --help` for the complete list. Run one example at a time. Uploads write to the remote destination.
 
-![The CLI test exercises the console entry point and saved session commands.](images/1.1.36/guide/handbook-cli.jpg)
+![The CLI test exercises the console entry point and saved session commands.](images/1.1.37/guide/handbook-cli.jpg)
 
-*Figure 62 · The CLI test exercises the console entry point and saved session commands.* [Full size](images/1.1.36/guide/handbook-cli.jpg)
+*Figure 62 · The CLI test exercises the console entry point and saved session commands.* [Full size](images/1.1.37/guide/handbook-cli.jpg)
 
 [Previous](#choose-colors-that-stay-readable) · [Contents](#contents) · [Next](#cli-chat-history-and-backup)
 
@@ -1703,7 +1731,7 @@ Use `dvsynq --help` for the complete list. Run one example at a time. Uploads wr
 | `dvsynq ask "Generate a health check report" --session ALPHA9` | Saves an HTML report in Documents. |
 | `dvsynq history kubectl --unique` | Command history · `--source agent`, `--json`. |
 | `dvsynq config` / `dvsynq config --path` | Shows `dvsynq.yaml` / its path. |
-| `dvsynq version` | `DVSynq AI 1.1.36`. |
+| `dvsynq version` | `DVSynq AI 1.1.37`. |
 
 **Approvals in the console:** a change prints the command, its impact and asks `approve? [y/N]`. `--yes` applies only to eligible non-terminal steps. Shell commands always require approval. Without a console (piped input) changes are rejected. `--mode readonly`, `--mode ask` or `--mode auto` overrides the mode for one run.
 
@@ -1739,9 +1767,9 @@ or `dvsynq --data-dir ~/DVSynqData`.
 > **Try it**
 > Open the path returned by `dvsynq config --path`. Back up your data before editing settings. Restrict access to transcripts, history, attachments and exported reports.
 
-![Console output for configuration and backup operations.](images/1.1.36/guide/config.jpg)
+![Console output for configuration and backup operations.](images/1.1.37/guide/config.jpg)
 
-*Figure 63 · Console output for configuration and backup operations.* [Full size](images/1.1.36/guide/config.jpg)
+*Figure 63 · Console output for configuration and backup operations.* [Full size](images/1.1.37/guide/config.jpg)
 
 [Previous](#cli-chat-history-and-backup) · [Contents](#contents) · [Next](#20-mac-keyboard-shortcuts)
 
@@ -1772,21 +1800,21 @@ Press **⌘/** for a searchable guide. ⌘ is for DVSynq. ⌃ (Control) always g
 
 Search supports case, whole words, match counts and JavaScript regular expressions. Enable Regex to use capture groups such as `$1` in a replacement. Escape dismisses search. ⇧⌘F also searches the active tab.
 
-![The searchable shortcut guide opens with ⌘/.](images/1.1.36/guide/keys.jpg)
+![The searchable shortcut guide opens with ⌘/.](images/1.1.37/guide/keys.jpg)
 
-*Figure 64 · The searchable shortcut guide opens with ⌘/.* [Full size](images/1.1.36/guide/keys.jpg)
+*Figure 64 · The searchable shortcut guide opens with ⌘/.* [Full size](images/1.1.37/guide/keys.jpg)
 
 [Previous](#19-configuration-and-storage) · [Contents](#contents) · [Next](#additional-shortcuts)
 
 ---
 
-![⇧⌘Space: find an open terminal by name, host or status.](images/1.1.36/guide/switch-terminal.jpg)
+![⇧⌘Space: find an open terminal by name, host or status.](images/1.1.37/guide/switch-terminal.jpg)
 
-*Figure 63a · ⇧⌘Space: find an open terminal by name, host or status.* [Full size](images/1.1.36/guide/switch-terminal.jpg)
+*Figure 63a · ⇧⌘Space: find an open terminal by name, host or status.* [Full size](images/1.1.37/guide/switch-terminal.jpg)
 
-![Help → Keyboard shortcuts: the searchable list of shortcuts.](images/1.1.36/guide/keyboard-guide.jpg)
+![Help → Keyboard shortcuts: the searchable list of shortcuts.](images/1.1.37/guide/keyboard-guide.jpg)
 
-*Figure 63b · Help → Keyboard shortcuts: the searchable list of shortcuts.* [Full size](images/1.1.36/guide/keyboard-guide.jpg)
+*Figure 63b · Help → Keyboard shortcuts: the searchable list of shortcuts.* [Full size](images/1.1.37/guide/keyboard-guide.jpg)
 
 ### Additional shortcuts
 
@@ -1861,7 +1889,7 @@ Use the [release page](https://github.com/dheer629/DVSyncmac/releases/latest) to
 
 | Check | Expected result |
 |---|---|
-| Version | Run `dvsynq version` in Terminal. Confirm 1.1.36. |
+| Version | Run `dvsynq version` in Terminal. Confirm 1.1.37. |
 | Installation | Run `dvsynq --smoke`. Expect exit code 0. |
 | Shell | Connect to `local://`. Run `hostname` and verify your workstation name. |
 | Settings | Open AI agent. Confirm the 16 available providers. Select the intended one before testing. |
@@ -1871,9 +1899,9 @@ Use the [release page](https://github.com/dheer629/DVSyncmac/releases/latest) to
 
 The guide uses lab systems and simulated AI responses. Test the credentials and access permissions for your environment separately. [Report an issue](https://github.com/dheer629/DVSyncmac/issues/new) with redacted steps, the version and observed behavior.
 
-![A command-line connection check from the automated release suite.](images/1.1.36/guide/cli.jpg)
+![A command-line connection check from the automated release suite.](images/1.1.37/guide/cli.jpg)
 
-*Figure 65 · A command-line connection check from the automated release suite.* [Full size](images/1.1.36/guide/cli.jpg)
+*Figure 65 · A command-line connection check from the automated release suite.* [Full size](images/1.1.37/guide/cli.jpg)
 
 [Previous](#21-troubleshooting) · [Contents](#contents)
 

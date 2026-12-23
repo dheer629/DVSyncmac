@@ -393,7 +393,12 @@ function toYaml(v, ind = "") {
   if (typeof v === "string") return /^[\w./@:-][\w ./@:-]*$/.test(v) && !/^(true|false|null|yes|no|\d[\d.e+-]*)$/i.test(v) ? v : JSON.stringify(v);
   return String(v);
 }
-const linesOp = f => s => f(s.replace(/\r\n/g, "\n").split("\n")).join("\n");
+// a final line break ends the last line, it does not start another (as in sort, uniq, tac)
+const linesOp = f => s => { s = s.replace(/\r\n/g, "\n"); const end = s.length > 1 && s.endsWith("\n") ? "\n" : ""; return f((end ? s.slice(0, -1) : s).split("\n")).join("\n") + end; };
+// JavaScript rounds numbers above 2^53 (charging IDs, IMSIs with check digits, uint64 counters): carry them through as text
+const jsonLoad = s => JSON.parse(s.replace(/"(?:\\.|[^"\\])*"|-?\d[\d.eE+-]*/g, m => m[0] === '"' || m.replace(/\D/g, "").length < 16 ? m : `"\\u0001${m}\\u0001"`));
+const jsonDump = (v, n) => JSON.stringify(v, null, n).replace(/"\\u0001([^"\\]*)\\u0001"/g, "$1");
+const yamlDump = v => toYaml(v).replace(/^\n/, "").replace(/"\\u0001([^"\\]*)\\u0001"/g, "$1");
 const TEXT_OPS = [
   ["Lines", [
     ["Sort A→Z", linesOp(l => [...l].sort((a, b) => a.localeCompare(b)))], ["Sort Z→A", linesOp(l => [...l].sort((a, b) => b.localeCompare(a)))],
@@ -407,7 +412,7 @@ const TEXT_OPS = [
   ["Encode", [["Base64 encode", b64e], ["Base64 decode", b64d], ["URL encode", s => encodeURIComponent(s)], ["URL decode", s => decodeURIComponent(s)],
     ["Hex dump", s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, "0")).join(" ").replace(/((?:\w\w ){16})/g, "$1\n")],
     ["Strip ANSI / colours", s => s.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\x1b\][^\x07]*\x07/g, "")], ["HTML escape", s => esc(s)]]],
-  ["Data", [["JSON pretty", s => JSON.stringify(JSON.parse(s), null, 2)], ["JSON minify", s => JSON.stringify(JSON.parse(s))], ["JSON → YAML", s => toYaml(JSON.parse(s)).replace(/^\n/, "")],
+  ["Data", [["JSON pretty", s => jsonDump(jsonLoad(s), 2)], ["JSON minify", s => jsonDump(jsonLoad(s))], ["JSON → YAML", s => yamlDump(jsonLoad(s))],
     ["JWT decode", s => { const p = s.trim().split("."); if (p.length < 2) throw new Error("Not a JWT (header.payload.signature)"); const h = JSON.parse(b64d(p[0])), b = JSON.parse(b64d(p[1])); for (const k of ["exp", "iat", "nbf", "auth_time"]) if (b[k]) b[k + "_utc"] = new Date(b[k] * 1000).toISOString(); return "// header\n" + JSON.stringify(h, null, 2) + "\n// payload\n" + JSON.stringify(b, null, 2) + (b.exp ? `\n// ${b.exp * 1000 < Date.now() ? "EXPIRED" : "valid until"} ${new Date(b.exp * 1000).toISOString()}` : ""); }],
     ["Epoch → date", s => s.replace(/\b(1\d{9})(\d{3})?\b/g, (m, a, ms) => `${m} [${new Date(+a * 1000 + (ms ? +ms : 0)).toISOString()}]`)], ["Date → epoch", s => s.replace(/\b\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?/g, m => `${m} [${Math.floor(Date.parse(m.replace(" ", "T")) / 1000)}]`)],
     ["SHA-256", async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("")],
@@ -495,7 +500,7 @@ function regexDlg(pat = "", sample) {
   const run = () => {
     const p = $("#rx-p", m.el).value, txt = $("#rx-t", m.el).value;
     const fl = "g" + ($("#rx-i", m.el).checked ? "i" : "") + ($("#rx-m", m.el).checked ? "m" : "") + ($("#rx-s", m.el).checked ? "s" : "");
-    $("#rx-grep", m.el).textContent = `grep -${$("#rx-i", m.el).checked ? "i" : ""}nE '${p.replace(/'/g, "'\\''")}' <file>`;
+    $("#rx-grep", m.el).textContent = `grep -${$("#rx-i", m.el).checked ? "i" : ""}nE '${p.replace(/\\d/g, "[0-9]").replace(/\\D/g, "[^0-9]").replace(/\(\?(?::|<\w+>)/g, "(").replace(/([*+?}])\?/g, "$1").replace(/'/g, "'\\''")}' <file>`;      // grep -E knows no \d, (?:…) or lazy *?
     if (!p) { $("#rx-v", m.el).textContent = txt; $("#rx-stat", m.el).textContent = ""; $("#rx-g", m.el).innerHTML = ""; return; }
     let rx; try { rx = new RegExp(p, fl); } catch (e) { $("#rx-stat", m.el).innerHTML = `<span class="fail-t">⚠ ${esc(e.message)}</span>`; return; }
     const ms = [...txt.matchAll(rx)].filter(x => x[0].length).slice(0, 500);

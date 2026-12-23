@@ -423,6 +423,91 @@ async def run(out: Path):
             S(r, "re-import of exported config keeps the 3 forwards", k and len(back[k].get("tunnels", [])) == 3, back.get(k))
         await W.step("Export to OpenSSH config and re-import (round trip)", s_export, shot=False)
 
+        async def s_ec2_keys(r):
+            C = Path("/etc/ssh/e2e/client")
+            if not (C / "ec2-ed25519.ppk").exists():
+                r["note"] = "key-only sshd on 2225 / puttygen not set up on this machine"
+                return "SKIP"
+            reg = "Windows Registry Editor Version 5.00\n\n" + "".join(
+                f'[HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions\\{n.replace(" ", "%20")}]\n"HostName"="127.0.0.1"\n"UserName"="ec2-user"\n'
+                f'"PortNumber"=dword:{2225:08x}\n"Protocol"="ssh"\n"PublicKeyFile"="{(C / k).as_posix()}"\n\n'
+                for n, k in (("EC2 web ed25519", "ec2-ed25519.ppk"), ("EC2 legacy ppk v2", "ec2-rsa-v2.ppk"), ("EC2 protected key", "ec2-protected.ppk")))
+            ep = out / "fixtures" / "ec2_sessions.reg"
+            ep.write_bytes(b"\xff\xfe" + reg.replace("\n", "\r\n").encode("utf-16-le"))
+            await W.js("tool('import')")
+            await pg.wait_for_selector("#imp-file")
+            await pg.set_input_files("#imp-file", [str(ep)])
+            await pg.wait_for_function("document.querySelectorAll('#imp-res > div').length >= 1", timeout=15000)
+            res = await pg.inner_text("#imp-res")
+            S(r, "PuTTY sessions with .ppk keys imported", "ec2_sessions.reg: found 3, added 3" in res, res)
+            await pg.click("#modal-root .overlay:last-child [data-close]")
+            got = {x["name"]: x for x in st.sessions if x["name"].startswith("EC2 ")}
+            S(r, "PublicKeyFile -> key file, user ec2-user, port 2225", got.get("EC2 web ed25519", {}).get("key_file", "").endswith("ec2-ed25519.ppk")
+              and got["EC2 web ed25519"]["username"] == "ec2-user" and int(got["EC2 web ed25519"]["port"]) == 2225, got.get("EC2 web ed25519"))
+
+            async def open_tab(name):
+                await pg.click("[data-side=sessions]")
+                await pg.evaluate("expandAllSessions()")
+                await pg.dblclick(f"#sess-tree >> text={name}")
+                await pg.wait_for_timeout(800)
+                return await W.active()
+
+            tid = await open_tab("EC2 web ed25519")
+            S(r, "Ed25519 .ppk (v3): connected to the key-only server without any password", await W.wait_status(tid), W.lines(tid, 20)[-300:])
+            S(r, "logged in as ec2-user", (await remote(tid, "id -un")).strip() == "ec2-user")
+            await pg.wait_for_timeout(600)
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_ec2_ppk_connected.png"))
+            tid2 = await open_tab("EC2 legacy ppk v2")
+            S(r, "RSA .ppk (v2, older PuTTYgen): connected", await W.wait_status(tid2) and (await remote(tid2, "id -un")).strip() == "ec2-user")
+            tid3 = await open_tab("EC2 protected key")
+            prompt = ""
+            for _ in range(40):
+                await pg.wait_for_timeout(250)
+                t = core.tabs.get(tid3)
+                if t and "Passphrase for the private key" in t.stream:
+                    prompt = t.stream.rstrip().splitlines()[-1]
+                    break
+            S(r, "passphrase-protected .ppk: terminal asks 'Passphrase for the private key'", "Passphrase for the private key" in prompt, prompt)
+            await W.prompt_shown(tid3)
+            await pg.keyboard.type((C / ".pass").read_text().strip())
+            await pg.keyboard.press("Enter")
+            S(r, "correct passphrase: connected", await W.wait_status(tid3) and (await remote(tid3, "id -un")).strip() == "ec2-user")
+
+            # New session + Import key… with the .pem an EC2 key pair downloads
+            await W.js("editSession({})")
+            await pg.wait_for_selector("#f-host")
+            await pg.fill("#f-host", "127.0.0.1")
+            await pg.fill("#f-port", "2225")
+            await pg.fill("#f-name", "EC2 from pem")
+            await pg.click(".ptree [data-mt=data]")
+            await pg.fill("#f-username", "ec2-user")
+            await pg.click(".ptree [data-mt=auth]")
+            async with pg.expect_file_chooser() as fc:
+                await pg.click("[data-keyimp=f-key]")
+            await (await fc.value).set_files(str(C / "ec2-keypair.pem"))
+            await pg.wait_for_function("document.querySelector('#f-key').value.endsWith('ec2-keypair.pem')", timeout=10000)
+            S(r, "Import key… copies the .pem into DVSynq and fills the path; method switches to key",
+              (core.store.root / "keys" / "ec2-keypair.pem").exists() and await pg.input_value("#f-auth") in ("key", "auto"))
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}b_import_key.png"))
+            await pg.click("#modal-root .overlay:last-child .mf .btn.primary")         # Open
+            await pg.wait_for_timeout(800)
+            tid4 = await W.active()
+            S(r, "session with the imported .pem: connected as ec2-user", await W.wait_status(tid4) and (await remote(tid4, "id -un")).strip() == "ec2-user")
+
+            st.upsert_session({"name": "EC2 password only", "host": "127.0.0.1", "port": 2225, "username": "ec2-user", "auth": "password"})
+            core.broadcast_sessions()
+            await pg.wait_for_timeout(600)
+            tid5 = await open_tab("EC2 password only")
+            for _ in range(40):
+                await pg.wait_for_timeout(250)
+                if "accepts only keys" in W.lines(tid5, 40):
+                    break
+            txt = W.lines(tid5, 40)
+            S(r, "key-only server and no key: clear advice instead of a pointless password prompt",
+              "accepts only keys" in txt and "password:" not in txt, txt[-300:])
+            await pg.screenshot(path=str(W.shots / f"S{W.n:02d}c_key_only_advice.png"))
+        await W.step("PuTTY .ppk keys and an EC2 .pem on a key-only server (EC2 style)", s_ec2_keys)
+
         async def s_final(r):
             await W.js(f"activate('{W.t_args}')")
             await pg.click("[data-side=tunnels]")
@@ -451,6 +536,7 @@ async def run(out: Path):
                     if t.stream.count(want) >= n and t.prompt_fut is not None:
                         break
                     await pg.wait_for_timeout(250)
+                await W.prompt_shown(tid)
                 await pg.keyboard.type(typed)
                 await pg.keyboard.press("Enter")
             await W.wait_status(tid)

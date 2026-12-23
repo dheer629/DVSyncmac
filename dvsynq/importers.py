@@ -39,7 +39,10 @@ def _putty_session(name: str, g) -> dict:
     if tt:
         sess["term_type"] = tt
     if proto == "serial":
-        sess.update(serial_port=str(g("SerialLine", "COM1")), baud=int(g("SerialSpeed", 9600) or 9600))
+        sess.update(serial_port=str(g("SerialLine", "COM1")), baud=int(g("SerialSpeed", 9600) or 9600),
+                    data_bits=int(g("SerialDataBits", 8) or 8), parity={1: "O", 2: "E", 3: "M", 4: "S"}.get(int(g("SerialParity", 0) or 0), "N"),
+                    stop_bits={3: 1.5, 4: 2}.get(int(g("SerialStopHalfbits", 2) or 2), 1),
+                    flow_control={1: "xon", 2: "rts", 3: "dsr"}.get(int(g("SerialFlowControl", 0) or 0), ""))
     fw = str(g("PortForwardings", "") or "")
     if fw:
         sess["tunnels"] = _putty_forwards(fw, bool(int(g("LocalPortAcceptAll", 0) or 0)), bool(int(g("RemotePortAcceptAll", 0) or 0)))
@@ -60,7 +63,57 @@ def _putty_session(name: str, g) -> dict:
                          "remote_dns": str(g("ProxyDNS", 1)) != "0"}
     if g("RemoteCommand", ""):
         sess["startup_commands"] = str(g("RemoteCommand"))
+    sess.update(_putty_terminal(g))
     return sess
+
+
+_CODEPAGES = (("utf-8", "utf-8"), ("iso-8859-1:", "latin-1"), ("win1252", "cp1252"), ("cp437", "cp437"), ("cp850", "cp850"), ("koi8-r", "koi8-r"),
+              ("cp932", "shift_jis"), ("shift", "shift_jis"), ("cp936", "gb18030"), ("gb", "gb18030"))
+
+
+def _putty_terminal(g) -> dict:
+    """Terminal, window and connection settings the user changed from PuTTY's defaults. Values left at PuTTY's default are
+    not copied, so an imported session keeps DVSynq's own defaults there; font and colours stay with the DVSynq theme."""
+    def n(k, d):
+        try:
+            return int(g(k, d))
+        except (TypeError, ValueError):
+            return d
+    out: dict = {}
+    if n("Compression", 0):
+        out["compression"] = True
+    if not n("TCPNoDelay", 1):
+        out["tcp_nodelay"] = False
+    if n("LFImpliesCR", 0):
+        out["convert_eol"] = True
+    if n("LocalEcho", 2) in (0, 1):
+        out["local_echo"] = "off" if n("LocalEcho", 2) else "on"
+    if not n("BackspaceIsDelete", 1):
+        out["backspace"] = "ctrl-h"
+    if not n("WarnOnClose", 1):
+        out["confirm_close"] = "off"
+    if n("CloseOnExit", 1) == 2:
+        out["close_on_exit"] = "always"
+    if n("Beep", 1) in (0, 2):
+        out["bell"] = "visual" if n("Beep", 1) else "none"
+    if n("CurType", 0) in (1, 2):
+        out["cursor_style"] = "underline" if n("CurType", 0) == 1 else "bar"
+    if n("LogType", 0) in (1, 2):
+        out["log_session"] = True
+    if n("ScrollbackLines", 2000) > 20000:                     # PuTTY's 2000 is less than DVSynq keeps anyway
+        out["scrollback"] = min(n("ScrollbackLines", 0), 1_000_000)
+    if g("WinTitle", ""):
+        out["window_title"] = str(g("WinTitle"))
+    if g("X11Display", ""):
+        out["x11_display"] = str(g("X11Display"))
+    cp = str(g("LineCodePage", "") or "").lower()
+    enc = next((e for k, e in _CODEPAGES if cp.startswith(k)), "")
+    if enc and enc != "utf-8":
+        out["encoding"] = enc
+    env = dict(x.split("=", 1) for x in str(g("Environment", "") or "").split(",") if "=" in x)
+    if env:
+        out["env"] = env
+    return out
 
 
 def import_putty_registry() -> list[dict]:
@@ -136,8 +189,8 @@ def _putty_forwards(s: str, local_all: bool = False, remote_all: bool = False) -
         m = re.match(r"^([46]?)([LRD])(?:\[?([^\]=]+?)\]?:)?(\d+)(?:=(?:\[([^\]]+)\]|([^:=]+)):(\d+))?$", item) or \
             re.match(r"^([46]?)([LRD])()(\d+)(?:\t(?:\[([^\]]+)\]|([^:]+)):(\d+))?$", item)
         if m:
-            _, typ, lh, lp, dh6, dh, dp = m.groups()
-            default = "0.0.0.0" if (typ in "LD" and local_all) or (typ == "R" and remote_all) else ("127.0.0.1" if typ != "R" else "")
+            ver, typ, lh, lp, dh6, dh, dp = m.groups()
+            default = "0.0.0.0" if (typ in "LD" and local_all) or (typ == "R" and remote_all) else ("" if typ == "R" else "::1" if ver == "6" else "127.0.0.1")
             t = {"type": typ, "listen_host": lh or default, "listen_port": int(lp)}
             if typ != "D":
                 t.update(dest_host=dh6 or dh or "", dest_port=int(dp or 0))
@@ -194,6 +247,8 @@ def parse_putty_args(args: str) -> dict:
             i += 1
         elif t == "-A":
             out["agent_forward"] = True
+        elif t == "-C":
+            out["compression"] = True
         elif t == "-X":
             out["x11"] = True
         elif t == "-telnet":
@@ -221,7 +276,7 @@ def import_superputty_xml(text: str) -> list[dict]:
         if ps and ps != "Default Settings":
             sess["putty_session"] = ps
         ea = parse_putty_args(extra)
-        for k in ("username", "key_file", "agent_forward", "x11", "putty_session"):
+        for k in ("username", "key_file", "agent_forward", "x11", "compression", "putty_session"):
             if ea.get(k) and not sess.get(k):
                 sess[k] = ea[k]
         if ea.get("port") and not a.get("Port"):
@@ -284,11 +339,20 @@ def merge_putty_into(sess: dict, putty: dict) -> bool:
         if putty.get(k) and not sess.get(k):
             sess[k] = putty[k]
             changed = True
-    for k in ("x11", "agent_forward"):
+    for k in ("encoding", "tcp_nodelay"):
+        if k in putty and sess.get(k) in (None, True, "utf-8"):
+            sess[k] = putty[k]
+    for k in ("backspace", "local_echo", "confirm_close", "close_on_exit", "bell", "cursor_style", "scrollback", "window_title", "env"):
+        if putty.get(k) and not sess.get(k):
+            sess[k] = putty[k]
+            changed = True
+    for k in ("x11", "agent_forward", "compression", "convert_eol", "log_session"):
         if putty.get(k) and not sess.get(k):
             sess[k] = True
             changed = True
-    if putty.get("keepalive") and sess.get("keepalive", 30) == 30:
+    if putty.get("x11_display") and sess.get("x11_display") in (None, "", "localhost:0"):
+        sess["x11_display"] = putty["x11_display"]
+    if putty.get("keepalive") and sess.get("keepalive") in (None, 30):
         sess["keepalive"] = putty["keepalive"]
     return changed
 

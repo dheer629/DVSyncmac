@@ -90,7 +90,7 @@ class Highlighter:
 
 VIEW_KEYS = ("font_family", "font_size", "cols", "rows", "scrollback", "cursor_style", "cursor_blink", "term_theme",
              "bell", "backspace", "close_on_exit", "convert_eol", "no_bracketed_paste", "remote_title",
-             "confirm_close", "right_click", "copy_on_select", "local_echo")
+             "confirm_close", "right_click", "copy_on_select")
 
 
 class Tab:
@@ -107,7 +107,8 @@ class Tab:
         self.connected_at = 0.0
         self.bytes_in = 0
         self.bytes_out = 0
-        self.cols, self.rows = 120, 32
+        self.cols, self.rows = int(session.get("cols") or 0) or 120, int(session.get("rows") or 0) or 32
+        self.line_buf = ""            # line being typed when the server does not echo (local echo + line editing)
         self.replay: collections.deque[str] = collections.deque()
         self.replay_size = 0
         self.lines: collections.deque[str] = collections.deque(maxlen=int(mgr.store.settings.get("scrollback", 20000)))
@@ -601,6 +602,8 @@ class TabManager:
         old_keys = {key(t) for t in tab.session.get("tunnels") or []}
         new_tunnels = list(new.get("tunnels") or [])
         new_keys = {key(t) for t in new_tunnels}
+        if (new.get("encoding") or "utf-8") != (tab.session.get("encoding") or "utf-8"):
+            tab.decoder = codecs.getincrementaldecoder(new.get("encoding") or "utf-8")("replace")
         tab.session = dict(new)
         started, stopped = 0, 0
         for tn in list(tab.tunnels):
@@ -713,6 +716,13 @@ class TabManager:
             return "error"
         tab.connected_at = time.time()
         tab.reconnects = 0
+        tab.line_buf = ""
+        tab.decoder = codecs.getincrementaldecoder(tab.session.get("encoding") or "utf-8")("replace")
+        if (tr.cols, tr.rows) != (tab.cols, tab.rows):           # the window reported its size while we were connecting
+            try:
+                tr.resize(tab.cols, tab.rows)
+            except Exception:
+                pass
         if (tab.session.get("log_session") or self.store.settings.get("log_all_sessions")) and not tab.log_fh:
             self.start_log(tab)
         tr.start_reader()
@@ -862,16 +872,48 @@ class TabManager:
             if tab.status in ("closed", "error") and data in ("\r", "\n") and not tab.user_closed and tab.session.get("protocol", "ssh") == "ssh":
                 asyncio.ensure_future(self.reconnect(tab))        # PuTTY "press Enter to reconnect"
             return
-        raw = data.encode(tab.session.get("encoding") or "utf-8", "replace")
-        tab.bytes_out += len(raw)
         if tab.recording is not None:
             now = time.time()
             tab.recording.append({"d": data, "dt": round(now - tab.rec_t, 3)})
             tab.rec_t = now
+        data = self._local_edit(tab, data)
+        if not data:
+            return
+        raw = data.encode(tab.session.get("encoding") or "utf-8", "replace")
+        tab.bytes_out += len(raw)
         try:
             tab.transport.write(raw)
         except Exception as e:
             self._on_closed(tab, f"write failed: {e}")
+
+    def _local_edit(self, tab: Tab, data: str) -> str:
+        """PuTTY "Local echo". Auto: on Raw connections, and on Telnet until the server offers to echo, the line is shown
+        and edited here and sent whole with Enter. Force on shows it even when the server echoes; Force off never does."""
+        mode, proto = tab.session.get("local_echo") or "", tab.session.get("protocol", "ssh")
+        tr = tab.transport
+        ours = proto == "raw" or (proto == "telnet" and not getattr(tr, "server_echo", True))
+        if not ours:
+            if mode == "on" and "\x1b" not in data:
+                tab.ingest(data.replace("\r", "\r\n").replace("\x7f", "\b \b").encode(tab.session.get("encoding") or "utf-8", "replace"))
+            return data
+        if mode == "off":
+            return re.sub(r"\r(?!\n)", "\r\n", data) if proto == "raw" else data
+        out, show = "", ""
+        for ch in re.sub(r"\r\n?|\n", "\r", data):
+            if ch == "\r":
+                out, show, tab.line_buf = out + tab.line_buf + "\r\n", show + "\r\n", ""
+            elif ch in "\x7f\b":
+                if tab.line_buf:
+                    tab.line_buf, show = tab.line_buf[:-1], show + "\b \b"
+            elif ch == "\x15":                               # Ctrl+U: clear the line
+                show, tab.line_buf = show + "\b \b" * len(tab.line_buf), ""
+            elif ch < " " and ch != "\t":                    # control keys go out at once
+                out, tab.line_buf = out + tab.line_buf + ch, ""
+            else:
+                tab.line_buf, show = tab.line_buf + ch, show + ch
+        if show:
+            tab.ingest(show.encode(tab.session.get("encoding") or "utf-8", "replace"))
+        return out
 
     def resize(self, tab: Tab, cols: int, rows: int) -> None:
         cols, rows = max(10, int(cols)), max(3, int(rows))

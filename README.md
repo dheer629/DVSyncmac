@@ -8,7 +8,7 @@
     <a href="docs/USER_GUIDE.md">User guide</a> &nbsp;·&nbsp;
     <a href="docs/GALLERY.md">Feature gallery</a> &nbsp;·&nbsp;
     <a href="docs/SCREENSHOTS.md">Screenshots</a> &nbsp;·&nbsp;
-    <a href="docs/validation/1.1.36/README.md">Test report</a> &nbsp;·&nbsp;
+    <a href="docs/validation/1.1.37/README.md">Test report</a> &nbsp;·&nbsp;
     <a href="CHANGELOG.md">Changelog</a>
   </p>
   <a href="https://github.com/dheer629/DVSyncmac/actions/workflows/mac.yml"><img alt="Mac build and tests" src="https://github.com/dheer629/DVSyncmac/actions/workflows/mac.yml/badge.svg?branch=main"></a>
@@ -16,14 +16,14 @@
 
 ![Four sites side by side in DVSynq on macOS](docs/images/mac/four-sites-grid.png)
 
-The Mac edition of [DVSynq](https://github.com/dheer629/DVSynq) 1.1.36, with the same features, sessions and export files.
+The Mac edition of [DVSynq](https://github.com/dheer629/DVSynq) 1.1.37, with the same features, sessions and export files.
 
 ## Install
 
 | Your Mac | File on the [release page](https://github.com/dheer629/DVSyncmac/releases/latest) |
 |---|---|
-| Apple silicon (M1 and later) | `DVSynq-1.1.36-AppleSilicon.dmg` |
-| Intel | `DVSynq-1.1.36-Intel.dmg` |
+| Apple silicon (M1 and later) | `DVSynq-1.1.37-AppleSilicon.dmg` |
+| Intel | `DVSynq-1.1.37-Intel.dmg` |
 
 Built for macOS 14 or later, tested on macOS 15.
 

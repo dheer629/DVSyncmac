@@ -26,6 +26,10 @@ SUITES = [
     ("tunnels", "PuTTY / SuperPuTTY import and tunnels",
      "Importing PuTTY and SuperPuTTY sessions, -L / -D / -R forwards carrying real traffic, PuTTY-style Change Settings, "
      "Check tunnels and Tunnel Doctor."),
+    ("putty", "Every PuTTY setting", "Terminal, Window, Selection, Connection, SSH, Telnet, Raw and Serial settings, each checked on a real server, a "
+     "real proxy or a serial line, and the import of all of them from PuTTY."),
+    ("tools", "Settings, text tools, network tools and menus", "Global settings, all text operations compared with the system's own tools, filter, compare, "
+     "regular expressions, network tools, history, scripts, and every entry of every menu."),
     ("ai", "DVSynq Brain (AI helpers)",
      "16 providers, helpers in the terminal, filter and compare panels, approval modes, attachments, privacy masking, "
      "and the agent driving the window. Answers come from a local protocol server; no cloud model was used on the Mac."),

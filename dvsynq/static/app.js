@@ -194,7 +194,6 @@ function ensureTab(info) {
     term.onData(d => {
       const tv = t.info.view || {};
       if (tv.backspace === "ctrl-h") d = d.replace(/\x7f/g, "\b");
-      if (tv.local_echo === "on" && !S.multiexec) term.write(d.replace(/\r/g, "\r\n"));
       if (S.multiexec) {
         if (info.id !== S.active || !mirrorValid()) return setMultiExec(false);
         sendRoute(S.mirror, d);
@@ -621,7 +620,7 @@ $("#btn-new-session").onclick = () => editSession({});
 // fonts / colours / size change at once, the rest applies on the next connect).
 function editSession(s, opt = {}) {
   const live = opt.tab ? S.tabs.get(opt.tab) : null;
-  const d = Object.assign({ protocol: S.settings.default_protocol || "ssh", port: 22, auth: "auto", term_type: "xterm-256color", encoding: "utf-8", keepalive: 30, highlight: true, baud: 115200, data_bits: 8, parity: "N", stop_bits: 1, serial_port: "COM1", logon_actions: [], tunnels: [], env: {} }, s);
+  const d = Object.assign({ protocol: S.settings.default_protocol || "ssh", port: 22, auth: "auto", term_type: "xterm-256color", encoding: "utf-8", keepalive: null, highlight: true, baud: 115200, data_bits: 8, parity: "N", stop_bits: 1, serial_port: "COM1", logon_actions: [], tunnels: [], env: {} }, s);
   const st = S.settings;
   const sessList = S.state.sessions.sessions.filter(x => x.protocol === "ssh" && x.id !== d.id);
   const sessOpt = (cur, none) => `<option value="">${none}</option>` + sessList.map(x => `<option value="${x.id}" ${cur === x.id ? "selected" : ""}>${esc((x.folder ? x.folder + "/" : "") + x.name)}</option>`).join("");
@@ -660,7 +659,7 @@ function editSession(s, opt = {}) {
     <label></label><label class="chk"><input type="checkbox" id="f-eol" ${d.convert_eol ? "checked" : ""}> implicit CR in every LF</label>
     <label></label><label class="chk"><input type="checkbox" id="f-hl" ${d.highlight !== false ? "checked" : ""}> keyword highlighting (errors, warnings, IPs)</label>
     <label>Local echo</label>${radios("f-lecho", [["", "Auto"], ["on", "Force on"], ["off", "Force off"]], d.local_echo)}
-    <label></label><span class="small">Local echo applies to Telnet / Raw connections (SSH servers echo for you).</span>`)}
+    <label></label><span class="small">Auto shows and edits the line here when a Telnet or Raw server does not echo.</span>`)}
   ${pane("keyboard", `<h4>Options controlling the effects of keys</h4>
     <label>The Backspace key</label>${radios("f-bs", [["", "Control-? (127)"], ["ctrl-h", "Control-H"]], d.backspace)}`)}
   ${pane("bell", `<h4>Options controlling the terminal bell</h4>
@@ -691,7 +690,7 @@ function editSession(s, opt = {}) {
   ${pane("colours", `<h4>Terminal colours</h4>
     <label>Colour scheme</label>${sel("f-tt", [["", "Use global setting"], ...Object.entries(TERM_SCHEMES).filter(([k]) => k !== "auto")], d.term_theme)}`)}
   ${pane("connection", `<h4>Options controlling the connection</h4>
-    <label>Seconds between keepalives</label><input id="f-ka" type="number" min="0" value="${d.keepalive}" title="0 = off">
+    <label>Seconds between keepalives</label><input id="f-ka" type="number" min="0" value="${d.keepalive ?? ""}" placeholder="global: ${st.keepalive_seconds}" title="empty = global setting, 0 = off">
     <label></label><label class="chk"><input type="checkbox" id="f-reconnect" ${d.auto_reconnect ? "checked" : ""}> reconnect automatically when the connection drops</label>
     <label></label><label class="chk"><input type="checkbox" id="f-nodelay" ${d.tcp_nodelay !== false ? "checked" : ""}> disable Nagle's algorithm (TCP_NODELAY)</label>`)}
   ${pane("data", `<h4>Data to send to the server</h4>
@@ -752,6 +751,7 @@ function editSession(s, opt = {}) {
     <label>Data bits</label><input id="f-dbits" type="number" value="${d.data_bits}">
     <label>Parity</label>${sel("f-parity", [["N", "None"], ["E", "Even"], ["O", "Odd"], ["M", "Mark"], ["S", "Space"]], d.parity)}
     <label>Stop bits</label>${sel("f-sbits", [["1", "1"], ["1.5", "1.5"], ["2", "2"]], d.stop_bits)}
+    <label>Flow control</label>${sel("f-flow", [["", "None"], ["xon", "XON/XOFF"], ["rts", "RTS/CTS"], ["dsr", "DSR/DTR"]], d.flow_control || "")}
 `)}
   ${pane("localsh", `<h4>Local shell</h4>
     <label>Shell</label><input id="f-shell" value="${esc(d.shell || "")}" placeholder="${IS_MAC ? "/bin/zsh (your login shell)" : "pwsh.exe / powershell.exe / cmd.exe / wsl.exe / bash"}">`)}
@@ -840,13 +840,13 @@ function editSession(s, opt = {}) {
       right_click: rv("f-rc"), copy_on_select: rv("f-cos"), tcp_nodelay: c("f-nodelay"),
       backspace: rv("f-bs"), bell: rv("f-bell"), cols: +v("f-cols") || 0, rows: +v("f-rows") || 0, scrollback: (+v("f-sb") === st.scrollback ? 0 : Math.min(+v("f-sb") || 0, 1000000)), window_title: v("f-wt").trim(),
       font_family: v("f-font").trim(), font_size: +v("f-fs") || 0, cursor_style: rv("f-cur"), cursor_blink: rv("f-blink"), term_theme: v("f-tt"),
-      keepalive: +v("f-ka"), auto_reconnect: c("f-reconnect"), term_type: v("f-term"), env: envv,
+      keepalive: v("f-ka") === "" ? null : +v("f-ka"), auto_reconnect: c("f-reconnect"), term_type: v("f-term"), env: envv,
       proxy: pxt ? { ...px, type: pxt, host: v("f-pxh") || "localhost", port: +v("f-pxp") || ({ http: 8080, telnet: 23 }[pxt] || 1080), exclude: v("f-pxx"), localhost: c("f-pxl"), username: v("f-pxu"), password: v("f-pxw"), command: v("f-pxc") } : {},
       connect_first: v("f-cf"), jump_session: v("f-jump"), compression: c("f-comp"),
       auth: v("f-auth"), key_file: v("f-key").trim(), identity: v("f-identity"), save_password: c("f-savepw"), agent_forward: c("f-agentfwd"),
       x11: c("f-x11"), x11_display: v("f-x11d"), tunnels, local_accept_all: lall, remote_accept_all: rall,
       logon_actions: logon, startup_commands: v("f-startup"),
-      serial_port: v("f-sport"), baud: +v("f-baud"), data_bits: +v("f-dbits"), parity: v("f-parity"), stop_bits: +v("f-sbits"), shell: v("f-shell"),
+      serial_port: v("f-sport"), baud: +v("f-baud"), data_bits: +v("f-dbits"), parity: v("f-parity"), stop_bits: +v("f-sbits"), flow_control: v("f-flow"), shell: v("f-shell"),
     };
     delete body.has_password;
     if (v("f-pw")) body.password = v("f-pw"); else delete body.password;

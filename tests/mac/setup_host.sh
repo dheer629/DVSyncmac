@@ -26,11 +26,32 @@ for u in opsuser alpha bravo charlie delta; do
   # the test runner prepares and checks files on the host side; both accounts may change everything here
   chmod -R +a "everyone allow list,add_file,search,add_subdirectory,delete_child,delete,read,write,append,execute,readattr,writeattr,readextattr,writeextattr,readsecurity,file_inherit,directory_inherit" "/home/$u"
 done
+# 2225: keys only, like an EC2 server. Its client keys are made here by PuTTYgen (brew install putty).
+C=/etc/ssh/e2e/client; mkdir -p "$C"
+sysadminctl -addUser ec2-user -password "$(openssl rand -base64 18)" -home /home/ec2-user -shell /bin/bash 2>&1 | tail -1
+dseditgroup -o edit -a ec2-user -t user com.apple.access_ssh; mkdir -p /home/ec2-user/.ssh
+ssh-keygen -q -t rsa -b 2048 -m PEM -N '' -C ec2-keypair -f "$C/ec2-keypair.pem"; mv "$C/ec2-keypair.pem.pub" "$C/ec2-keypair.pub"
+AK=/home/ec2-user/.ssh/authorized_keys; cat "$C/ec2-keypair.pub" > "$AK"
+if command -v puttygen >/dev/null; then
+  printf 'Ec2-Passphr4se\n' > "$C/.pass"
+  puttygen -q -t ed25519 -C ec2-ed25519 -o "$C/ec2-ed25519.ppk" --new-passphrase /dev/null
+  puttygen -q -t rsa -b 2048 -C ec2-rsa-v2 -o "$C/ec2-rsa-v2.ppk" --ppk-param version=2 --new-passphrase /dev/null
+  puttygen -q -t ed25519 -C ec2-protected -o "$C/ec2-protected.ppk" --new-passphrase "$C/.pass"
+  for k in ec2-ed25519 ec2-rsa-v2; do puttygen "$C/$k.ppk" -L >> "$AK"; done
+  puttygen "$C/ec2-protected.ppk" -L --old-passphrase "$C/.pass" >> "$AK"
+else                                                       # Homebrew has no ready-made putty for this Mac: PuTTYgen keys from the fixtures
+  F="$(dirname "$0")/../fixtures/ppk"; echo 'correct horse' > "$C/.pass"
+  cp "$F/ed25519-v3.ppk" "$C/ec2-ed25519.ppk"; cp "$F/rsa-v2.ppk" "$C/ec2-rsa-v2.ppk"; cp "$F/ed25519-v3-enc.ppk" "$C/ec2-protected.ppk"
+  cat "$F/authorized_keys" >> "$AK"
+fi
+chown -R ec2-user:staff /home/ec2-user; chmod 755 /home/ec2-user; chmod 700 /home/ec2-user/.ssh; chmod 600 "$AK"; chmod 755 "$C"; chmod 644 "$C"/* "$C/.pass"
 mkdir -p /etc/ssh/e2e && rm -f /etc/ssh/e2e/hk* && ssh-keygen -q -t ed25519 -N '' -f /etc/ssh/e2e/hk
 install -m 644 "$(dirname "$0")/../fixtures/ppk/authorized_keys" /etc/ssh/e2e/ppk_keys
-for p in 2222 2223 2224; do
-  { echo "Port $p"; echo "ListenAddress 127.0.0.1"; echo "HostKey /etc/ssh/e2e/hk"; echo "UsePAM yes"; echo "AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/e2e/ppk_keys"; echo "PasswordAuthentication yes"; echo "PermitRootLogin no"
-    echo "KbdInteractiveAuthentication yes"; echo "MaxStartups 200"; echo "PerSourcePenalties no"; echo "PidFile /var/run/sshd_$p.pid"
+for p in 2222 2223 2224 2225 2226; do
+  { echo "Port $p"; echo "ListenAddress 127.0.0.1"; echo "HostKey /etc/ssh/e2e/hk"; echo "UsePAM yes"; echo "AcceptEnv LANG LC_* DVS_*"; echo "X11Forwarding yes"; [ -x /opt/X11/bin/xauth ] && echo "XAuthLocation /opt/X11/bin/xauth"; [ $p = 2226 ] && echo "GatewayPorts clientspecified"; echo "AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/e2e/ppk_keys"; echo "PermitRootLogin no"
+    if [ $p = 2225 ]; then printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nAuthenticationMethods publickey\nAllowUsers ec2-user\n'
+    else printf 'PasswordAuthentication yes\nKbdInteractiveAuthentication yes\n'; fi
+    echo "MaxStartups 200"; echo "PerSourcePenalties no"; echo "PidFile /var/run/sshd_$p.pid"
     [ $p = 2223 ] && echo "AllowTcpForwarding no" || echo "AllowTcpForwarding yes"
     [ $p = 2224 ] || echo "Subsystem sftp internal-sftp"; } > /etc/ssh/e2e/$p.conf
   /usr/sbin/sshd -t -f /etc/ssh/e2e/$p.conf && /usr/sbin/sshd -f /etc/ssh/e2e/$p.conf
@@ -49,4 +70,4 @@ if ! SSH_ASKPASS=/tmp/ask.sh SSH_ASKPASS_REQUIRE=force ssh -v -p 2222 -o StrictH
   ssh-keyscan -T 5 -p 2299 127.0.0.1 >/dev/null 2>&1; sleep 1; tail -40 /tmp/dbg.out; exit 1
 fi
 grep login-ok /tmp/try.out
-echo "sshd 2222, 2223 (no forwarding), 2224 (no SFTP) running"
+echo "sshd 2222, 2223 (no forwarding), 2224 (no SFTP), 2225 (keys only), 2226 (client-chosen remote forward address) running"
