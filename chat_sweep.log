@@ -1,0 +1,34 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Type and send while an approval is waiting
+     -> PASS  ✓ approval open: message box and send button stay usable; ✓ main button is Send now, second one is Queue, status explains it; ✓ the card closes as 'Not run, you sent a new message'; ✓ the same task goes on with the new instruction and asks for BRAVO; ✓ BRAVO ran it, ALPHA never did; ✓ both messages and the answer are in the chat; ✓ nothing covers the message box or its buttons
+[S02] Queue messages, edit and remove them
+     -> PASS  ✓ while working: main button is Queue, second is Send now; ✓ three queued messages are listed; ✓ remove and edit in the queue; ✓ they run one after another, in order; ✓ queue box disappears when empty
+[S03] Send now interrupts and redirects
+     -> PASS  ✓ ⌘Enter: the model is interrupted and answers the new message (0.2s); ✓ Send now on a queued message does the same
+[S04] Stop pauses the queue, Resume continues
+     -> PASS  ✓ Esc stops the task; the queue pauses instead of firing; ✓ Resume sends it
+[S05] Reject with a note
+     -> PASS  ✓ the note reaches the AI and the command did not run; ✓ the note is shown in the chat
+[S06] Approve read-only commands for this task
+     -> PASS  ✓ read-only command: card offers approval for the whole task; ✓ the next read-only command ran without asking, marked pre-approved; ✓ a change still asks, without that option; ✓ Alt+N rejects
+[S07] Every command explained; copy it, save it, save the chat
+     -> PASS  ✓ no explanation from the AI: the card says so and offers to ask; ✓ then the card has What it does, Why it is needed and DVSynq's own step by step; ✓ Copy: command, what, why, steps, target and risk in one text; ✓ Save writes the same text to Downloads; ✓ the message does not cover the message box; ✓ Approve and Reject stay in view while the card is read from the top; ✓ editing the command marks the AI text as outdated; ✓ the edited command is explained again before it runs; ✓ Save whole chat to Downloads (Markdown); ✓ Save all commands + summaries
+[S08] Brain opens sessions only after approval, several with one card
+     -> PASS  ✓ one card lists every session with its address, folder and production label; nothing is open yet; ✓ commands that run by themselves on opening are shown; ✓ the button follows the ticks; ✓ exactly the ticked sessions are open and connected; ✓ your view stays on your tab; ✓ already open: the card says so; ✓ rejected: no new tab
+[S09] Stay on the current tab, ask before another one
+     -> PASS  ✓ the current tab is named above the message box; ✓ both commands ran on ALPHA although BRAVO was in view; ✓ the card lists the tab with its number and 'Other tab'; the tab bar marks it; ✓ a read-only command is green and says SAFE; ✓ a command for BRAVO is marked 'Not your current tab' with clear buttons; ✓ Alt+Y does not approve another tab; ✓ the mark goes away once answered; ✓ 'Use ALPHA instead' reviews and runs it on ALPHA; ✓ reading another tab's screen asks too; ✓ after Allow it is read
+[S10] Colour code: safe, check first, not safe
+     -> PASS  ✓ each suggested command has its own colour: green, amber, red; ✓ the block says NOT SAFE in words; ✓ other code is not coloured; ✓ the text for copy and run is unchanged; ✓ command bar: 'uptime' shows SAFE; ✓ command bar: 'systemctl restart nginx' shows NOT SAFE; ✓ command bar: 'some-unknown-tool --x' shows CHECK FIRST; ✓ approval card for 'rm -rf /srv/x' is danger; ✓ approval card for 'touch /tmp/x' is check
+[S11] Edit any message, keep every version
+     -> PASS  ✓ an earlier message can be edited; the chat continues from there; ✓ version switch 2/2 appears; ✓ ‹ brings the old branch back completely; ✓ › returns to the new one; ✓ ↑ in an empty box edits the last message, Esc cancels
+[S12] Reload the window in the middle of a task
+     -> PASS  ✓ after a reload: chat, waiting approval, queue and draft are all back; ✓ the restored card works, then the queue continues
+[S13] Two windows stay in step
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+     -> PASS  ✓ approved in one window: the card closes in the other
+[S14] Conversations: rename, star, search, open; model picker
+     -> PASS  ✓ rename and star; ✓ search; ✓ open brings the conversation back; ✓ model picker changes the model
+[S15] Lost connection and small window
+     -> PASS  ✓ engine not reachable: the text stays in the box; ✓ small window: Stop, Send now and Queue are all visible
+
+CHAT: {'PASS': 15, 'FAIL': 0, 'SKIP': 0}  page errors: 0 []

@@ -1,0 +1,23 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Settings, General: protocol, user, keepalive, logging, confirmation, file panel, latency
+     -> PASS  ✓ default protocol preselected in a new session; ✓ keepalive left to the global value; ✓ default user name used: no login prompt; ✓ global keepalive of 1 s: packets on the idle line; ✓ closing a connected tab asks first; ✓ log all sessions, with a timestamp on every line; ✓ file panel opens by itself when the option is on; ✓ live latency measured
+[S02] Settings, Terminal: font, scrollback, cursor, copy on select, right click
+     -> PASS  ✓ open tabs take font, size and cursor at once; ✓ scrollback limited to 1000 lines; ✓ copy on select; ✓ right click pastes
+[S03] Settings, Highlighting: own rule, on and off
+     -> PASS  ✓ own rule colours only the match (magenta); ✓ highlighting switched off: plain text
+[S04] Text workbench: every operation checked against the system's own tools
+     -> PASS  ✓ Remove duplicates; ✓ Remove blank lines; ✓ Trim spaces; ✓ Reverse lines; ✓ Sort numeric; ✓ Add line numbers; ✓ Join lines with ,; ✓ Split on , ; |; ✓ Align columns; ✓ UPPER; ✓ lower; ✓ Title Case; ✓ Base64 encode; ✓ Base64 decode; ✓ URL encode; ✓ URL decode; ✓ Hex dump; ✓ Strip ANSI / colours; ✓ HTML escape; ✓ SHA-256; ✓ Error / warning lines; ✓ IP addresses; ✓ URLs; ✓ K8s pod names; ✓ Hostnames / FQDNs; ✓ Numbers; ✓ Epoch → date; ✓ Date → epoch; ✓ Sort A→Z keeps the final newline at the end; ✓ Sort Z→A; ✓ Count duplicates agrees with sort | uniq -c; ✓ JSON pretty: same data, 64-bit number exact; ✓ JSON minify; ✓ JSON → YAML: a YAML parser reads back the same data; ✓ JWT decode with expiry; ✓ Stats counts like wc; ✓ bad input: message, no crash; ✓ find / replace with groups; ✓ column 2, like awk; ✓ all 36 operations covered
+[S05] Filter lines: every option compared with grep
+     -> PASS  ✓ regex, any case = grep -iE; ✓ match case = grep -E; ✓ plain text: . and ? are not special; ✓ invert = grep -v; ✓ context 1 = grep -C1; ✓ remove duplicates, line numbers; ✓ all tabs, each with its own heading; ✓ broken pattern: message; ✓ Save .txt
+[S06] Compare: every option, checked with diff
+     -> PASS  ✓ exact comparison = diff -u; ✓ ignore whitespace; ✓ ignore numbers and ages; ✓ ignore case; ✓ Copy unified diff; ✓ Save .diff
+[S07] Regex tester: flags, groups, grep command that really works
+     -> PASS  ✓ i: ignore case; ✓ m: ^ at every line; ✓ s: . matches line breaks; ✓ groups and named groups in the table; ✓ the copied grep command finds the same lines
+[S08] Network tools: all six
+     -> PASS  ✓ TCP check on an open port shows the SSH banner; ✓ TCP check on a closed port; ✓ port scan with a range; ✓ DNS lookup; ✓ DNS lookup of a name that does not exist; ✓ ping runs in a terminal you can see; ✓ which process uses a local port: DVSynq finds itself; ✓ find a free port: it really is free
+[S09] Snippets, palette, command history, articles, scripts, log start / stop
+     -> PASS  ✓ new snippet saved and pinned to the button bar; ✓ started from the command palette, both lines run; ✓ command history: search, and unique only; ✓ clear history asks, then empties it; ✓ article written in the app is searchable; ✓ Python script: opens a session, runs a command, shows the result; ✓ script deleted; ✓ logging started and stopped from the menu; the log is listed
+[S10] Every entry of every menu
+     -> PASS  ✓ File menu: 13 entries, none fails; ✓ Edit menu: 15 entries, none fails; ✓ Session menu: 14 entries, none fails; ✓ Window menu: 11 entries, none fails; ✓ View menu: 23 entries, none fails; ✓ Tools menu: 17 entries, none fails; ✓ Ai menu: 6 entries, none fails; ✓ Help menu: 6 entries, none fails; ✓ 94 entries started
+
+TOOLS: {'PASS': 10, 'FAIL': 0, 'SKIP': 0}  page errors: 0 []

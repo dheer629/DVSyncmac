@@ -1,0 +1,19 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Screenshot of the current terminal
+     -> PASS  ✓ ⇧⌘J takes the current terminal and opens the gallery; ✓ the picture has the terminal's text, name and address; ✓ only the visible part: line 5 scrolled away
+[S02] Hide addresses, black out a part
+     -> PASS  ✓ IP address and user@host are gone, the rest stays; ✓ blacked-out part is really black in the file
+[S03] Screenshots of all tabs: PNG, PDF, attach
+     -> PASS  ✓ camera menu: this terminal, earlier output, all tabs, window; ✓ one picture per tab, without switching tabs; ✓ both are saved; ✓ the background tab's own text is in its picture; ✓ terminal colours are kept (red background); ✓ one PDF with a page per tab; ✓ Attach to Brain puts them in the message box, not sent
+[S04] Terminal with earlier output, copy
+     -> PASS  ✓ earlier output is in the picture (80 lines and more); ✓ Copy puts a picture on the clipboard
+[S05] Export all chats, chosen sections, ZIP
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+     -> PASS  ✓ the window offers this chat, chosen chats and all chats; ✓ all chats, only commands and summaries; ✓ the chosen sections are remembered; ✓ one file per chat in a ZIP
+[S06] Export chosen chats and a single question
+     -> PASS  ✓ from Conversations: only the chosen chat; ✓ ⇩ on a message offers only this question
+[S07] Terminal output: one file, separate files
+     -> PASS  ✓ every open terminal is listed and chosen; ✓ all terminals in one .log, each with a heading; ✓ earlier output is included (line 1 of 80); ✓ separate files ask for a folder; ✓ one file per terminal, each with its own output; ✓ addresses hidden
+[S08] Add to a log file, choose a file, copy
+     -> PASS  ✓ added to the end of a log file, only the current terminal, only the last lines; ✓ the last log file is offered again; ✓ the chat follows as plain text; ✓ a file of my choice, replaced after a question, format from its name; ✓ whole chat on the clipboard; ✓ output of all terminals on the clipboard
+CAPTURE: {'PASS': 8, 'FAIL': 0, 'SKIP': 0}  page errors: 0 []

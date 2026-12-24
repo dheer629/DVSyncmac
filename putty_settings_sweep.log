@@ -1,0 +1,141 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Session: save, filter, load, delete, folder, colour, notes
+     -> PASS  ✓ Save stores name, folder, tab colour and notes; ✓ filter finds it, Load brings all of it back; ✓ Delete asks, then removes the saved session
+[S02] Session: close window on exit (always, never, only on clean exit)
+     -> PASS  ✓ always, exit code 3: tab closes; ✓ clean, exit code 0: tab closes; ✓ clean, exit code 3: tab stays; ✓ never, exit code 0: tab stays
+[S03] Logging: all session output to a file
+     -> PASS  ✓ everything the server sent is in the log file
+[S04] Terminal: implicit CR in LF, keyword highlighting
+     -> PASS  ✓ implicit CR in every LF on: next line starts at column 0; ✓ implicit CR in every LF off: next line starts at column 6; ✓ keyword highlighting on: ERROR is coloured; ✓ keyword highlighting off: plain text
+[S05] Terminal: local echo auto / on / off on real telnet negotiation
+     -> PASS  ✓ server does not echo, local echo auto: typing is shown once; ✓ server does not echo, local echo auto: the server got the line; ✓ server echoes, local echo auto: typing is shown once; ✓ server echoes, local echo auto: the server got the line; ✓ server does not echo, local echo on: typing is shown once; ✓ server does not echo, local echo on: the server got the line; ✓ server does not echo, local echo off: typing is hidden; ✓ server does not echo, local echo off: the server got the line
+[S06] Keyboard: the Backspace key
+     -> PASS  ✓ Backspace set to Control-?: the server receives 0x7f; ✓ Backspace set to ctrl-h: the server receives 0x08
+[S07] Bell: none, visual, beep
+     -> PASS  ✓ none: nothing happens; ✓ visual: tab flashes; ✓ sound: beep plays
+[S08] Features: bracketed paste, title set by the server
+     -> PASS  ✓ bracketed paste disabled: plain text is sent; ✓ server title allowed: the tab is renamed; ✓ bracketed paste left on: the server sees the markers; ✓ server title not allowed: the tab keeps its name
+[S09] Window: columns, rows, scrollback, title, automatic size
+     -> PASS  ✓ the server sees 100 columns and 20 rows; ✓ window title shown on the tab; ✓ scrollback keeps 200 lines plus the screen; ✓ 0 x 0: the terminal follows the window size
+[S10] Appearance and Colours: font, size, cursor, blink, scheme
+     -> PASS  ✓ font and size used on screen; ✓ cursor is an underline that does not blink; ✓ colour scheme of this session only; ✓ other sessions keep the global look
+[S11] Behaviour: warn before closing
+     -> PASS  ✓ warn before closing on: asks, and No keeps the tab; ✓ warn before closing off: closes at once
+[S12] Translation: all 8 character sets, both directions
+     -> PASS  ✓ utf-8: € is shown and sent as the right bytes; ✓ latin-1: é is shown and sent as the right bytes; ✓ cp1252: € is shown and sent as the right bytes; ✓ cp437: ═ is shown and sent as the right bytes; ✓ cp850: ß is shown and sent as the right bytes; ✓ koi8-r: Я is shown and sent as the right bytes; ✓ shift_jis: 日 is shown and sent as the right bytes; ✓ gb18030: 中 is shown and sent as the right bytes
+[S13] Selection: right mouse button, copy on select
+     -> PASS  ✓ copy on select on; ✓ right mouse button pastes; ✓ Shift + right click still opens the menu; ✓ copy on select off; ✓ right mouse button opens the menu
+[S14] Connection: seconds between keepalives, 0 = off
+     -> PASS  ✓ keepalive every second: packets on the idle line; ✓ 0 = off: the idle line stays silent; ✓ telnet: NOP sent as keepalive
+[S15] Connection: automatic reconnect, Nagle's algorithm
+     -> PASS  ✓ line cut: reconnects by itself; ✓ and the terminal works again; ✓ TCP_NODELAY set on the socket; ✓ TCP_NODELAY not set on the socket
+[S16] Data: login name, terminal type, environment variables
+     -> PASS  ✓ terminal type, both environment variables and the login name reach the server
+[S17] Proxy: SOCKS4, SOCKS5, HTTP, Telnet, local command, exclusions, test button
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49957)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 67, in handle
+    fn(h.request)
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 123, in socks4
+    _v, _cmd, port = struct.unpack(">BBH", c.recv(4))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: unpack requires a buffer of 4 bytes
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49960)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 67, in handle
+    fn(h.request)
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 130, in socks5
+    _v, n = c.recv(2)
+    ^^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49966)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 67, in handle
+    fn(h.request)
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 154, in telnet
+    _c, host, port = line(c).decode().split()
+    ^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 0)
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49980)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 67, in handle
+    fn(h.request)
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 130, in socks5
+    _v, n = c.recv(2)
+    ^^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49983)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 67, in handle
+    fn(h.request)
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/putty_settings_sweep.py", line 130, in socks5
+    _v, n = c.recv(2)
+    ^^^^^
+ValueError: not enough values to unpack (expected 2, got 0)
+----------------------------------------
+     -> PASS  ✓ SOCKS4: connected through the proxy; ✓ SOCKS5: connected through the proxy; ✓ HTTP: connected through the proxy; ✓ TELNET: connected through the proxy; ✓ proxy user name sent; ✓ local proxy command carries the connection; ✓ excluded address connects directly; ✓ local addresses skip the proxy unless ticked; ✓ telnet sessions use the proxy too; ✓ raw sessions use the proxy too; ✓ Test proxy now: ✔ with the right password, ✖ with a wrong one
+[S18] Proxy: SSH jump host
+     -> PASS  ✓ connected to the target through the jump host's SSH channel
+[S19] SSH: compression measured on the wire, algorithm lists
+     -> PASS  ✓ server and client agreed on zlib@openssh.com; ✓ server and client agreed on none; ✓ 240 KB of text: 21 KB on the wire with compression, 257 KB without; ✓ algorithm pages list what is really offered
+[S20] Auth: saved password, SSH agent, agent forwarding, vault identity
+     -> PASS  ✓ password saved in the session: no question asked; ✓ the saved password is not readable in the file; ✓ SSH agent: logged in with the key held by the agent; ✓ agent forwarding on: the server can use the key; ✓ agent forwarding off: no agent on the server; ✓ identity from the vault: user and password filled in
+[S21] Host keys: recorded, and a changed key is refused
+     -> PASS  ✓ new host key recorded on first connect; ✓ changed host key: refused, with a clear warning
+[S22] X11 forwarding to an X server with cookie authentication
+     -> PASS  ✓ a program on the server draws on this computer's X server, which checks the cookie; ✓ no X server running: said in the terminal
+[S23] Tunnels: local and remote ports, connections from other hosts
+     -> PASS  ✓ local and remote port, other hosts not allowed: loopback yes, network address no; ✓ local and remote port, other hosts allowed: loopback yes, network address yes
+[S24] Automation: logon actions and remote commands
+     -> PASS  ✓ logon actions wait for the prompt, then type; ✓ remote commands run in order after login
+[S25] Serial: line, speed, data bits, parity, stop bits, flow control
+     -> PASS  ✓ serial line opened; ✓ speed, data bits, parity, stop bits and flow control handed to the port; ✓ the line itself runs at 9600 baud; ✓ both directions work
+[S26] Telnet and Raw TCP
+     -> PASS  ✓ HTTP typed by hand into a raw connection is answered; ✓ typed text is visible (local echo auto); ✓ telnet: terminal type and window size negotiated
+[S27] Local shell: shell and environment
+     -> PASS  ✓ chosen shell and environment used
+[S28] Change Settings on an open session
+     -> PASS  ✓ font size, colours and title change at once; ✓ character set changes on the open connection
+[S29] Import of a PuTTY session with every setting changed
+     -> PASS  ✓ all 20 settings of a PuTTY session survive the import; ✓ serial settings too; ✓ and work when it is opened
+
+PUTTY SETTINGS: {'PASS': 29, 'FAIL': 0, 'SKIP': 0}  page errors: 0

@@ -1,0 +1,1 @@
+{"routes": ["get /", "get /api/state", "get /api/ui_layout", "get /static", "get /ws", "post /api/classify", "post /api/insight/diagnosis", "post /api/multirun", "post /api/settings", "post /api/tabs/open", "post /api/tabs/{tid}/action", "post /api/ui_layout", "post /v1/chat/completions"], "tools": ["run_command"], "ws": [], "js": {}}

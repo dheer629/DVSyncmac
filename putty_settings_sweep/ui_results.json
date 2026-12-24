@@ -1,0 +1,789 @@
+{
+ "title": "DVSynq 1.1.41: every PuTTY setting on real connections",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Session: save, filter, load, delete, folder, colour, notes",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Save stores name, folder, tab colour and notes",
+     "ok": true,
+     "evidence": "{'id': '4a355862dca3', 'name': 'ALPHA saved', 'folder': 'PROD/ALPHA', 'protocol': 'ssh', 'host': '127.0.0.1', 'port': 2222, 'username': 'opsuser', 'auth': 'password', 'key_file': '', 'save_password': True, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_r"
+    },
+    {
+     "name": "filter finds it, Load brings all of it back",
+     "ok": true,
+     "evidence": "1"
+    },
+    {
+     "name": "Delete asks, then removes the saved session",
+     "ok": true,
+     "evidence": "['Delete saved session \"BRAVO saved\"?']"
+    }
+   ],
+   "shot": "S01_Session__save__filter__load__delete__folder__col.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S02",
+   "title": "Session: close window on exit (always, never, only on clean exit)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "always, exit code 3: tab closes",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "clean, exit code 0: tab closes",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "clean, exit code 3: tab stays",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "never, exit code 0: tab stays",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Session__close_window_on_exit__always__never__on.png",
+   "seconds": 16.6
+  },
+  {
+   "id": "S03",
+   "title": "Logging: all session output to a file",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "everything the server sent is in the log file",
+     "ok": true,
+     "evidence": "[PosixPath('/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_putty_i2643z7d/logs/20261224-214919_CHARLIE_log.log')]"
+    }
+   ],
+   "shot": "S03_Logging__all_session_output_to_a_file.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "S04",
+   "title": "Terminal: implicit CR in LF, keyword highlighting",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "implicit CR in every LF on: next line starts at column 0",
+     "ok": true,
+     "evidence": "0"
+    },
+    {
+     "name": "implicit CR in every LF off: next line starts at column 6",
+     "ok": true,
+     "evidence": "6"
+    },
+    {
+     "name": "keyword highlighting on: ERROR is coloured",
+     "ok": true,
+     "evidence": "True"
+    },
+    {
+     "name": "keyword highlighting off: plain text",
+     "ok": true,
+     "evidence": "False"
+    }
+   ],
+   "shot": "S04_Terminal__implicit_CR_in_LF__keyword_highlightin.png",
+   "seconds": 12.7
+  },
+  {
+   "id": "S05",
+   "title": "Terminal: local echo auto / on / off on real telnet negotiation",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "server does not echo, local echo auto: typing is shown once",
+     "ok": true,
+     "evidence": "telnet ready\nshow version\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+     "name": "server does not echo, local echo auto: the server got the line",
+     "ok": true,
+     "evidence": "b'show version\\r\\n'"
+    },
+    {
+     "name": "server echoes, local echo auto: typing is shown once",
+     "ok": true,
+     "evidence": "telnet ready\nshow version\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+     "name": "server echoes, local echo auto: the server got the line",
+     "ok": true,
+     "evidence": "b'show versiom\\x08n\\r'"
+    },
+    {
+     "name": "server does not echo, local echo on: typing is shown once",
+     "ok": true,
+     "evidence": "telnet ready\nshow version\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+     "name": "server does not echo, local echo on: the server got the line",
+     "ok": true,
+     "evidence": "b'show version\\r\\n'"
+    },
+    {
+     "name": "server does not echo, local echo off: typing is hidden",
+     "ok": true,
+     "evidence": "telnet ready\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+     "name": "server does not echo, local echo off: the server got the line",
+     "ok": true,
+     "evidence": "b'show versiom\\x08n\\r'"
+    }
+   ],
+   "shot": "S05_Terminal__local_echo_auto___on___off_on_real_tel.png",
+   "seconds": 11.6
+  },
+  {
+   "id": "S06",
+   "title": "Keyboard: the Backspace key",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Backspace set to Control-?: the server receives 0x7f",
+     "ok": true,
+     "evidence": "['7f']"
+    },
+    {
+     "name": "Backspace set to ctrl-h: the server receives 0x08",
+     "ok": true,
+     "evidence": "['08']"
+    }
+   ],
+   "shot": "S06_Keyboard__the_Backspace_key.png",
+   "seconds": 7.9
+  },
+  {
+   "id": "S07",
+   "title": "Bell: none, visual, beep",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "none: nothing happens",
+     "ok": true,
+     "evidence": "[0, 0]"
+    },
+    {
+     "name": "visual: tab flashes",
+     "ok": true,
+     "evidence": "[1, 0]"
+    },
+    {
+     "name": "sound: beep plays",
+     "ok": true,
+     "evidence": "[0, 1]"
+    }
+   ],
+   "shot": "S07_Bell__none__visual__beep.png",
+   "seconds": 39.2
+  },
+  {
+   "id": "S08",
+   "title": "Features: bracketed paste, title set by the server",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "bracketed paste disabled: plain text is sent",
+     "ok": true,
+     "evidence": ".0.0.1\r\r\nopsuser@mac:~$ printf '\\033[?2004h'; stty -icanon; cat -v\r\nPASTEDPASTED"
+    },
+    {
+     "name": "server title allowed: the tab is renamed",
+     "ok": true,
+     "evidence": "TITLE_BY_SERVER"
+    },
+    {
+     "name": "bracketed paste left on: the server sees the markers",
+     "ok": true,
+     "evidence": "tf '\\033[?2004h'; stty -icanon; cat -v\r\n^[[200~PASTED^[[201~^[[200~PASTED^[[201~"
+    },
+    {
+     "name": "server title not allowed: the tab keeps its name",
+     "ok": true,
+     "evidence": "bp False"
+    }
+   ],
+   "shot": "S08_Features__bracketed_paste__title_set_by_the_serv.png",
+   "seconds": 12.1
+  },
+  {
+   "id": "S09",
+   "title": "Window: columns, rows, scrollback, title, automatic size",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the server sees 100 columns and 20 rows",
+     "ok": true,
+     "evidence": "stty size; tput cols\r\n20 100\r\n100\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "window title shown on the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "scrollback keeps 200 lines plus the screen",
+     "ok": true,
+     "evidence": "220"
+    },
+    {
+     "name": "0 x 0: the terminal follows the window size",
+     "ok": true,
+     "evidence": "[('38', '153'), ('23', '112')]"
+    }
+   ],
+   "shot": "S09_Window__columns__rows__scrollback__title__automa.png",
+   "seconds": 6.9
+  },
+  {
+   "id": "S10",
+   "title": "Appearance and Colours: font, size, cursor, blink, scheme",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "font and size used on screen",
+     "ok": true,
+     "evidence": "['Courier New', '19px']"
+    },
+    {
+     "name": "cursor is an underline that does not blink",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "colour scheme of this session only",
+     "ok": true,
+     "evidence": "rgb(40, 42, 54)"
+    },
+    {
+     "name": "other sessions keep the global look",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S10_Appearance_and_Colours__font__size__cursor__blin.png",
+   "seconds": 4.7
+  },
+  {
+   "id": "S11",
+   "title": "Behaviour: warn before closing",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "warn before closing on: asks, and No keeps the tab",
+     "ok": true,
+     "evidence": "['Close \"warn on\"?']"
+    },
+    {
+     "name": "warn before closing off: closes at once",
+     "ok": true,
+     "evidence": "[]"
+    }
+   ],
+   "shot": "S11_Behaviour__warn_before_closing.png",
+   "seconds": 5.3
+  },
+  {
+   "id": "S12",
+   "title": "Translation: all 8 character sets, both directions",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "utf-8: \u20ac is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"42\\\\202\\\\254:\\\\n'\\r\\nSHOW:\u20ac:\\r\\nopsuser@mac:~$ \", ['342202254']]"
+    },
+    {
+     "name": "latin-1: \u00e9 is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"'SHOW:\\\\351:\\\\n'\\r\\nSHOW:\u00e9:\\r\\nopsuser@mac:~$ \", ['351']]"
+    },
+    {
+     "name": "cp1252: \u20ac is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"'SHOW:\\\\200:\\\\n'\\r\\nSHOW:\u20ac:\\r\\nopsuser@mac:~$ \", ['200']]"
+    },
+    {
+     "name": "cp437: \u2550 is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"'SHOW:\\\\315:\\\\n'\\r\\nSHOW:\u2550:\\r\\nopsuser@mac:~$ \", ['315']]"
+    },
+    {
+     "name": "cp850: \u00df is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"'SHOW:\\\\341:\\\\n'\\r\\nSHOW:\u00df:\\r\\nopsuser@mac:~$ \", ['341']]"
+    },
+    {
+     "name": "koi8-r: \u042f is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"'SHOW:\\\\361:\\\\n'\\r\\nSHOW:\u042f:\\r\\nopsuser@mac:~$ \", ['361']]"
+    },
+    {
+     "name": "shift_jis: \u65e5 is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"W:\\\\223\\\\372:\\\\n'\\r\\nSHOW:\u65e5:\\r\\nopsuser@mac:~$ \", ['223372']]"
+    },
+    {
+     "name": "gb18030: \u4e2d is shown and sent as the right bytes",
+     "ok": true,
+     "evidence": "[\"W:\\\\326\\\\320:\\\\n'\\r\\nSHOW:\u4e2d:\\r\\nopsuser@mac:~$ \", ['326320']]"
+    }
+   ],
+   "shot": "S12_Translation__all_8_character_sets__both_directio.png",
+   "seconds": 31.6
+  },
+  {
+   "id": "S13",
+   "title": "Selection: right mouse button, copy on select",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "copy on select on",
+     "ok": true,
+     "evidence": "SELECT_ME"
+    },
+    {
+     "name": "right mouse button pastes",
+     "ok": true,
+     "evidence": "[False, True]"
+    },
+    {
+     "name": "Shift + right click still opens the menu",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "copy on select off",
+     "ok": true,
+     "evidence": "BEFORE"
+    },
+    {
+     "name": "right mouse button opens the menu",
+     "ok": true,
+     "evidence": "[True, False]"
+    }
+   ],
+   "shot": "S13_Selection__right_mouse_button__copy_on_select.png",
+   "seconds": 8.0
+  },
+  {
+   "id": "S14",
+   "title": "Connection: seconds between keepalives, 0 = off",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "keepalive every second: packets on the idle line",
+     "ok": true,
+     "evidence": "256"
+    },
+    {
+     "name": "0 = off: the idle line stays silent",
+     "ok": true,
+     "evidence": "0"
+    },
+    {
+     "name": "telnet: NOP sent as keepalive",
+     "ok": true,
+     "evidence": "4"
+    }
+   ],
+   "shot": "S14_Connection__seconds_between_keepalives__0___off.png",
+   "seconds": 21.6
+  },
+  {
+   "id": "S15",
+   "title": "Connection: automatic reconnect, Nagle's algorithm",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "line cut: reconnects by itself",
+     "ok": true,
+     "evidence": "['ea781fb8d4724cdaaa291352796b994c', 'connected', 2]"
+    },
+    {
+     "name": "and the terminal works again",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "TCP_NODELAY set on the socket",
+     "ok": true,
+     "evidence": "4"
+    },
+    {
+     "name": "TCP_NODELAY not set on the socket",
+     "ok": true,
+     "evidence": "0"
+    }
+   ],
+   "shot": "S15_Connection__automatic_reconnect__Nagle_s_algorit.png",
+   "seconds": 9.8
+  },
+  {
+   "id": "S16",
+   "title": "Data: login name, terminal type, environment variables",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "terminal type, both environment variables and the login name reach the server",
+     "ok": true,
+     "evidence": "echo \"[$TERM][$DVS_SITE][$DVS_ROLE][$(whoami)]\"\r\n[vt220][ALPHA][primary = east][opsuser]\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S16_Data__login_name__terminal_type__environment_var.png",
+   "seconds": 12.6
+  },
+  {
+   "id": "S17",
+   "title": "Proxy: SOCKS4, SOCKS5, HTTP, Telnet, local command, exclusions, test button",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SOCKS4: connected through the proxy",
+     "ok": true,
+     "evidence": "[('socks4', '127.0.0.1', 2222, 'proxyuser')]"
+    },
+    {
+     "name": "SOCKS5: connected through the proxy",
+     "ok": true,
+     "evidence": "[('socks5', '127.0.0.1', 2222, 'proxyuser')]"
+    },
+    {
+     "name": "HTTP: connected through the proxy",
+     "ok": true,
+     "evidence": "[('http', '127.0.0.1', 2222, 'proxyuser')]"
+    },
+    {
+     "name": "TELNET: connected through the proxy",
+     "ok": true,
+     "evidence": "[('telnet', '127.0.0.1', 2222, '')]"
+    },
+    {
+     "name": "proxy user name sent",
+     "ok": true,
+     "evidence": "[('socks4', '127.0.0.1', 2222, 'proxyuser'), ('socks5', '127.0.0.1', 2222, 'proxyuser'), ('http', '127.0.0.1', 2222, 'proxyuser'), ('telnet', '127.0.0.1', 2222, '')]"
+    },
+    {
+     "name": "local proxy command carries the connection",
+     "ok": true,
+     "evidence": "echo OVER_$((3+5))\r\nOVER_8\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "excluded address connects directly",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "local addresses skip the proxy unless ticked",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "telnet sessions use the proxy too",
+     "ok": true,
+     "evidence": "('socks5', '127.0.0.1', 49974, 'proxyuser')"
+    },
+    {
+     "name": "raw sessions use the proxy too",
+     "ok": true,
+     "evidence": "('socks5', '127.0.0.1', 49977, 'proxyuser')"
+    },
+    {
+     "name": "Test proxy now: \u2714 with the right password, \u2716 with a wrong one",
+     "ok": true,
+     "evidence": "['\u2714 SOCKS5 127.0.0.1:49954 connects to 127.0.0.1:2222', '\u2716 SOCKS5 proxy rejected the user name / password']"
+    }
+   ],
+   "shot": "S17_Proxy__SOCKS4__SOCKS5__HTTP__Telnet__local_comma.png",
+   "seconds": 20.7
+  },
+  {
+   "id": "S18",
+   "title": "Proxy: SSH jump host",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected to the target through the jump host's SSH channel",
+     "ok": true,
+     "evidence": "['echo $SSH_CONNECTION; echo done\\r\\n127.0.0.1 49987 127.0.0.1 2224\\r\\ndone\\r\\nopsuser@mac:~$ ', 'Channel']"
+    }
+   ],
+   "shot": "S18_Proxy__SSH_jump_host.png",
+   "seconds": 4.7
+  },
+  {
+   "id": "S19",
+   "title": "SSH: compression measured on the wire, algorithm lists",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "server and client agreed on zlib@openssh.com",
+     "ok": true,
+     "evidence": "zlib@openssh.com"
+    },
+    {
+     "name": "server and client agreed on none",
+     "ok": true,
+     "evidence": "none"
+    },
+    {
+     "name": "240 KB of text: 21 KB on the wire with compression, 257 KB without",
+     "ok": true,
+     "evidence": "{True: 21776, False: 263888}"
+    },
+    {
+     "name": "algorithm pages list what is really offered",
+     "ok": true,
+     "evidence": "['mlkem768x25519-sha256 \u00b7 curve25519-sha256@libssh.org \u00b7 ecdh-sha2-nistp256 \u00b7 ecdh-sha2-nistp384 \u00b7 ecdh-sha2-nistp521 \u00b7 diffie-hellman-group16-sha512 \u00b7 diffie-hellman-group-exchange-sha256 \u00b7 diffie-hellman-group14-sha256', 'aes128-ctr \u00b7 aes192-ctr \u00b7 aes256-ctr \u00b7 aes128-cbc \u00b7 aes192-cbc \u00b7 aes256-cbc \u00b7 3des-cbc \u00b7 aes128-gcm@openssh.com \u00b7 aes256-gcm@openssh.com', 'hmac-sha2-256 \u00b7 hmac-sha2-512 \u00b7 hmac"
+    }
+   ],
+   "shot": "S19_SSH__compression_measured_on_the_wire__algorithm.png",
+   "seconds": 7.5
+  },
+  {
+   "id": "S20",
+   "title": "Auth: saved password, SSH agent, agent forwarding, vault identity",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "password saved in the session: no question asked",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the saved password is not readable in the file",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SSH agent: logged in with the key held by the agent",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:52:58 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "agent forwarding on: the server can use the key",
+     "ok": true,
+     "evidence": "ssh-add -l 2>&1; echo end\r\n256 SHA256:74sh5mwYodFNM11adjHKJgz+c7lIa9i0RiXNP/yocxs /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/putty_settings_sweep/agent_key (ED25519)\r\nend\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "agent forwarding off: no agent on the server",
+     "ok": true,
+     "evidence": "ssh-add -l 2>&1; echo end\r\nCould not open a connection to your authentication agent.\r\nend\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "identity from the vault: user and password filled in",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:53:05 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S20_Auth__saved_password__SSH_agent__agent_forwardin.png",
+   "seconds": 11.6
+  },
+  {
+   "id": "S21",
+   "title": "Host keys: recorded, and a changed key is refused",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "new host key recorded on first connect",
+     "ok": true,
+     "evidence": "[127.0.0.1]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF3+a/HdTwsIyMo+ubnFc/4gH5bnGQ9KncGO2HtZGfxR\n[127.0.0.1]:49936 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF3+a/HdTwsIyMo+ubnFc/4gH5bnGQ9KncGO2HtZGfxR\n[12"
+    },
+    {
+     "name": "changed host key: refused, with a clear warning",
+     "ok": true,
+     "evidence": "q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_putty_i2643z7d/known_hosts if the change is expected. (Host key for server '127.0.0.1' does not match: got 'AAAAC3NzaC1lZDI1NTE5AAAAIF3+a/HdTwsIyMo+ubnFc/4gH5bnGQ9KncGO2HtZGfxR', expected 'AAAAC3NzaC1lZDI1NTE5AAAAIEgGhrLOmIGpOSaREsmc5WDXE/3ZKhZj+qiKPKkQQAIT')\r\n"
+    }
+   ],
+   "shot": "S21_Host_keys__recorded__and_a_changed_key_is_refuse.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S22",
+   "title": "X11 forwarding to an X server with cookie authentication",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "a program on the server draws on this computer's X server, which checks the cookie",
+     "ok": true,
+     "evidence": "echo D=$DISPLAY; PATH=$PATH:/opt/X11/bin xdpyinfo 2>&1 | grep -E 'dimensions|rror|unable|efused'; echo end\r\nD=localhost:10.0\r\n  dimensions:    800x600 pixels (212x159 millimeters)\r\nend\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "no X server running: said in the terminal",
+     "ok": true,
+     "evidence": " 21:53:16 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ PATH=$PATH:/opt/X11/bin xdpyinfo 2>&1 | grep -E 'dimensions|rror|unable|efused'; echo end\r\n\r\n[DVSynq] X11: no X server is running at localhost:78 on this computer - start XQuartz\r\nxdpyinfo:  unable to open display \"localhost:10.0\".\r\nend\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S22_X11_forwarding_to_an_X_server_with_cookie_authen.png",
+   "seconds": 9.1
+  },
+  {
+   "id": "S23",
+   "title": "Tunnels: local and remote ports, connections from other hosts",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "local and remote port, other hosts not allowed: loopback yes, network address no",
+     "ok": true,
+     "evidence": "['192.168.64.7', [True, False, True, False], 'Last login: Thu Dec 24 21:53:19 2026 from 127.0.0.1\\r\\r\\nopsuser@mac:~$ ']"
+    },
+    {
+     "name": "local and remote port, other hosts allowed: loopback yes, network address yes",
+     "ok": true,
+     "evidence": "['192.168.64.7', [True, True, True, True], 'Last login: Thu Dec 24 21:53:22 2026 from 127.0.0.1\\r\\r\\nopsuser@mac:~$ ']"
+    }
+   ],
+   "shot": "S23_Tunnels__local_and_remote_ports__connections_fro.png",
+   "seconds": 7.1
+  },
+  {
+   "id": "S24",
+   "title": "Automation: logon actions and remote commands",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "logon actions wait for the prompt, then type",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:53:26 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ PROMPT_SEEN=yes\r\nopsuser@mac:~$ echo GOT_$PROMPT_SEEN\r\nGOT_yes\r\nopsuser@mac:~$ cd /tmp\r\nopsuser@mac:tmp$ echo IN_$PWD\r\nIN_/tmp\r\nopsuser@mac:tmp$ "
+    },
+    {
+     "name": "remote commands run in order after login",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:53:26 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ PROMPT_SEEN=yes\r\nopsuser@mac:~$ echo GOT_$PROMPT_SEEN\r\nGOT_yes\r\nopsuser@mac:~$ cd /tmp\r\nopsuser@mac:tmp$ echo IN_$PWD\r\nIN_/tmp\r\nopsuser@mac:tmp$ "
+    }
+   ],
+   "shot": "S24_Automation__logon_actions_and_remote_commands.png",
+   "seconds": 2.3
+  },
+  {
+   "id": "S25",
+   "title": "Serial: line, speed, data bits, parity, stop bits, flow control",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "serial line opened",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "speed, data bits, parity, stop bits and flow control handed to the port",
+     "ok": true,
+     "evidence": "Serial<id=0x10aa0c6d0, open=True>(port='/dev/ttys001', baudrate=9600, bytesize=7, parity='E', stopbits=2.0, timeout=0.2, xonxoff=True, rtscts=False, dsrdtr=False)"
+    },
+    {
+     "name": "the line itself runs at 9600 baud",
+     "ok": true,
+     "evidence": "[9600, 9600]"
+    },
+    {
+     "name": "both directions work",
+     "ok": true,
+     "evidence": "b'show clock\\r'"
+    }
+   ],
+   "shot": "S25_Serial__line__speed__data_bits__parity__stop_bit.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "S26",
+   "title": "Telnet and Raw TCP",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "HTTP typed by hand into a raw connection is answered",
+     "ok": true,
+     "evidence": "[b'GET /health HTTP/1.0\\r\\n\\r\\n']"
+    },
+    {
+     "name": "typed text is visible (local echo auto)",
+     "ok": true,
+     "evidence": "GET /health HTTP/1.0\n\nHTTP/1.0 200 OK\n\nRAW_ANSWER\n\n[DVSynq] session closed: closed"
+    },
+    {
+     "name": "telnet: terminal type and window size negotiated",
+     "ok": true,
+     "evidence": "['VT100', (90, 25)]"
+    }
+   ],
+   "shot": "S26_Telnet_and_Raw_TCP.png",
+   "seconds": 3.6
+  },
+  {
+   "id": "S27",
+   "title": "Local shell: shell and environment",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "chosen shell and environment used",
+     "ok": true,
+     "evidence": "echo \"[$BASH_VERSION][$DVS_LOCAL]\"\r\n[3.2.57(1)-release][here]\r\niad20-gt1024-6978b9fd-4c7a-4889-bb8f-a3bc0d57b7c4-A29252157C6E:DVSyncmac runner$ "
+    }
+   ],
+   "shot": "S27_Local_shell__shell_and_environment.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S28",
+   "title": "Change Settings on an open session",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "font size, colours and title change at once",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "character set changes on the open connection",
+     "ok": true,
+     "evidence": "printf 'LIVE:\\351:\\n'\r\nLIVE:\u00e9:\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S28_Change_Settings_on_an_open_session.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S29",
+   "title": "Import of a PuTTY session with every setting changed",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "all 20 settings of a PuTTY session survive the import",
+     "ok": true,
+     "evidence": "{}"
+    },
+    {
+     "name": "serial settings too",
+     "ok": true,
+     "evidence": "['COM7', 19200, 7, 'O', 2, 'rts']"
+    },
+    {
+     "name": "and work when it is opened",
+     "ok": true,
+     "evidence": "echo \"<$TERM/$DVS_SITE/$DVS_ROLE>\"\r\n<vt220/BRAVO/standby>\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S29_Import_of_a_PuTTY_session_with_every_setting_cha.png",
+   "seconds": 13.7
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 29,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:53:57",
+ "platform": "darwin"
+}

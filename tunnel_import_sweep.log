@@ -1,0 +1,37 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Import SuperPuTTY Sessions.XML + PuTTY .reg together (Tools -> Import)
+     -> PASS  ✓ Sessions.XML imported (3 SuperPuTTY sessions); ✓ putty_sessions.reg (UTF-16 reg export) imported, Default Settings skipped; ✓ SuperPuTTY session linked to its PuTTY session (file order XML -> REG); ✓ serial session shown as COM3 @ 9600; ✓ results table lists every session with its tunnels
+[S02] Imported fields mapped correctly (folders, ports, forwards, keepalive, proxy, serial)
+     -> PASS  ✓ PuTTY: name URL-decoded, user@host split, port, folder; ✓ PuTTY PortForwardings -> L, D (4D), R tunnels; ✓ PuTTY keepalive (PingIntervalSecs) and terminal type; ✓ PuTTY SSH proxy (ProxyMethod 6) -> DVSynq jump host; ✓ PuTTY serial session; ✓ SuperPuTTY folder tree kept (PROD/ALPHA); ✓ SuperPuTTY PuttySession inherits the PuTTY tunnels + keepalive; ✓ SuperPuTTY ExtraArgs -L / -D / -R / -A parsed; ✓ SuperPuTTY telnet session; ✓ session tree starts with every folder collapsed; ✓ session tree shows PROD/ALPHA|BRAVO|DELTA and PuTTY folders
+[S03] Session editor shows the imported tunnels
+     -> PASS  ✓ PuTTY-style Tunnels page lists the inherited forwards; ✓ settings window has the PuTTY categories
+[S04] PuTTY session: -L, -D (SOCKS5), -R tunnels carry real traffic
+     -> PASS  ✓ password asked in the terminal for the imported PuTTY session; connected to real sshd; ✓ PuTTY: 3 tunnels started with the tab; ✓ PuTTY: -L 49518 -> web server through SSH; ✓ PuTTY: -D 49519 SOCKS5 CONNECT -> web server; ✓ PuTTY: -R 49520 on the SSH server -> back to this PC; ✓ PuTTY: live connection counters (each tunnel used once); ✓ PuTTY: Tunnels panel lists them under 'Running inside tabs'; ✓ PuTTY: status bar shows 3 tunnel(s)
+[S05] Change Settings on an open tab: add and remove a forward live
+     -> PASS  ✓ Tunnels page marks the forwards running on this connection; ✓ Check tunnels: L forwards verified through the server, D and R listed; ✓ Apply started L49542 on the open connection (real traffic); ✓ the change was saved to the session; ✓ Remove + Apply stopped it again
+[S06] SuperPuTTY session using a PuTTY saved session: same tunnels work
+     -> PASS  ✓ closing the tab stops its tunnels (port freed); ✓ SuperPuTTY session connected; ✓ SuperPuTTY (via PuTTY session): 3 tunnels started with the tab; ✓ SuperPuTTY (via PuTTY session): -L 49518 -> web server through SSH; ✓ SuperPuTTY (via PuTTY session): -D 49519 SOCKS5 CONNECT -> web server; ✓ SuperPuTTY (via PuTTY session): -R 49520 on the SSH server -> back to this PC; ✓ SuperPuTTY (via PuTTY session): live connection counters (each tunnel used once); ✓ SuperPuTTY (via PuTTY session): Tunnels panel lists them under 'Running inside tabs'; ✓ SuperPuTTY (via PuTTY session): status bar shows 3 tunnel(s)
+[S07] SuperPuTTY ExtraArgs (-L -D -R) tunnels carry real traffic
+     -> PASS  ✓ SuperPuTTY ExtraArgs session connected; ✓ ExtraArgs: 3 tunnels started with the tab; ✓ ExtraArgs: -L 49522 -> web server through SSH; ✓ ExtraArgs: -D 49523 SOCKS5 CONNECT -> web server; ✓ ExtraArgs: -R 49524 on the SSH server -> back to this PC; ✓ ExtraArgs: live connection counters (each tunnel used once); ✓ ExtraArgs: Tunnels panel lists them under 'Running inside tabs'; ✓ ExtraArgs: status bar shows 3 tunnel(s)
+[S08] PuTTY session on hardened sshd: refused forward reported + Tunnel Doctor
+Secsh channel 1 open FAILED: open failed: Administratively prohibited
+Secsh channel 2 open FAILED: open failed: Administratively prohibited
+Secsh channel 3 open FAILED: open failed: Administratively prohibited
+Secsh channel 4 open FAILED: open failed: Administratively prohibited
+     -> PASS  ✓ hardened sshd session connects (shell works); ✓ forward refused by AllowTcpForwarding no is reported as a notification when used, not silent; ✓ nothing is written into the shell session; ✓ the tunnel shows the refusal as its error; ✓ Tunnel Doctor opens and names AllowTcpForwarding as root cause; ✓ Doctor offers a fix with an impact warning
+[S09] Saved tunnel (Tunnels panel) using an imported PuTTY session
+     -> PASS  ✓ password saved at first connect is reused (no prompt); ✓ saved tunnel on an imported session (own SSH connection) works
+[S10] Export to OpenSSH config and re-import (round trip)
+     -> PASS  ✓ OpenSSH export contains LocalForward / DynamicForward / RemoteForward; ✓ re-import of exported config keeps the 3 forwards
+[S11] PuTTY .ppk keys and an EC2 .pem on a key-only server (EC2 style)
+     -> PASS  ✓ PuTTY sessions with .ppk keys imported; ✓ PublicKeyFile -> key file, user ec2-user, port 2225; ✓ Ed25519 .ppk (v3): connected to the key-only server without any password; ✓ logged in as ec2-user; ✓ RSA .ppk (v2, older PuTTYgen): connected; ✓ passphrase-protected .ppk: terminal asks 'Passphrase for the private key'; ✓ correct passphrase: connected; ✓ Import key… copies the .pem into DVSynq and fills the path; method switches to key; ✓ session with the imported .pem: connected as ec2-user; ✓ key-only server and no key: clear advice instead of a pointless password prompt
+[S12] Tunnel overview after all imports
+     -> PASS  ✓ overview: saved + per-tab tunnels visible
+[S13] PuTTY key: import a .ppk in the session editor
+     -> PASS  ✓ Import key… reads a PuTTYgen v3 key: type, protection and fingerprint shown; ✓ the key is copied into the data folder, readable only by this user; ✓ session saved with the key
+[S14] PuTTY key: connect with the passphrase on real OpenSSH
+     -> PASS  ✓ asks for the passphrase in the terminal, says when it is wrong; ✓ the passphrase is never shown; ✓ logged in with the .ppk key, no password
+[S15] PuTTY key: sessions from a .reg export connect with their .ppk
+     -> PASS  ✓ 3 PuTTY sessions with key files imported; ✓ BRAVO rsa v2 ppk: opens at once with its key, nothing asked; ✓ CHARLIE ecdsa v3 ppk: opens at once with its key, nothing asked; ✓ key file missing on this computer: named in the terminal, password still works
+
+TUNNEL+IMPORT: {'PASS': 15, 'FAIL': 0, 'SKIP': 0}  page errors: 0

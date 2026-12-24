@@ -1,0 +1,598 @@
+{
+ "title": "DVSynq 1.1.41: settings and tools",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Settings, General: protocol, user, keepalive, logging, confirmation, file panel, latency",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "default protocol preselected in a new session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "keepalive left to the global value",
+     "ok": true,
+     "evidence": "global: 1"
+    },
+    {
+     "name": "default user name used: no login prompt",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:53:44 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "global keepalive of 1 s: packets on the idle line",
+     "ok": true,
+     "evidence": "192"
+    },
+    {
+     "name": "closing a connected tab asks first",
+     "ok": true,
+     "evidence": "['Close \"RELAY\"?']"
+    },
+    {
+     "name": "log all sessions, with a timestamp on every line",
+     "ok": true,
+     "evidence": "[2026-12-24 21:54:01] Last login: Thu Dec 24 21:53:44 2026 from 127.0.0.1\n[2026-12-24 21:54:01] opsuser@mac:~$ echo LOGGED_ALL\n[2026-12-24 21:54:07] LOGGED_ALL\n[2026-12-24 21:54:07] opsuser@mac:~$ "
+    },
+    {
+     "name": "file panel opens by itself when the option is on",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "live latency measured",
+     "ok": true,
+     "evidence": "1.2"
+    }
+   ],
+   "shot": "S01_Settings__General__protocol__user__keepalive__lo.png",
+   "seconds": 20.3
+  },
+  {
+   "id": "S02",
+   "title": "Settings, Terminal: font, scrollback, cursor, copy on select, right click",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "open tabs take font, size and cursor at once",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "scrollback limited to 1000 lines",
+     "ok": true,
+     "evidence": "1032"
+    },
+    {
+     "name": "copy on select",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "right click pastes",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Settings__Terminal__font__scrollback__cursor__co.png",
+   "seconds": 5.4
+  },
+  {
+   "id": "S03",
+   "title": "Settings, Highlighting: own rule, on and off",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "own rule colours only the match (magenta)",
+     "ok": true,
+     "evidence": "[5, False, True]"
+    },
+    {
+     "name": "highlighting switched off: plain text",
+     "ok": true,
+     "evidence": "[-1, True, True]"
+    }
+   ],
+   "shot": "S03_Settings__Highlighting__own_rule__on_and_off.png",
+   "seconds": 5.2
+  },
+  {
+   "id": "S04",
+   "title": "Text workbench: every operation checked against the system's own tools",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Remove duplicates",
+     "ok": true,
+     "evidence": "['pear\\napple\\nfig\\nBanana', 'pear\\napple\\nfig\\nBanana']"
+    },
+    {
+     "name": "Remove blank lines",
+     "ok": true,
+     "evidence": "['a\\nb', 'a\\nb']"
+    },
+    {
+     "name": "Trim spaces",
+     "ok": true,
+     "evidence": "['a\\nb', 'a\\nb']"
+    },
+    {
+     "name": "Reverse lines",
+     "ok": true,
+     "evidence": "['apple\\nfig\\nBanana\\napple\\nfig\\napple\\npear\\n', 'apple\\nfig\\nBanana\\napple\\nfig\\napple\\npear\\n']"
+    },
+    {
+     "name": "Sort numeric",
+     "ok": true,
+     "evidence": "['-3 z\\n2.5 q\\n9 y\\n10 x\\n', '-3 z\\n2.5 q\\n9 y\\n10 x\\n']"
+    },
+    {
+     "name": "Add line numbers",
+     "ok": true,
+     "evidence": "['    1  a\\n    2  b', '    1  a\\n    2  b']"
+    },
+    {
+     "name": "Join lines with ,",
+     "ok": true,
+     "evidence": "['a,b,c', 'a,b,c']"
+    },
+    {
+     "name": "Split on , ; |",
+     "ok": true,
+     "evidence": "['a\\nb\\nc\\nd', 'a\\nb\\nc\\nd']"
+    },
+    {
+     "name": "Align columns",
+     "ok": true,
+     "evidence": "['NAME         READY\\nlonger-name  1/1', 'NAME         READY\\nlonger-name  1/1']"
+    },
+    {
+     "name": "UPPER",
+     "ok": true,
+     "evidence": "['POD \u00c9', 'POD \u00c9']"
+    },
+    {
+     "name": "lower",
+     "ok": true,
+     "evidence": "['pod \u00e9', 'pod \u00e9']"
+    },
+    {
+     "name": "Title Case",
+     "ok": true,
+     "evidence": "['Disk Full', 'Disk Full']"
+    },
+    {
+     "name": "Base64 encode",
+     "ok": true,
+     "evidence": "['bmHDr3ZlIOKCrA==', 'bmHDr3ZlIOKCrA==']"
+    },
+    {
+     "name": "Base64 decode",
+     "ok": true,
+     "evidence": "['na\u00efve \u20ac', 'na\u00efve \u20ac']"
+    },
+    {
+     "name": "URL encode",
+     "ok": true,
+     "evidence": "['a%20b%26c%3D%2F%C3%A9', 'a%20b%26c%3D%2F%C3%A9']"
+    },
+    {
+     "name": "URL decode",
+     "ok": true,
+     "evidence": "['a b&\u00e9', 'a b&\u00e9']"
+    },
+    {
+     "name": "Hex dump",
+     "ok": true,
+     "evidence": "['41 5a 0a', '41 5a 0a']"
+    },
+    {
+     "name": "Strip ANSI / colours",
+     "ok": true,
+     "evidence": "['red ok', 'red ok']"
+    },
+    {
+     "name": "HTML escape",
+     "ok": true,
+     "evidence": "['&lt;a href=&quot;x&quot;&gt;&amp;', '&lt;a href=&quot;x&quot;&gt;&amp;']"
+    },
+    {
+     "name": "SHA-256",
+     "ok": true,
+     "evidence": "['e00ec79348f1970e6f619798f6e2415479cbac51ae9a6890778da4ab7c7b3d7d', 'e00ec79348f1970e6f619798f6e2415479cbac51ae9a6890778da4ab7c7b3d7d']"
+    },
+    {
+     "name": "Error / warning lines",
+     "ok": true,
+     "evidence": "['2026-12-22 05:43:10 ERROR app-gen-7d9f8b6c5d-x2k4q restarted 3 times on 10.20.30.40:8443\\n2026-12-22 05:44:01 warn  disk 91% on /var/lib\\n2026-12-22 05:45:00 ERRO', '2026-12-22 05:43:10 ERROR app-gen-7d9f8b6c5d-x2k4q restarted 3 times on 10.20.30.40:8443\\n2026-12-22 05:44:01 warn  disk 91% on /var/lib\\n2026-12-22 05:45:00 ERRO']"
+    },
+    {
+     "name": "IP addresses",
+     "ok": true,
+     "evidence": "['10.20.30.40:8443\\n192.0.2.7', '10.20.30.40:8443\\n192.0.2.7']"
+    },
+    {
+     "name": "URLs",
+     "ok": true,
+     "evidence": "['https://gitlab.alpha.example.net/api/v4?page=2', 'https://gitlab.alpha.example.net/api/v4?page=2']"
+    },
+    {
+     "name": "K8s pod names",
+     "ok": true,
+     "evidence": "['app-gen-7d9f8b6c5d-x2k4q\\ndb-0', 'app-gen-7d9f8b6c5d-x2k4q\\ndb-0']"
+    },
+    {
+     "name": "Hostnames / FQDNs",
+     "ok": true,
+     "evidence": "['gw1.alpha.example.net', 'gw1.alpha.example.net']"
+    },
+    {
+     "name": "Numbers",
+     "ok": true,
+     "evidence": "['-3\\n4.5', '-3\\n4.5']"
+    },
+    {
+     "name": "Epoch \u2192 date",
+     "ok": true,
+     "evidence": "['at 1700000000 [2023-11-14T22:13:20.000Z]', 'at 1700000000 [2023-11-14T22:13:20.000Z]']"
+    },
+    {
+     "name": "Date \u2192 epoch",
+     "ok": true,
+     "evidence": "['2023-11-14T22:13:20Z [1700000000]', '2023-11-14T22:13:20Z [1700000000]']"
+    },
+    {
+     "name": "Sort A\u2192Z keeps the final newline at the end",
+     "ok": true,
+     "evidence": "apple\napple\napple\nBanana\nfig\nfig\npear\n"
+    },
+    {
+     "name": "Sort Z\u2192A",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Count duplicates agrees with sort | uniq -c",
+     "ok": true,
+     "evidence": "     3  apple\n     2  fig\n     1  pear\n     1  Banana\n"
+    },
+    {
+     "name": "JSON pretty: same data, 64-bit number exact",
+     "ok": true,
+     "evidence": "{\n  \"b\": 18446744073709551615,\n  \"a\": [\n    1,\n    {\n      \"x\": \"yes\",\n      \"y\": \"007\",\n      \"z\": null\n    }\n  ],\n  \"s\": \"line1\\nline2: #x\",\n  \"e\": {},\n  \"l\": [],\n  \"f\": 1.5,\n  \"n\": \"ALPHA site\"\n}"
+    },
+    {
+     "name": "JSON minify",
+     "ok": true,
+     "evidence": "{\"b\":18446744073709551615,\"a\":[1,{\"x\":\"yes\",\"y\":\"007\",\"z\":null}],\"s\":\"line1\\nline2: #x\",\"e\":{},\"l\":[],\"f\":1.5,\"n\":\"ALPHA site\"}"
+    },
+    {
+     "name": "JSON \u2192 YAML: a YAML parser reads back the same data",
+     "ok": true,
+     "evidence": "b: 18446744073709551615\na:\n  - 1\n  - x: \"yes\"\n    y: \"007\"\n    z: null\ns: \"line1\\nline2: #x\"\ne: {}\nl: []\nf: 1.5\nn: ALPHA site"
+    },
+    {
+     "name": "JWT decode with expiry",
+     "ok": true,
+     "evidence": "// header\n{\n  \"alg\": \"none\"\n}\n// payload\n{\n  \"sub\": \"ops\",\n  \"exp\": 1700000000,\n  \"exp_utc\": \"2023-11-14T22:13:20.000Z\"\n}\n// EXPIRED 2023-11-14T22:13:20.000Z"
+    },
+    {
+     "name": "Stats counts like wc",
+     "ok": true,
+     "evidence": "lines: 3\nnon-blank lines: 2\nunique lines: 3\nwords: 3\ncharacters: 6\nlongest line: 3"
+    },
+    {
+     "name": "bad input: message, no crash",
+     "ok": true,
+     "evidence": "\u26a0 JSON Parse error: Expected '}'"
+    },
+    {
+     "name": "find / replace with groups",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "column 2, like awk",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all 36 operations covered",
+     "ok": true,
+     "evidence": "[36, 36]"
+    }
+   ],
+   "shot": "S04_Text_workbench__every_operation_checked_against_.png",
+   "seconds": 5.8
+  },
+  {
+   "id": "S05",
+   "title": "Filter lines: every option compared with grep",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "regex, any case = grep -iE",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "match case = grep -E",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "plain text: . and ? are not special",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "invert = grep -v",
+     "ok": true,
+     "evidence": "opsuser@mac:~$"
+    },
+    {
+     "name": "context 1 = grep -C1",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "remove duplicates, line numbers",
+     "ok": true,
+     "evidence": "    2: 2026-12-22 05:43:12 INFO  connected to https://gitlab.alpha.example.net/api/v4?page=2 in 120ms\n    5: 2026-12-22 05:44:09 INFO  db-0   1/1   Running"
+    },
+    {
+     "name": "all tabs, each with its own heading",
+     "ok": true,
+     "evidence": "==== ALPHA ====\n2026-12-22 05:43:10 ERROR app-gen-7d9f8b6c5d-x2k4q restarted 3 times on 10.20.30.40:8443\n2026-12-22 05:45:00 ERROR timeout after 30s to 192.0.2.7\n==== BRAVO ====\nBRAVO ERROR only here"
+    },
+    {
+     "name": "broken pattern: message",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save .txt",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_Filter_lines__every_option_compared_with_grep.png",
+   "seconds": 9.0
+  },
+  {
+   "id": "S06",
+   "title": "Compare: every option, checked with diff",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "exact comparison = diff -u",
+     "ok": true,
+     "evidence": "[[' name: alpha', '-image: app:1.2', '-AGE 3d', '-port:   8443', '+image: app:1.3', '+AGE 9d', '+port: 8443', ' same', '-Mode: ON', '+Mode: on', '+extra'], [' name: alpha', '-image: app:1.2', '-AGE 3d', '-port:   8443', '+image: app:1.3', '+AGE 9d', '+port: 8443', ' same', '-Mode: ON', '+Mode: on', '+extra']]"
+    },
+    {
+     "name": "ignore whitespace",
+     "ok": true,
+     "evidence": "--- Pasted text\u2026\n+++ Pasted text\u2026\n name: alpha\n-image: app:1.2\n-AGE 3d\n+image: app:1.3\n+AGE 9d\n port:   8443\n same\n-Mode: ON\n+Mode: on\n+extra"
+    },
+    {
+     "name": "ignore numbers and ages",
+     "ok": true,
+     "evidence": "--- Pasted text\u2026\n+++ Pasted text\u2026\n name: alpha\n image: app:1.2\n AGE 3d\n port:   8443\n same\n-Mode: ON\n+Mode: on\n+extra"
+    },
+    {
+     "name": "ignore case",
+     "ok": true,
+     "evidence": "--- Pasted text\u2026\n+++ Pasted text\u2026\n name: alpha\n-image: app:1.2\n-AGE 3d\n-port:   8443\n+image: app:1.3\n+AGE 9d\n+port: 8443\n same\n Mode: ON\n+extra"
+    },
+    {
+     "name": "Copy unified diff",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save .diff",
+     "ok": true,
+     "evidence": "--- Pasted text\u2026\n+++ Pasted text\u2026\n name: alpha\n-image: app:1.2\n-AGE 3d\n-port:   8443\n+image: app:1.3\n+AGE 9d\n+port: 8443\n same\n-Mode: ON\n+Mode: on\n+extra"
+    }
+   ],
+   "shot": "S06_Compare__every_option__checked_with_diff.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S07",
+   "title": "Regex tester: flags, groups, grep command that really works",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "i: ignore case",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "m: ^ at every line",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "s: . matches line breaks",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "groups and named groups in the table",
+     "ok": true,
+     "evidence": "#\tmatch\t$1\t$2\tlvl\n1\tERROR app-gen-7d9f8b6c5d-x2k4q\tERROR\tapp-gen-7d9f8b6c5d-x2k4q\tERROR\n2\twarn disk\twarn\tdisk\twarn\n3\tERROR timeout\tERROR\ttimeout\tERROR"
+    },
+    {
+     "name": "the copied grep command finds the same lines",
+     "ok": true,
+     "evidence": "[\"grep -inE '[0-9]+ times|\\\\bdisk [0-9][0-9]%' /tmp/dvs_a.txt\", '1:2026-12-22 05:43:10 ERROR app-gen-7d9f8b6c5d-x2k4q restarted 3 times on 10.20.30.40:8443\\n4:2026-12-22 05:44:01 warn  disk 91% on /var/lib\\n']"
+    }
+   ],
+   "shot": "S07_Regex_tester__flags__groups__grep_command_that_r.png",
+   "seconds": 2.6
+  },
+  {
+   "id": "S08",
+   "title": "Network tools: all six",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "TCP check on an open port shows the SSH banner",
+     "ok": true,
+     "evidence": "{'host': '127.0.0.1', 'port': 2222, 'open': True, 'ms': 5.9, 'banner': 'SSH-2.0-OpenSSH_9.9'}"
+    },
+    {
+     "name": "TCP check on a closed port",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "port scan with a range",
+     "ok": true,
+     "evidence": "[{'host': '127.0.0.1', 'port': 2222, 'open': True, 'ms': 12.6, 'banner': 'SSH-2.0-OpenSSH_9.9'}, {'host': '127.0.0.1', 'port': 2223, 'open': True, 'ms': 12.4, 'banner': 'SSH-2.0-OpenSSH_9.9'}, {'host': '127.0.0.1', 'port': 2224, 'open': True, 'ms': 11.5, 'banner': 'SSH-2.0-OpenSSH_9.9'}, {'closed_count': 1}]"
+    },
+    {
+     "name": "DNS lookup",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "DNS lookup of a name that does not exist",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ping runs in a terminal you can see",
+     "ok": true,
+     "evidence": "{'command': 'ping -c 4 127.0.0.1', 'output': 'PING 127.0.0.1 (127.0.0.1): 56 data bytes\\n64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=0.151 ms\\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.055 ms\\n64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.179 ms\\n64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.116 ms\\n\\n--- 127.0.0.1 ping statistics ---\\n4 packets transmitted, 4 packets received,"
+    },
+    {
+     "name": "which process uses a local port: DVSynq finds itself",
+     "ok": true,
+     "evidence": "{'command': 'lsof -nP -iTCP:50038 -sTCP:LISTEN', 'output': 'COMMAND   PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\\nPython  27435 runner   12u  IPv4 0x6e0eef1495d18610      0t0  TCP 127.0.0.1:50038 (LISTEN)', 'exit_code': 0}"
+    },
+    {
+     "name": "find a free port: it really is free",
+     "ok": true,
+     "evidence": "20000"
+    }
+   ],
+   "shot": "S08_Network_tools__all_six.png",
+   "seconds": 6.6
+  },
+  {
+   "id": "S09",
+   "title": "Snippets, palette, command history, articles, scripts, log start / stop",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "new snippet saved and pinned to the button bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "started from the command palette, both lines run",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "command history: search, and unique only",
+     "ok": true,
+     "evidence": "[['echo HIST_A', 'echo HIST_B', 'echo HIST_A'], ['echo HIST_A', 'echo HIST_B']]"
+    },
+    {
+     "name": "clear history asks, then empties it",
+     "ok": true,
+     "evidence": "['Delete the whole command history?']"
+    },
+    {
+     "name": "article written in the app is searchable",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Python script: opens a session, runs a command, shows the result",
+     "ok": true,
+     "evidence": "FROM_SCRIPT_42\n\n--- finished ---\n"
+    },
+    {
+     "name": "script deleted",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "logging started and stopped from the menu; the log is listed",
+     "ok": true,
+     "evidence": "echo IN_THE_LOG\nIN_THE_LOG\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S09_Snippets__palette__command_history__articles__sc.png",
+   "seconds": 12.3
+  },
+  {
+   "id": "S10",
+   "title": "Every entry of every menu",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "File menu: 13 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Edit menu: 15 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Session menu: 14 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Window menu: 11 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "View menu: 23 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Tools menu: 17 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Ai menu: 6 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Help menu: 6 entries, none fails",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "94 entries started",
+     "ok": true,
+     "evidence": "94"
+    }
+   ],
+   "shot": "S10_Every_entry_of_every_menu.png",
+   "seconds": 22.3
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 10,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:55:31",
+ "platform": "darwin"
+}

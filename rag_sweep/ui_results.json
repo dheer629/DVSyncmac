@@ -1,0 +1,406 @@
+{
+ "title": "DVSynq 1.1.41: local document RAG validation",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Knowledge base panel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "KB panel open with built-in guide indexed",
+     "ok": true,
+     "evidence": "6 docs \u00b7 105 passages"
+    },
+    {
+     "name": "upload takes multiple files of any type (PDF/Office/images/any Notepad++ text file); the server decides",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Knowledge_base_panel.png",
+   "seconds": 2.0
+  },
+  {
+   "id": "S02",
+   "title": "Upload real runbooks in 6 formats + a scanned PDF",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ALPHA_k8s1_operations_runbook.pdf: indexed (6 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:ALPHA_k8s1_operations_runbook.pdf', 'title': 'ALPHA k8s1 operations runbook', 'source': 'user', 'sections': 6, 'ext': '.pdf', 'ocr': False}"
+    },
+    {
+     "name": "CHARLIE_ShopDB_failover_MOP.docx: indexed (1 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:CHARLIE_ShopDB_failover_MOP.docx', 'title': 'CHARLIE ShopDB failover MOP', 'source': 'user', 'sections': 1, 'ext': '.docx', 'ocr': False}"
+    },
+    {
+     "name": "PROD_port_matrix.xlsx: indexed (1 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:PROD_port_matrix.xlsx', 'title': 'PROD port matrix', 'source': 'user', 'sections': 1, 'ext': '.xlsx', 'ocr': False}"
+    },
+    {
+     "name": "PROD_architecture_overview.pptx: indexed (2 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:PROD_architecture_overview.pptx', 'title': 'PROD architecture overview', 'source': 'user', 'sections': 2, 'ext': '.pptx', 'ocr': False}"
+    },
+    {
+     "name": "scanned_handover_notes.pdf: image-only PDF read by local OCR and indexed",
+     "ok": true,
+     "evidence": "{'doc': 'user:scanned_handover_notes.pdf', 'title': 'scanned handover notes', 'source': 'user', 'sections': 1, 'ext': '.pdf', 'ocr': True}"
+    },
+    {
+     "name": "delta_standby_site_notes.md: indexed (3 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:delta_standby_site_notes.md', 'title': 'DELTA standby site notes', 'source': 'user', 'sections': 3, 'ext': '.md', 'ocr': False}"
+    },
+    {
+     "name": "node_housekeeping.log.txt: indexed (80 passages), original kept",
+     "ok": true,
+     "evidence": "{'doc': 'user:node_housekeeping.log.txt', 'title': 'node housekeeping.log', 'source': 'user', 'sections': 80, 'ext': '.txt', 'ocr': False}"
+    },
+    {
+     "name": "document list shows types, passage counts and the OCR badge for the scanned PDF",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Upload_real_runbooks_in_6_formats___a_scanned_PD.png",
+   "seconds": 5.7
+  },
+  {
+   "id": "S03",
+   "title": "Golden question set: retrieval quality (hit@1 / hit@3)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "'how do I recover shop-files crashloopbackoff on alpha' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'how do I recover shop-files crashloopbackoff on alpha', 'rank': 0, 'ui_rank': 0, 'cite': 'user:ALPHA_k8s1_operations_runbook.pdf:38 (page 2)'}"
+    },
+    {
+     "name": "'patroni shopdb failover candidate command' -> CHARLIE_ShopDB_failover_MOP.docx (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'patroni shopdb failover candidate command', 'rank': 0, 'ui_rank': 0, 'cite': 'user:CHARLIE_ShopDB_failover_MOP.docx:6'}"
+    },
+    {
+     "name": "'which port does shop-login keycloak admin use' -> PROD_port_matrix.xlsx (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'which port does shop-login keycloak admin use', 'rank': 0, 'ui_rank': 0, 'cite': 'user:PROD_port_matrix.xlsx:3 (sheet 1)'}"
+    },
+    {
+     "name": "'WEB STORE to PROD data flow order sync ingest' -> PROD_architecture_overview.pptx (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'WEB STORE to PROD data flow order sync ingest', 'rank': 0, 'ui_rank': 0, 'cite': 'user:PROD_architecture_overview.pptx:3 (slide 1)'}"
+    },
+    {
+     "name": "'certificate expiry renew ingress tls secret' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'certificate expiry renew ingress tls secret', 'rank': 0, 'ui_rank': 0, 'cite': 'user:ALPHA_k8s1_operations_runbook.pdf:67 (page 3)'}"
+    },
+    {
+     "name": "'delta standby site stopped flows expected' -> delta_standby_site_notes.md (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'delta standby site stopped flows expected', 'rank': 0, 'ui_rank': 0, 'cite': 'user:delta_standby_site_notes.md:5'}"
+    },
+    {
+     "name": "'disk pressure evicted pods housekeeping var log' -> node_housekeeping.log.txt (rank 1, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'disk pressure evicted pods housekeeping var log', 'rank': 1, 'ui_rank': 0, 'cite': 'user:node_housekeeping.log.txt:401'}"
+    },
+    {
+     "name": "'rollback helm release shop' -> CHARLIE_ShopDB_failover_MOP.docx (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'rollback helm release shop', 'rank': 0, 'ui_rank': 0, 'cite': 'user:CHARLIE_ShopDB_failover_MOP.docx:8'}"
+    },
+    {
+     "name": "'oidc login token expired kubelogin' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'oidc login token expired kubelogin', 'rank': 0, 'ui_rank': 0, 'cite': 'user:ALPHA_k8s1_operations_runbook.pdf:71 (page 3)'}"
+    },
+    {
+     "name": "'who owns tunnel jump host bravo bastion port' -> PROD_port_matrix.xlsx (rank 0, answer text in excerpt)",
+     "ok": true,
+     "evidence": "{'q': 'who owns tunnel jump host bravo bastion port', 'rank': 0, 'ui_rank': 0, 'cite': 'user:PROD_port_matrix.xlsx:5 (sheet 1)'}"
+    },
+    {
+     "name": "hit@3 = 10/10 (required 100%)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "hit@1 = 9/10 (required >= 80%)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "matched words highlighted in excerpts",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Golden_question_set__retrieval_quality__hit_1___.png",
+   "seconds": 7.6
+  },
+  {
+   "id": "S04",
+   "title": "Citations: open the document at the cited line + original file",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "citation opens the PDF text at the cited line (highlighted)",
+     "ok": true,
+     "evidence": "42kubectl --context london-cluster1 -n london-shop-31 scale statefulset shop-files --replicas=0\n43then scale statefulset shop-files back to 2 replicas and remove /var/lib/fs6/lock\n44Verify: all shop-files pods 1/1 Running for 10 minutes.\n45Note 0: keep an eye on the restart counter.\n46Note 1: keep a"
+    },
+    {
+     "name": "page marker visible for PDF citations",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Open original .pdf' serves the uploaded PDF unchanged",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Citations__open_the_document_at_the_cited_line__.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S05",
+   "title": "Live folder sync: drop, edit, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "file dropped into the KB folder is searchable without restart",
+     "ok": true,
+     "evidence": "[{'doc': 'user:change_window_rules.md', 'line': 3, 'text': 'Change window rules user\\nChange window rules \u00b7 user:change_window_rules.md:3\\n# Change window rules\\n\\nProduction changes on BRAVO need a CAB ticket and a 30 minute zebra-freeze check.'}]"
+    },
+    {
+     "name": "edited file re-indexed automatically",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Delete in the UI removes it from disk and the index",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_Live_folder_sync__drop__edit__delete.png",
+   "seconds": 6.2
+  },
+  {
+   "id": "S06",
+   "title": "Security: traversal, file-name sanitising, unsupported types",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "path traversal / absolute paths / cache refused (404)",
+     "ok": true,
+     "evidence": "{'user:../secrets.json': 404, 'user:..%2F..%2Fsecrets.json': 404, 'user:/etc/passwd': 404, 'user:.cache/x.txt': 404, 'builtin:../kb.py': 404}"
+    },
+    {
+     "name": "upload file name sanitised into the KB folder",
+     "ok": true,
+     "evidence": "{'files': [{'doc': 'user:evil.md', 'chunks': 1, 'error': '', 'replaced': False, 'ocr': False}], 'doc': 'user:evil.md'}"
+    },
+    {
+     "name": "unsupported type rejected with a clear message",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_evidence.png",
+   "seconds": 0.1
+  },
+  {
+   "id": "S07",
+   "title": "Agent RAG answer with citation (OpenRouter / OpenAI protocol)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Ask the agent: run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "answer quotes the literal command from the DOCX MOP",
+     "ok": true,
+     "evidence": "From your runbook: patronictl -c /etc/patroni.yml failover --candidate shopdb-1 --force [user:CHARLIE_ShopDB_failover_MOP.docx:6] (KB-RAG-OK)\ntest/model \u00b7 0.01s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "answer cites the source passage [doc:line]",
+     "ok": true,
+     "evidence": "From your runbook: patronictl -c /etc/patroni.yml failover --candidate shopdb-1 --force [user:CHARLIE_ShopDB_failover_MOP.docx:6] (KB-RAG-OK)\ntest/model \u00b7 0.01s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "agent used kb_search then kb_read (line range)",
+     "ok": true,
+     "evidence": "['kb_search', 'kb_search', 'kb_read']"
+    }
+   ],
+   "shot": "S07_Agent_RAG_answer_with_citation__OpenRouter___Ope.png",
+   "seconds": 1.8
+  },
+  {
+   "id": "S08",
+   "title": "Agent RAG from the compressed PDF (Anthropic protocol)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Anthropic protocol run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "answer quotes the PDF command and cites the page",
+     "ok": true,
+     "evidence": "From your runbook: kubectl --context london-cluster1 -n london-shop-31 delete secret shop-ingress [user:ALPHA_k8s1_operations_runbook.pdf:68 (page 3)] (KB-RAG-OK)\nclaude-test \u00b7 0.01s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S08_Agent_RAG_from_the_compressed_PDF__Anthropic_pro.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S09",
+   "title": "Agent RAG: question not covered by the KB",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "no matching passage -> agent says it is not in the KB (no invented runbook)",
+     "ok": true,
+     "evidence": "That is not in your local knowledge base (KB-EMPTY) - I won't guess; add the runbook and ask again.\ntest/model \u00b7 0.02s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S09_Agent_RAG__question_not_covered_by_the_KB.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S10",
+   "title": "Learned fixes join the RAG index",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "agent-learned fix is searchable and ranked first (learned boost)",
+     "ok": true,
+     "evidence": "[{'doc': 'user:learned/alpha-shop-files-lock-fix.md', 'line': 1, 'text': 'ALPHA shop-files lock fix learned\\nALPHA shop-files lock fix \u00b7 user:learned/alpha-shop-files-lock-fix.md:1\\n# ALPHA shop-files lock fix\\n\\nSymptom: shop-files CrashLoopBackOff\\nFix: remove /var/lib/fs6/lock then scale to 2\\n_Saved 2026-12-24 21:46 by DVSynq Agents_'}, {'doc': 'user:ALPHA_k8s1_operations_runbook.pdf', 'line':"
+    }
+   ],
+   "shot": "S10_Learned_fixes_join_the_RAG_index.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S11",
+   "title": "User cheat sheets are filed in the RAG folder automatically",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "New cheat sheet dialog: 'also save to the local RAG folder' is ticked by default",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "cheat sheet saved in Documents (md, html, pdf)",
+     "ok": true,
+     "evidence": "['CS-20261224-2146_BRAVO_Kubernetes_quick_reference.pdf', 'CS-20261224-2146_BRAVO_Kubernetes_quick_reference.html', 'CS-20261224-2146_BRAVO_Kubernetes_quick_reference.md']"
+    },
+    {
+     "name": "Markdown copy filed in the RAG folder kb\\Cheatsheets",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "HTML cheat sheet shows sections and commands",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Memory search finds the cheat sheet first",
+     "ok": true,
+     "evidence": "[{'doc': 'user:Cheatsheets/BRAVO Kubernetes quick reference.md', 'line': 1, 'text': 'BRAVO Kubernetes quick reference user\\nBRAVO Kubernetes quick reference \u00b7 user:Cheatsheets/BRAVO Kubernetes quick reference.md:1\\n# BRAVO Kubernetes quick reference\\n\\n| Field | Value |\\n|---|---|\\n| Cheat sheet ID | CS-20261224-2146 |\\n| Date | 2026-12-24 21:46 |\\n| Environment | BRAVO PROD - oslo-cluster2 |\\n| F"
+    },
+    {
+     "name": "Brain's create_cheatsheet files it in the RAG folder and returns its Memory id",
+     "ok": true,
+     "evidence": "{'files': ['CS-20261224-2146_DELTA_SFTP_quick_reference.md', 'CS-20261224-2146_DELTA_SFTP_quick_reference.html', 'CS-20261224-2146_DELTA_SFTP_quick_reference.pdf'], 'folder': '/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_rag_hpb_a0h9/documents', 'memory': {'doc': 'user:Cheatsheets/DELTA SFTP quick reference.md', 'path': '/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_rag_hpb_a0h9/kb/Ch"
+    },
+    {
+     "name": "the Brain-made cheat sheet is searchable right away",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_User_cheat_sheets_are_filed_in_the_RAG_folder_au.png",
+   "seconds": 4.6
+  },
+  {
+   "id": "S12",
+   "title": "Persistence across restart (extraction cache reused)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "all uploaded documents still indexed after restart",
+     "ok": true,
+     "evidence": "['builtin:04_ai_agent.md', 'builtin:01_user_guide.md', 'builtin:05_ops_quick_reference.md', 'builtin:03_tunnels.md', 'builtin:02_troubleshooting.md', 'builtin:06_workspace_and_tools.md', 'user:ALPHA_k8s1_operations_runbook.pdf', 'user:Cheatsheets/BRAVO Kubernetes quick reference.md', 'user:CHARLIE_ShopDB_failover_MOP.docx', 'user:Cheatsheets/DELTA SFTP quick reference.md', 'user:delta_standby_site"
+    },
+    {
+     "name": "restart re-index 43 ms using cached PDF/Office text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "same answer after restart",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_evidence.png",
+   "seconds": 0.04
+  },
+  {
+   "id": "S13",
+   "title": "Scale: 300 runbooks (3.4 MB, 5607 passages)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "full index built in 1.0 s",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "median search 4 ms",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "needle-in-haystack: 20/20 unique markers found at rank 1",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_evidence.png",
+   "seconds": 1.05
+  }
+ ],
+ "page_errors": [],
+ "metrics": {
+  "hit_at_1": 9,
+  "hit_at_3": 10,
+  "questions": 10,
+  "search_ms_median": 1.56,
+  "scale_docs": 300,
+  "scale_mb": 3.4,
+  "scale_chunks": 5607,
+  "scale_index_s": 1.05,
+  "scale_search_ms_median": 3.9
+ },
+ "counts": {
+  "PASS": 13,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:46:26",
+ "platform": "darwin"
+}

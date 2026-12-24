@@ -1,0 +1,354 @@
+{
+ "title": "DVSynq 1.1.41: tunnelling and port forwarding matrix on real SSH servers",
+ "steps": [
+  {
+   "id": "T01",
+   "title": "-L, -D (by IP and by name) and -R carry real traffic",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "gateway connected with its three forwards running",
+     "ok": true,
+     "evidence": "['-D 127.0.0.1:49603 (SOCKS5)', '-L 127.0.0.1:49604 -> 127.0.0.1:49600', '-R localhost:49606 -> 127.0.0.1:49600']"
+    },
+    {
+     "name": "-L 49604 -> web server through SSH",
+     "ok": true,
+     "evidence": "b'MATRIX_OK_3cacb151 /L'"
+    },
+    {
+     "name": "-D 49603 SOCKS5 by IP",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-D SOCKS5 by host name (resolved on the server side)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-D to a closed port: SOCKS error returned, listener stays up",
+     "ok": true,
+     "evidence": "5"
+    },
+    {
+     "name": "-R 49606: the server reaches back to this PC",
+     "ok": true,
+     "evidence": "MATRIX_OK_3cacb151 /R"
+    }
+   ],
+   "shot": null,
+   "seconds": 1.2
+  },
+  {
+   "id": "T02",
+   "title": "Data integrity (32 MB) and 30 parallel connections",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "32 MB through -L: SHA-256 identical (15.8 MB/s)",
+     "ok": true,
+     "evidence": "33554432"
+    },
+    {
+     "name": "32 MB through -D SOCKS5: SHA-256 identical",
+     "ok": true,
+     "evidence": "33554432"
+    },
+    {
+     "name": "30 parallel connections through -L all answered correctly",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "30 parallel SOCKS5 connections all answered correctly",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "connection counters count every use",
+     "ok": true,
+     "evidence": "{'D': 35, 'L': 32, 'R': 1}"
+    }
+   ],
+   "shot": null,
+   "seconds": 4.2
+  },
+  {
+   "id": "T03",
+   "title": "Session behind another session's SOCKS tunnel (gateway opened first automatically)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "gateway closed: its SOCKS port is free again",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "opening the site session connects the gateway first (it provides the SOCKS proxy)",
+     "ok": true,
+     "evidence": "[DVSynq] 'Site A GitOps UI' needs SOCKS5 proxy 127.0.0.1:49603 from session 'Jump gateway' - connecting that session first...[DVSynq] SOCKS5 proxy 127.0.0.1:49603 is up - connectingLast login: Thu Dec 24 21:45:29 2026 from 127.0.0.1opsuser@mac:~$ "
+    },
+    {
+     "name": "the site session connects through the gateway's -D proxy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the site's own -L works through the chain (PC -> SOCKS -> gateway -> site -> web)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Check tunnels: proxy reachable and provided by the gateway session",
+     "ok": true,
+     "evidence": "{'what': 'SOCKS5 127.0.0.1:49603', 'ok': True, 'detail': \"reachable - provided by session 'Jump gateway'\"}"
+    },
+    {
+     "name": "Check tunnels: the site's -L reaches its destination",
+     "ok": true,
+     "evidence": "[{'type': 'L', 'listen': '127.0.0.1:49605', 'dest': '127.0.0.1:49600', 'running': True, 'connections': 1, 'ok': True, 'detail': 'test channel to 127.0.0.1:49600 opened'}]"
+    }
+   ],
+   "shot": null,
+   "seconds": 2.4
+  },
+  {
+   "id": "T04",
+   "title": "Missing proxy provider is explained",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "proxy port nobody provides: clear message naming the missing forward, no hang",
+     "ok": true,
+     "evidence": ", or pick it in Change Settings -> Connection -> Proxy -> 'Connect this session first'.[DVSynq] connection failed: the SOCKS5 proxy 127.0.0.1:49771 is not reachable ([Errno 61] Connection refused). It is normally provided by another session's tunnel (for example D49771) - connect that session first."
+    }
+   ],
+   "shot": null,
+   "seconds": 3.1
+  },
+  {
+   "id": "T05",
+   "title": "HTTP CONNECT proxy",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected through an HTTP CONNECT proxy",
+     "ok": true,
+     "evidence": "['127.0.0.1:2222']"
+    },
+    {
+     "name": "-L of a proxied session works",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 0.6
+  },
+  {
+   "id": "T06",
+   "title": "Jump host carries the target's forwards",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected through the jump host (shared gateway connection)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-L of the target behind the jump host works",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 1.2
+  },
+  {
+   "id": "T07",
+   "title": "Forwards over a key-only server with a PuTTY .ppk key (EC2 style)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "key-only server with a .ppk key: connected, three forwards running",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-L over the .ppk session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-D over the .ppk session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-R over the .ppk session",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"MATRIX_OK_3cacb151 /ec2r\", \"stderr\": \"\", \"timed_out\": false, \"seconds\": 0.06, \"via\": \"terminal\"}"
+    }
+   ],
+   "shot": null,
+   "seconds": 1.4
+  },
+  {
+   "id": "T08",
+   "title": "Forwarding refused by the server is reported",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "server with AllowTcpForwarding no: Check tunnels marks the -L failed with the reason",
+     "ok": true,
+     "evidence": "{'type': 'L', 'listen': '127.0.0.1:49793', 'dest': '127.0.0.1:49600', 'running': True, 'connections': 1, 'ok': False, 'detail': \"server answered 'administratively prohibited' (AllowTcpForwarding / PermitOpen)\"}"
+    },
+    {
+     "name": "the shell session itself stays usable",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 2.6
+  },
+  {
+   "id": "T09",
+   "title": "Busy local port: reported, the other forwards still start",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "busy local port: '1 of 2 port forwards not started' with the reason",
+     "ok": true,
+     "evidence": " 1 of 2 port forwards not started (1 running):   L 127.0.0.1:49607 -> 127.0.0.1:49600  -  port 49607 is already in use by Python (pid 11206)   Another program (often PuTTY/SuperPuTTY with the same session open) already has these ports. Close it, or change the local port in the session's Tunnels tab."
+    },
+    {
+     "name": "the other forward still runs",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 0.6
+  },
+  {
+   "id": "T10",
+   "title": "Saved tunnels: free port pick, stop and restart",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "saved tunnel with port 0 picks a free port and keeps it",
+     "ok": true,
+     "evidence": "{'id': '6d60301f', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49803, 'dest_host': '127.0.0.1', 'dest_port': 49600, 'running': True, 'error': '', 'connections': 0, 'owner': '', 'session': '0ae3e4918a69', 'name': 'web via gateway'}"
+    },
+    {
+     "name": "saved tunnel carries traffic",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "stop frees the port",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "start again on the same port works",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 2.0
+  },
+  {
+   "id": "T11",
+   "title": "Change Settings adds and removes a forward live",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Change Settings: a new -L starts on the open tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Change Settings: removing it stops it and frees the port",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 1.0
+  },
+  {
+   "id": "T12",
+   "title": "Reconnect restarts every forward",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "reconnect: new connection, forwards restarted",
+     "ok": true,
+     "evidence": "['-D 127.0.0.1:49603 (SOCKS5)', '-L 127.0.0.1:49604 -> 127.0.0.1:49600', '-R localhost:49606 -> 127.0.0.1:49600']"
+    },
+    {
+     "name": "-L works after reconnect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-D works after reconnect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "-R works after reconnect",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 1.7
+  },
+  {
+   "id": "T13",
+   "title": "IPv6 loopback listener",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "-L listening on IPv6 loopback [::1]",
+     "ok": true,
+     "evidence": "b'MATRIX_OK_3cacb151 /v6'"
+    }
+   ],
+   "shot": null,
+   "seconds": 0.0
+  },
+  {
+   "id": "T14",
+   "title": "Closing tabs frees all ports (local and on the server)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "closing the tabs frees every local forward port",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "the server-side -R listener is gone too",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 0.3
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 14,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:45:47",
+ "platform": "darwin"
+}
