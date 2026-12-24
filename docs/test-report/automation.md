@@ -4,7 +4,7 @@
 
 ## TC-138 DVSynq Flow: snippets, macros, MultiExec and scripts in one panel
 
-Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 4.9 s.
+Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -24,7 +24,7 @@ Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 4.9 s.
 
 ## TC-139 Button bar snippet
 
-Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -39,7 +39,7 @@ Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-140 Command builder snippet with {{placeholder}} choices
 
-Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -54,7 +54,7 @@ Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-141 Snippet stops on focus change without retargeting
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -71,7 +71,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-142 Snippet menu: every entry; delete a macro
 
-Apple silicon: **✅ Passed** · 4.5 s. Intel: **✅ Passed** · 5.4 s.
+Apple silicon: **✅ Passed** · 4.5 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -96,7 +96,7 @@ Apple silicon: **✅ Passed** · 4.5 s. Intel: **✅ Passed** · 5.4 s.
 
 ## TC-143 Macro record + replay
 
-Apple silicon: **✅ Passed** · 4.4 s. Intel: **✅ Passed** · 4.4 s.
+Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.4 s.
 
 **Steps**
 
@@ -112,7 +112,7 @@ Apple silicon: **✅ Passed** · 4.4 s. Intel: **✅ Passed** · 4.4 s.
 
 ## TC-144 SecureCRT-style Python script (dt API)
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -127,7 +127,7 @@ Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-145 Scripts window: new, save, run, open, delete, write with AI
 
-Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 1.9 s.
+Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 2.0 s.
 
 **Steps**
 

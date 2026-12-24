@@ -4,7 +4,7 @@
 
 ## TC-231 Type and send while an approval is waiting
 
-Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 1.9 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.9 s.
 
 **Steps**
 
@@ -25,7 +25,7 @@ Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 1.9 s.
 
 ## TC-232 Queue messages, edit and remove them
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -46,7 +46,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-233 Send now interrupts and redirects
 
-Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 1.9 s.
 
 **Steps**
 
@@ -61,7 +61,7 @@ Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-234 Stop pauses the queue, Resume continues
 
-Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.0 s.
 
 **Steps**
 
@@ -78,7 +78,7 @@ Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-235 Edit any message, keep every version
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.5 s.
 
 **Steps**
 
@@ -97,7 +97,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.6 s.
 
 ## TC-236 Reload the window in the middle of a task
 
-Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -112,7 +112,7 @@ Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.5 s.
 
 ## TC-237 Two windows stay in step
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.6 s.
+Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.4 s.
 
 **Steps**
 
@@ -126,7 +126,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.6 s.
 
 ## TC-238 Conversations: rename, star, search, open; model picker
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.8 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.6 s.
 
 **Steps**
 
@@ -144,7 +144,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.8 s.
 
 ## TC-239 Lost connection and small window
 
-Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.6 s.
 
 **Steps**
 
@@ -160,7 +160,7 @@ Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.4 s.
 
 ## TC-240 Two real SSH tabs (ALPHA / BRAVO) with pod output
 
-Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 9.6 s.
+Apple silicon: **✅ Passed** · 7.4 s. Intel: **✅ Passed** · 7.7 s.
 
 **Steps**
 
@@ -176,7 +176,7 @@ Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 9.6 s.
 
 ## TC-241 Quick chips + new conversation
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -192,7 +192,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-242 Conversation history, export, Stop
 
-Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.7 s.
+Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.1 s.
 
 **Steps**
 
@@ -210,7 +210,7 @@ Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.7 s.
 
 ## TC-243 AI helper ✦🩺 Diagnose tab (OpenRouter, streaming, ask mode)
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -229,7 +229,7 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-244 AI helper ✦? Explain selection (OpenAI, JSON mode)
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.5 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -246,7 +246,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.5 s.
 
 ## TC-245 AI helper ✦🔎 Analyse search results (Anthropic)
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -263,7 +263,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-246 AI helpers in Filter lines + Compare tabs (Azure OpenAI)
 
-Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 2.7 s.
+Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -297,7 +297,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-248 Attachments (image + log) and text-only model fallback
 
-Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 7.9 s.
+Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 9.2 s.
 
 **Steps**
 
@@ -314,7 +314,7 @@ Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 7.9 s.
 
 ## TC-249 AI chat attachments: image, log, PDF, XLSX, ZIP, terminal capture
 
-Apple silicon: **✅ Passed** · 6.4 s. Intel: **✅ Passed** · 8.8 s.
+Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 7.7 s.
 
 **Steps**
 
@@ -331,7 +331,7 @@ Apple silicon: **✅ Passed** · 6.4 s. Intel: **✅ Passed** · 8.8 s.
 
 ## TC-250 Brain spelling: offline suggestions, DevOps words ignored
 
-Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 3.7 s.
 
 **Steps**
 
@@ -349,7 +349,7 @@ Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-251 Export all chats, chosen sections, ZIP
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 7.6 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 4.6 s.
 
 **Steps**
 
@@ -368,7 +368,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 7.6 s.
 
 ## TC-252 Export chosen chats and a single question
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -384,7 +384,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-253 Chat: drop, paste and remove files, copy, regenerate, MOP, save
 
-Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.3 s.
+Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.2 s.
 
 **Steps**
 

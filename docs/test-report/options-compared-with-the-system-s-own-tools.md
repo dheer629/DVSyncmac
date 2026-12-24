@@ -4,7 +4,7 @@
 
 ## TC-348 Settings, General: protocol, user, keepalive, logging, confirmation, file panel, latency
 
-Apple silicon: **✅ Passed** · 20.2 s. Intel: **✅ Passed** · 19.8 s.
+Apple silicon: **✅ Passed** · 20.3 s. Intel: **✅ Passed** · 19.5 s.
 
 **Steps**
 
@@ -26,7 +26,7 @@ Apple silicon: **✅ Passed** · 20.2 s. Intel: **✅ Passed** · 19.8 s.
 
 ## TC-349 Settings, Terminal: font, scrollback, cursor, copy on select, right click
 
-Apple silicon: **✅ Passed** · 5.9 s. Intel: **✅ Passed** · 6.3 s.
+Apple silicon: **✅ Passed** · 5.4 s. Intel: **✅ Passed** · 6.2 s.
 
 **Steps**
 
@@ -44,7 +44,7 @@ Apple silicon: **✅ Passed** · 5.9 s. Intel: **✅ Passed** · 6.3 s.
 
 ## TC-350 Settings, Highlighting: own rule, on and off
 
-Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 6.3 s.
+Apple silicon: **✅ Passed** · 5.2 s. Intel: **✅ Passed** · 5.8 s.
 
 **Steps**
 
@@ -60,7 +60,7 @@ Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 6.3 s.
 
 ## TC-351 Text workbench: every operation checked against the system's own tools
 
-Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 7.8 s.
+Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 7.5 s.
 
 **Steps**
 
@@ -114,7 +114,7 @@ Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 7.8 s.
 
 ## TC-352 Filter lines: every option compared with grep
 
-Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 10.5 s.
+Apple silicon: **✅ Passed** · 9.0 s. Intel: **✅ Passed** · 9.8 s.
 
 **Steps**
 
@@ -137,7 +137,7 @@ Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 10.5 s.
 
 ## TC-353 Compare: every option, checked with diff
 
-Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.5 s.
+Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -157,7 +157,7 @@ Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.5 s.
 
 ## TC-354 Regex tester: flags, groups, grep command that really works
 
-Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.2 s.
+Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.2 s.
 
 **Steps**
 
@@ -197,7 +197,7 @@ Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 7.1 s.
 
 ## TC-356 Snippets, palette, command history, articles, scripts, log start / stop
 
-Apple silicon: **✅ Passed** · 12.7 s. Intel: **✅ Passed** · 13.1 s.
+Apple silicon: **✅ Passed** · 12.3 s. Intel: **✅ Passed** · 12.6 s.
 
 **Steps**
 
@@ -222,7 +222,7 @@ Apple silicon: **✅ Passed** · 12.7 s. Intel: **✅ Passed** · 13.1 s.
 
 ## TC-357 Every entry of every menu
 
-Apple silicon: **✅ Passed** · 22.1 s. Intel: **✅ Passed** · 22.2 s.
+Apple silicon: **✅ Passed** · 22.3 s. Intel: **✅ Passed** · 22.1 s.
 
 **Steps**
 

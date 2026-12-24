@@ -4,7 +4,7 @@
 
 ## TC-146 SFTP browser: list, upload, download
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.3 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -21,7 +21,7 @@ Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.3 s.
 
 ## TC-147 SFTP remote editor, rename, delete
 
-Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.0 s.
+Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -40,7 +40,7 @@ Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.0 s.
 
 ## TC-148 DVSynq Transfer: SFTP upload + download (byte-identical)
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
+Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -56,7 +56,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 ## TC-149 DVSynq Transfer: SCP mode - list, upload, download, mkdir, move, edit, delete
 
-Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.7 s.
+Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.5 s.
 
 **Steps**
 
@@ -77,7 +77,7 @@ Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.7 s.
 
 ## TC-150 DVSynq Transfer: host without SFTP subsystem -> SCP after the user chooses it
 
-Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 4.5 s.
+Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -95,7 +95,7 @@ Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 4.5 s.
 
 ## TC-151 DVSynq Transfer: WinSCP-style dual pane - Local (this PC) | Remote, wide view
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.2 s.
 
 **Steps**
 
@@ -114,7 +114,7 @@ Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-152 DVSynq Transfer: drag a local folder onto Remote -> recursive upload
 
-Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -130,7 +130,7 @@ Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-153 DVSynq Transfer: drag a remote file/folder onto Local -> download (folder-row targets)
 
-Apple silicon: **✅ Passed** · 4.4 s. Intel: **✅ Passed** · 5.1 s.
+Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.4 s.
 
 **Steps**
 
@@ -145,7 +145,7 @@ Apple silicon: **✅ Passed** · 4.4 s. Intel: **✅ Passed** · 5.1 s.
 
 ## TC-154 DVSynq Transfer: multi-select, Upload ->, overwrite confirm, F5
 
-Apple silicon: **✅ Passed** · 6.0 s. Intel: **✅ Passed** · 6.6 s.
+Apple silicon: **✅ Passed** · 6.0 s. Intel: **✅ Passed** · 6.2 s.
 
 **Steps**
 
@@ -181,14 +181,14 @@ Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 7.0 s.
 - ✅ double-click opens a remote folder
 - ✅ double-click on a remote file downloads it
 - ✅ New local folder
-- ✅ files dropped from Windows Finder onto Local are copied into that folder
+- ✅ files dropped from Finder onto Local are copied into that folder
 - ✅ remote files can be dragged out to Finder/desktop (DownloadURL)
 
 ![TC-155: DVSynq Transfer: double-click navigation, New folder, drop from Finder, drag out to Finder](images/tc-155.webp)
 
 ## TC-156 DVSynq Transfer: folder download by drag on the host without SFTP (SCP)
 
-Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.6 s.
+Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.4 s.
 
 **Steps**
 
@@ -204,7 +204,7 @@ Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.6 s.
 
 ## TC-157 DVSynq Transfer with DVSynq Brain (transfer_files)
 
-Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.4 s.
 
 **Steps**
 
@@ -221,7 +221,7 @@ Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-158 Transfer panel: Up, path box, drop files, ⌘S in the editor
 
-Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 2.7 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 

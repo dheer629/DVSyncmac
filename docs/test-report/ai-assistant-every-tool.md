@@ -4,7 +4,7 @@
 
 ## TC-264 Tools: sessions, folders, vault list, import
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.5 s.
 
 **Steps**
 
@@ -27,7 +27,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-265 Tools: open, connect, duplicate, reconnect, close tabs
 
-Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 7.6 s.
+Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 6.1 s.
 
 **Steps**
 
@@ -49,7 +49,7 @@ Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 7.6 s.
 
 ## TC-266 Tools: drive the window (views, panels, tabs, notification)
 
-Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 4.5 s.
+Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -77,7 +77,7 @@ Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 4.5 s.
 
 ## TC-267 Tools: commands, keys, reading, waiting, comparing
 
-Apple silicon: **✅ Passed** · 7.7 s. Intel: **✅ Passed** · 8.5 s.
+Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 7.3 s.
 
 **Steps**
 
@@ -104,7 +104,7 @@ Apple silicon: **✅ Passed** · 7.7 s. Intel: **✅ Passed** · 8.5 s.
 
 ## TC-268 Tools: text operations and token decoder
 
-Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 5.7 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 4.2 s.
 
 **Steps**
 
@@ -120,7 +120,7 @@ Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 5.7 s.
 
 ## TC-269 Tools: logs, digest, certificates, request tracing
 
-Apple silicon: **✅ Passed** · 5.4 s. Intel: **✅ Passed** · 7.7 s.
+Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -143,7 +143,7 @@ Apple silicon: **✅ Passed** · 5.4 s. Intel: **✅ Passed** · 7.7 s.
 
 ## TC-270 Tools: Kubernetes health and pod logs
 
-Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.3 s.
+Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.1 s.
 
 **Steps**
 
@@ -159,7 +159,7 @@ Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.3 s.
 
 ## TC-271 Tools: network checks, tunnels, Tunnel Doctor and fix
 
-Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 6.6 s.
+Apple silicon: **✅ Passed** · 5.0 s. Intel: **✅ Passed** · 5.1 s.
 
 **Steps**
 
@@ -186,7 +186,7 @@ Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 6.6 s.
 
 ## TC-272 Tools: files on the server (SFTP) and copies both ways
 
-Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 8.0 s.
+Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 6.5 s.
 
 **Steps**
 
@@ -210,7 +210,7 @@ Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 8.0 s.
 
 ## TC-273 Tools: files on this PC
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.8 s.
+Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -229,7 +229,7 @@ Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.8 s.
 
 ## TC-274 Tools: attachments, pictures, screen
 
-Apple silicon: **✅ Passed** · 8.6 s. Intel: **✅ Passed** · 19.4 s.
+Apple silicon: **✅ Passed** · 5.9 s. Intel: **✅ Passed** · 6.6 s.
 
 **Steps**
 
@@ -251,7 +251,7 @@ Apple silicon: **✅ Passed** · 8.6 s. Intel: **✅ Passed** · 19.4 s.
 
 ## TC-275 Tools: snippets, macros, scripts, layouts, settings, programs
 
-Apple silicon: **✅ Passed** · 8.0 s. Intel: **✅ Passed** · 9.8 s.
+Apple silicon: **✅ Passed** · 8.0 s. Intel: **✅ Passed** · 8.2 s.
 
 **Steps**
 
@@ -278,7 +278,7 @@ Apple silicon: **✅ Passed** · 8.0 s. Intel: **✅ Passed** · 9.8 s.
 
 ## TC-276 Tools: knowledge base, documents, history
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.3 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -301,7 +301,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.3 s.
 
 ## TC-277 Tools: read a web page, web search
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -330,7 +330,7 @@ Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.0 s.
 
 ## TC-279 Agent drives the UI: find in all tabs, dock panel, reset layout
 
-Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 4.3 s.
+Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.8 s.
 
 **Steps**
 
@@ -347,7 +347,7 @@ Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 4.3 s.
 
 ## TC-280 AI helper: Tunnel doctor chip (real sshd probe, port conflict)
 
-Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 4.3 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.6 s.
 
 **Steps**
 
@@ -367,7 +367,7 @@ Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 4.3 s.
 
 ## TC-281 AI helper: apply the Tunnel Doctor fix after approval
 
-Apple silicon: **✅ Passed** · 8.9 s. Intel: **✅ Passed** · 9.3 s.
+Apple silicon: **✅ Passed** · 8.8 s. Intel: **✅ Passed** · 9.2 s.
 
 **Steps**
 
@@ -385,7 +385,7 @@ Apple silicon: **✅ Passed** · 8.9 s. Intel: **✅ Passed** · 9.3 s.
 
 ## TC-282 AI helper: create a tunnel from a sentence
 
-Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 2.1 s.
 
 **Steps**
 

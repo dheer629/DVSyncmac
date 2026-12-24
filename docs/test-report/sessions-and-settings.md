@@ -4,7 +4,7 @@
 
 ## TC-050 DVSynq Connect: sessions by folder, open LONDON over SSH
 
-Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -20,7 +20,7 @@ Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-051 New session editor (password, logon action, startup command, logging)
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.8 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -37,7 +37,7 @@ Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-052 Session settings: all 25 pages, every field saved and restored
 
-Apple silicon: **✅ Passed** · 9.6 s. Intel: **✅ Passed** · 12.9 s.
+Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 11.0 s.
 
 **Steps**
 
@@ -113,7 +113,7 @@ Apple silicon: **✅ Passed** · 9.6 s. Intel: **✅ Passed** · 12.9 s.
 
 ## TC-053 Session options work on a live server (size, environment, compression, keys, look, log)
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -137,7 +137,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.4 s.
 
 ## TC-054 Character set, server title, line ends, plain paste
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.8 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.5 s.
 
 **Steps**
 
@@ -158,7 +158,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.8 s.
 
 ## TC-055 Close on exit and warn before closing
 
-Apple silicon: **✅ Passed** · 8.1 s. Intel: **✅ Passed** · 8.1 s.
+Apple silicon: **✅ Passed** · 7.1 s. Intel: **✅ Passed** · 7.3 s.
 
 **Steps**
 
@@ -178,7 +178,7 @@ Apple silicon: **✅ Passed** · 8.1 s. Intel: **✅ Passed** · 8.1 s.
 
 ## TC-056 Credential vault identity (shared by sessions)
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -193,7 +193,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-057 Connect using the vault identity
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -207,7 +207,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-058 Credential vault: add, use, delete
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -226,7 +226,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-059 DVSynq Vault + DVSynq Brain / Agents identity
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -244,7 +244,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-060 Folder menu: new, rename, connect all, delete with or without sessions
 
-Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.0 s.
+Apple silicon: **✅ Passed** · 4.5 s. Intel: **✅ Passed** · 4.4 s.
 
 **Steps**
 
@@ -265,7 +265,7 @@ Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.0 s.
 
 ## TC-061 Session menu, hover card, drag to a folder, filter
 
-Apple silicon: **✅ Passed** · 25.4 s. Intel: **✅ Passed** · 27.0 s.
+Apple silicon: **✅ Passed** · 25.8 s. Intel: **✅ Passed** · 25.9 s.
 
 **Steps**
 
@@ -309,7 +309,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-063 Import SuperPuTTY Sessions.XML
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -325,7 +325,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-064 Import OpenSSH config (with LocalForward)
 
-Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.3 s.
+Apple silicon: **✅ Passed** · 0.1 s. Intel: **✅ Passed** · 0.3 s.
 
 **Steps**
 
@@ -340,7 +340,7 @@ Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.3 s.
 
 ## TC-065 Import from MobaXterm, SecureCRT and OpenSSH
 
-Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.5 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.4 s.
 
 **Steps**
 
@@ -357,7 +357,7 @@ Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.5 s.
 
 ## TC-066 Import SuperPuTTY Sessions.XML + PuTTY .reg together (Tools -> Import)
 
-Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 2.7 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -400,7 +400,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.5 s.
 
 ## TC-068 Session editor shows the imported tunnels
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -448,7 +448,7 @@ Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.0 s.
 
 ## TC-071 Configuration export: everything to one file, passwords encrypted with a passphrase
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 1.8 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -467,7 +467,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-072 Configuration import: preview, wrong passphrase refused, merge restores sessions + passwords + settings, backup first
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -489,7 +489,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 2.6 s.
 
 ## TC-073 CLI: dvsynq config --export / --import (move to a new computer)
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 3.4 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -507,7 +507,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 3.4 s.
 
 ## TC-074 Layouts: save, close all, restore
 
-Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 6.5 s.
+Apple silicon: **✅ Passed** · 6.4 s. Intel: **✅ Passed** · 6.6 s.
 
 **Steps**
 
@@ -525,7 +525,7 @@ Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 6.5 s.
 
 ## TC-075 Layouts: save, load, delete
 
-Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 3.5 s.
 
 **Steps**
 
@@ -544,7 +544,7 @@ Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-076 Restart: the last workspace can be restored
 
-Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 2.8 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -563,7 +563,7 @@ Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 2.8 s.
 
 ## TC-077 Settings: all four pages, every setting saved, reloaded and used
 
-Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.7 s.
+Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 5.6 s.
 
 **Steps**
 
@@ -593,7 +593,7 @@ Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.7 s.
 
 ## TC-078 Settings that act on connecting: SFTP, logging, latency, confirm, default user
 
-Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 12.2 s.
+Apple silicon: **✅ Passed** · 17.3 s. Intel: **✅ Passed** · 22.2 s.
 
 **Steps**
 
@@ -613,7 +613,7 @@ Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 12.2 s.
 
 ## TC-079 Session window: saved list, connection type, forwards list, proxy test
 
-Apple silicon: **✅ Passed** · 38.6 s. Intel: **✅ Passed** · 38.6 s.
+Apple silicon: **✅ Passed** · 38.4 s. Intel: **✅ Passed** · 38.6 s.
 
 **Steps**
 

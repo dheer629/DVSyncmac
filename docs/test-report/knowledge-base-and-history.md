@@ -4,7 +4,7 @@
 
 ## TC-203 Knowledge base panel
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -19,7 +19,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.5 s.
 
 ## TC-204 Upload real runbooks in 6 formats + a scanned PDF
 
-Apple silicon: **✅ Passed** · 7.4 s. Intel: **✅ Passed** · 9.0 s.
+Apple silicon: **✅ Passed** · 5.7 s. Intel: **✅ Passed** · 16.2 s.
 
 **Steps**
 
@@ -40,7 +40,7 @@ Apple silicon: **✅ Passed** · 7.4 s. Intel: **✅ Passed** · 9.0 s.
 
 ## TC-205 Golden question set: retrieval quality (hit@1 / hit@3)
 
-Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 8.1 s.
+Apple silicon: **✅ Passed** · 7.6 s. Intel: **✅ Passed** · 8.0 s.
 
 **Steps**
 
@@ -67,7 +67,7 @@ Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 8.1 s.
 
 ## TC-206 Citations: open the document at the cited line + original file
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.8 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -84,7 +84,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-207 Live folder sync: drop, edit, delete
 
-Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 6.3 s.
+Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 6.2 s.
 
 **Steps**
 
@@ -102,7 +102,7 @@ Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 6.3 s.
 
 ## TC-208 Security: traversal, file-name sanitising, unsupported types
 
-Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.2 s.
+Apple silicon: **✅ Passed** · 0.1 s. Intel: **✅ Passed** · 0.1 s.
 
 **Steps**
 
@@ -119,7 +119,7 @@ Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.2 s.
 
 ## TC-209 Agent RAG answer with citation (OpenRouter / OpenAI protocol)
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.2 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.0 s.
 
 **Steps**
 
@@ -136,7 +136,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.2 s.
 
 ## TC-210 Agent RAG from the compressed PDF (Anthropic protocol)
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -151,7 +151,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-211 Agent RAG: question not covered by the KB
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -165,7 +165,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-212 Learned fixes join the RAG index
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.2 s.
 
 **Steps**
 
@@ -180,7 +180,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 ## TC-213 User cheat sheets are filed in the RAG folder automatically
 
-Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.1 s.
+Apple silicon: **✅ Passed** · 4.6 s. Intel: **✅ Passed** · 4.8 s.
 
 **Steps**
 
@@ -201,7 +201,7 @@ Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.1 s.
 
 ## TC-214 Persistence across restart (extraction cache reused)
 
-Apple silicon: **✅ Passed** · 0.04 s. Intel: **✅ Passed** · 0.23 s.
+Apple silicon: **✅ Passed** · 0.04 s. Intel: **✅ Passed** · 0.15 s.
 
 **Steps**
 
@@ -211,14 +211,14 @@ Apple silicon: **✅ Passed** · 0.04 s. Intel: **✅ Passed** · 0.23 s.
 **Checked results**
 
 - ✅ all uploaded documents still indexed after restart
-- ✅ restart re-index 41 ms using cached PDF/Office text
+- ✅ restart re-index 43 ms using cached PDF/Office text
 - ✅ same answer after restart
 
 ![TC-214: Persistence across restart (extraction cache reused)](images/tc-214.webp)
 
 ## TC-215 Scale: 300 runbooks (3.4 MB, 5607 passages)
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 3.5 s.
+Apple silicon: **✅ Passed** · 1.05 s. Intel: **✅ Passed** · 2.38 s.
 
 **Steps**
 
@@ -227,15 +227,15 @@ Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 3.5 s.
 
 **Checked results**
 
-- ✅ full index built in 1.1 s
-- ✅ median search 6 ms
+- ✅ full index built in 1.0 s
+- ✅ median search 4 ms
 - ✅ needle-in-haystack: 20/20 unique markers found at rank 1
 
 ![TC-215: Scale: 300 runbooks (3.4 MB, 5607 passages)](images/tc-215.webp)
 
 ## TC-216 Knowledge base search + article
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.7 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -250,7 +250,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.7 s.
 
 ## TC-217 A new MOP is searchable in Memory (automatic RAG folder)
 
-Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.2 s.
+Apple silicon: **✅ Passed** · 0.1 s. Intel: **✅ Passed** · 0.3 s.
 
 **Steps**
 
@@ -265,7 +265,7 @@ Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.2 s.
 
 ## TC-218 Upload 26 Notepad++ files at once (KB panel)
 
-Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 5.3 s.
+Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 7.4 s.
 
 **Steps**
 
@@ -281,7 +281,7 @@ Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 5.3 s.
 
 ## TC-219 Every Notepad++ encoding: UTF-8, UTF-8-BOM, ANSI, UCS-2 LE/BE BOM, UTF-16 without BOM
 
-Apple silicon: **✅ Passed** · 7.0 s. Intel: **✅ Passed** · 12.8 s.
+Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 9.4 s.
 
 **Steps**
 
@@ -302,7 +302,7 @@ Apple silicon: **✅ Passed** · 7.0 s. Intel: **✅ Passed** · 12.8 s.
 
 ## TC-220 Every EOL: Windows CR LF, Unix LF, Macintosh CR, mixed
 
-Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 5.0 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -320,7 +320,7 @@ Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 5.0 s.
 
 ## TC-221 Odd / no extensions: .bak .cfg .conf .log.1 .out .nfo .text .config hosts
 
-Apple silicon: **✅ Passed** · 10.4 s. Intel: **✅ Passed** · 10.7 s.
+Apple silicon: **✅ Passed** · 10.4 s. Intel: **✅ Passed** · 10.4 s.
 
 **Steps**
 
@@ -342,7 +342,7 @@ Apple silicon: **✅ Passed** · 10.4 s. Intel: **✅ Passed** · 10.7 s.
 
 ## TC-222 Content corner cases: Hindi/emoji, tabs, 5 MB single line
 
-Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.3 s.
+Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -352,13 +352,13 @@ Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.3 s.
 
 - ✅ Hindi + emoji text searchable
 - ✅ tab-separated file indexed
-- ✅ 5 MB single-line minified JSON: needle found in 4 ms, cited as line 1
+- ✅ 5 MB single-line minified JSON: needle found in 3 ms, cited as line 1
 
 ![TC-222: Content corner cases: Hindi/emoji, tabs, 5 MB single line](images/tc-222.webp)
 
 ## TC-223 Edge files: empty, whitespace, renamed binary, NUL bytes, duplicate upload
 
-Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 6.4 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.7 s.
 
 **Steps**
 
@@ -377,7 +377,7 @@ Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 6.4 s.
 
 ## TC-224 Drop a Notepad++ file (UTF-16, no extension) into the KB folder
 
-Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 11.3 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 9.2 s.
 
 **Steps**
 
@@ -391,7 +391,7 @@ Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 11.3 s.
 
 ## TC-225 Upload images and scans: PNG, JPG photo, thin-font photo, GIF, BMP, WEBP, TIFF, tiny, huge, transparent, EXIF, blank, corrupt, scanned PDF
 
-Apple silicon: **✅ Passed** · 101.7 s. Intel: **✅ Passed** · 179.8 s.
+Apple silicon: **✅ Passed** · 89.9 s. Intel: **✅ Passed** · 140.2 s.
 
 **Steps**
 
@@ -399,7 +399,7 @@ Apple silicon: **✅ Passed** · 101.7 s. Intel: **✅ Passed** · 179.8 s.
 
 **Checked results**
 
-- ✅ 13 images / scanned docs uploaded and OCR'd in 67.0 s
+- ✅ 13 images / scanned docs uploaded and OCR'd in 56.1 s
 - ✅ terminal_screenshot.png: OCR text found by search (rank 1)
 - ✅ whiteboard_photo.jpg: OCR text found by search (rank 1)
 - ✅ network_diagram.gif: OCR text found by search (rank 1)
@@ -418,7 +418,7 @@ Apple silicon: **✅ Passed** · 101.7 s. Intel: **✅ Passed** · 179.8 s.
 
 ## TC-226 Image search results, image viewer with OCR text, scanned PDF and TIFF pages
 
-Apple silicon: **✅ Passed** · 4.1 s. Intel: **✅ Passed** · 4.3 s.
+Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 4.0 s.
 
 **Steps**
 
@@ -436,7 +436,7 @@ Apple silicon: **✅ Passed** · 4.1 s. Intel: **✅ Passed** · 4.3 s.
 
 ## TC-227 Restart: OCR results cached (no re-OCR), everything still searchable
 
-Apple silicon: **✅ Passed** · 0.67 s. Intel: **✅ Passed** · 2.12 s.
+Apple silicon: **✅ Passed** · 0.57 s. Intel: **✅ Passed** · 1.84 s.
 
 **Steps**
 
@@ -446,14 +446,14 @@ Apple silicon: **✅ Passed** · 0.67 s. Intel: **✅ Passed** · 2.12 s.
 
 **Checked results**
 
-- ✅ re-index after restart 0.67 s (13 images would take ~15 s to OCR again)
+- ✅ re-index after restart 0.57 s (13 images would take ~15 s to OCR again)
 - ✅ image + Notepad++ needles still found
 
 ![TC-227: Restart: OCR results cached (no re-OCR), everything still searchable](images/tc-227.webp)
 
 ## TC-228 AI: screenshot to a text-only model (OCR), RAG answer from a whiteboard photo
 
-Apple silicon: **✅ Passed** · 7.6 s. Intel: **✅ Passed** · 8.8 s.
+Apple silicon: **✅ Passed** · 7.0 s. Intel: **✅ Passed** · 7.5 s.
 
 **Steps**
 
@@ -469,7 +469,7 @@ Apple silicon: **✅ Passed** · 7.6 s. Intel: **✅ Passed** · 8.8 s.
 
 ## TC-229 DVSynq Memory: command history in dvsynq.db (command bar, Flow, Kube, Transfer)
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.8 s.
+Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -490,7 +490,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.8 s.
 
 ## TC-230 Memory panel: write an article, re-index, open, delete
 
-Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 

@@ -4,7 +4,7 @@
 
 ## TC-159 Create -L tunnel in the UI (Find free port)
 
-Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.2 s.
+Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -21,7 +21,7 @@ Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.2 s.
 
 ## TC-160 Create SOCKS5 (-D) tunnel
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.1 s.
 
 **Steps**
 
@@ -51,7 +51,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-162 Tunnel Doctor on real hardened sshd (AllowTcpForwarding no)
 
-Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 3.8 s.
+Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 3.2 s.
 
 **Steps**
 
@@ -70,7 +70,7 @@ Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 3.8 s.
 
 ## TC-163 Tunnel Doctor: port in use -> Apply fix
 
-Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.2 s.
+Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -86,7 +86,7 @@ Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.2 s.
 
 ## TC-164 PuTTY session: -L, -D (SOCKS5), -R tunnels carry real traffic
 
-Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.5 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 3.9 s.
 
 **Steps**
 
@@ -97,9 +97,9 @@ Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.5 s.
 
 - ✅ password asked in the terminal for the imported PuTTY session; connected to real sshd
 - ✅ PuTTY: 3 tunnels started with the tab
-- ✅ PuTTY: -L 49512 -> web server through SSH
-- ✅ PuTTY: -D 49513 SOCKS5 CONNECT -> web server
-- ✅ PuTTY: -R 49514 on the SSH server -> back to this PC
+- ✅ PuTTY: -L 49518 -> web server through SSH
+- ✅ PuTTY: -D 49519 SOCKS5 CONNECT -> web server
+- ✅ PuTTY: -R 49520 on the SSH server -> back to this PC
 - ✅ PuTTY: live connection counters (each tunnel used once)
 - ✅ PuTTY: Tunnels panel lists them under 'Running inside tabs'
 - ✅ PuTTY: status bar shows 3 tunnel(s)
@@ -108,7 +108,7 @@ Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.5 s.
 
 ## TC-165 Change Settings on an open tab: add and remove a forward live
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 3.1 s.
 
 **Steps**
 
@@ -120,7 +120,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.1 s.
 
 - ✅ Tunnels page marks the forwards running on this connection
 - ✅ Check tunnels: L forwards verified through the server, D and R listed
-- ✅ Apply started L49537 on the open connection (real traffic)
+- ✅ Apply started L49542 on the open connection (real traffic)
 - ✅ the change was saved to the session
 - ✅ Remove + Apply stopped it again
 
@@ -128,7 +128,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-166 SuperPuTTY session using a PuTTY saved session: same tunnels work
 
-Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 6.4 s.
+Apple silicon: **✅ Passed** · 6.8 s. Intel: **✅ Passed** · 6.5 s.
 
 **Steps**
 
@@ -140,9 +140,9 @@ Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 6.4 s.
 - ✅ closing the tab stops its tunnels (port freed)
 - ✅ SuperPuTTY session connected
 - ✅ SuperPuTTY (via PuTTY session): 3 tunnels started with the tab
-- ✅ SuperPuTTY (via PuTTY session): -L 49512 -> web server through SSH
-- ✅ SuperPuTTY (via PuTTY session): -D 49513 SOCKS5 CONNECT -> web server
-- ✅ SuperPuTTY (via PuTTY session): -R 49514 on the SSH server -> back to this PC
+- ✅ SuperPuTTY (via PuTTY session): -L 49518 -> web server through SSH
+- ✅ SuperPuTTY (via PuTTY session): -D 49519 SOCKS5 CONNECT -> web server
+- ✅ SuperPuTTY (via PuTTY session): -R 49520 on the SSH server -> back to this PC
 - ✅ SuperPuTTY (via PuTTY session): live connection counters (each tunnel used once)
 - ✅ SuperPuTTY (via PuTTY session): Tunnels panel lists them under 'Running inside tabs'
 - ✅ SuperPuTTY (via PuTTY session): status bar shows 3 tunnel(s)
@@ -151,7 +151,7 @@ Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 6.4 s.
 
 ## TC-167 SuperPuTTY ExtraArgs (-L -D -R) tunnels carry real traffic
 
-Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.0 s.
+Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 3.7 s.
 
 **Steps**
 
@@ -162,9 +162,9 @@ Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.0 s.
 
 - ✅ SuperPuTTY ExtraArgs session connected
 - ✅ ExtraArgs: 3 tunnels started with the tab
-- ✅ ExtraArgs: -L 49516 -> web server through SSH
-- ✅ ExtraArgs: -D 49517 SOCKS5 CONNECT -> web server
-- ✅ ExtraArgs: -R 49518 on the SSH server -> back to this PC
+- ✅ ExtraArgs: -L 49522 -> web server through SSH
+- ✅ ExtraArgs: -D 49523 SOCKS5 CONNECT -> web server
+- ✅ ExtraArgs: -R 49524 on the SSH server -> back to this PC
 - ✅ ExtraArgs: live connection counters (each tunnel used once)
 - ✅ ExtraArgs: Tunnels panel lists them under 'Running inside tabs'
 - ✅ ExtraArgs: status bar shows 3 tunnel(s)
@@ -173,7 +173,7 @@ Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.0 s.
 
 ## TC-168 PuTTY session on hardened sshd: refused forward reported + Tunnel Doctor
 
-Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 6.6 s.
+Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 6.5 s.
 
 **Steps**
 
@@ -192,7 +192,7 @@ Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 6.6 s.
 
 ## TC-169 Saved tunnel (Tunnels panel) using an imported PuTTY session
 
-Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 2.9 s.
+Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.9 s.
 
 **Steps**
 
@@ -208,7 +208,7 @@ Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 2.9 s.
 
 ## TC-170 Tunnel overview after all imports
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -222,7 +222,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-171 -L, -D (by IP and by name) and -R carry real traffic
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -232,15 +232,15 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.2 s.
 **Checked results**
 
 - ✅ gateway connected with its three forwards running
-- ✅ -L 49598 -> web server through SSH
-- ✅ -D 49597 SOCKS5 by IP
+- ✅ -L 49604 -> web server through SSH
+- ✅ -D 49603 SOCKS5 by IP
 - ✅ -D SOCKS5 by host name (resolved on the server side)
 - ✅ -D to a closed port: SOCKS error returned, listener stays up
-- ✅ -R 49600: the server reaches back to this PC
+- ✅ -R 49606: the server reaches back to this PC
 
 ## TC-172 Data integrity (32 MB) and 30 parallel connections
 
-Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 23.4 s.
+Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 23.8 s.
 
 **Steps**
 
@@ -250,7 +250,7 @@ Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 23.4 s.
 
 **Checked results**
 
-- ✅ 32 MB through -L: SHA-256 identical (11.7 MB/s)
+- ✅ 32 MB through -L: SHA-256 identical (15.8 MB/s)
 - ✅ 32 MB through -D SOCKS5: SHA-256 identical
 - ✅ 30 parallel connections through -L all answered correctly
 - ✅ 30 parallel SOCKS5 connections all answered correctly
@@ -258,7 +258,7 @@ Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 23.4 s.
 
 ## TC-173 Session behind another session's SOCKS tunnel (gateway opened first automatically)
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.3 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -287,7 +287,7 @@ Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-175 HTTP CONNECT proxy
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -300,7 +300,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-176 Jump host carries the target's forwards
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -314,7 +314,7 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-177 Forwards over a key-only server with a PuTTY .ppk key (EC2 style)
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.5 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -330,7 +330,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.5 s.
 
 ## TC-178 Forwarding refused by the server is reported
 
-Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -343,7 +343,7 @@ Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.5 s.
 
 ## TC-179 Busy local port: reported, the other forwards still start
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -357,7 +357,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-180 Saved tunnels: free port pick, stop and restart
 
-Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 3.4 s.
 
 **Steps**
 
@@ -387,7 +387,7 @@ Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.0 s.
 
 ## TC-182 Reconnect restarts every forward
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 1.9 s.
+Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 7.2 s.
 
 **Steps**
 
@@ -416,7 +416,7 @@ Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.0 s.
 
 ## TC-184 Closing tabs frees all ports (local and on the server)
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.3 s.
+Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -430,7 +430,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.3 s.
 
 ## TC-185 Open session: forwards list, Check tunnels now, delete a tunnel, export
 
-Apple silicon: **✅ Passed** · 11.9 s. Intel: **✅ Passed** · 11.7 s.
+Apple silicon: **✅ Passed** · 11.7 s. Intel: **✅ Passed** · 11.5 s.
 
 **Steps**
 

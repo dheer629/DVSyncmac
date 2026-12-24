@@ -4,7 +4,7 @@
 
 ## TC-191 Network tools: port scan with banners
 
-Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.4 s.
+Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.4 s.
 
 **Steps**
 
@@ -19,7 +19,7 @@ Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.4 s.
 
 ## TC-192 Network tools: all six, and no command injection
 
-Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 7.5 s.
+Apple silicon: **✅ Passed** · 6.4 s. Intel: **✅ Passed** · 6.9 s.
 
 **Steps**
 
@@ -56,7 +56,7 @@ Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.3 s.
 
 ## TC-194 Text workbench (Notepad++ TextFX-style tools)
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.9 s.
+Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -79,7 +79,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.9 s.
 
 ## TC-195 Text workbench: every tool with a known result
 
-Apple silicon: **✅ Passed** · 4.1 s. Intel: **✅ Passed** · 5.3 s.
+Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 5.4 s.
 
 **Steps**
 
@@ -99,7 +99,7 @@ Apple silicon: **✅ Passed** · 4.1 s. Intel: **✅ Passed** · 5.3 s.
 
 ## TC-196 Text workbench: open Notepad++ files (encoding + EOL detection), save as UTF-8-BOM / CRLF
 
-Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.1 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -127,7 +127,7 @@ Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.1 s.
 
 ## TC-197 MOP generator (txt / pdf / html / md) + Documents panel
 
-Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -147,7 +147,7 @@ Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-198 Documents: new MOP and cheat sheet, open, folder, delete
 
-Apple silicon: **✅ Passed** · 6.7 s. Intel: **✅ Passed** · 6.7 s.
+Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 6.8 s.
 
 **Steps**
 
@@ -166,7 +166,7 @@ Apple silicon: **✅ Passed** · 6.7 s. Intel: **✅ Passed** · 6.7 s.
 
 ## TC-199 MOP .txt export opens cleanly in Notepad++ (UTF-8-BOM, CR LF)
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 2.7 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -201,7 +201,7 @@ Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.0 s.
 
 ## TC-201 DVSynq Insight: root-cause workflows -> Brain
 
-Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -219,7 +219,7 @@ Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-202 Safe diagnosis: local review, masking, signals and report
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 

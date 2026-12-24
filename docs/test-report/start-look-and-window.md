@@ -4,7 +4,7 @@
 
 ## TC-001 Start DVSynq (empty workspace)
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.0 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -20,7 +20,7 @@ Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.0 s.
 
 ## TC-002 Brand: home screen (logo, tagline, Import / Export / New session)
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.1 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -39,7 +39,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.1 s.
 
 ## TC-003 Brand: subtle toolbar + status bar (name and LinkedIn only in About)
 
-Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.3 s.
 
 **Steps**
 
@@ -59,7 +59,7 @@ Apple silicon: **✅ Passed** · 0.3 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-004 Brand: About dialog - product ecosystem table + identity + LinkedIn
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -83,7 +83,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-005 Brand: ecosystem rows open their module; module names on every panel
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.2 s.
 
 **Steps**
 
@@ -101,7 +101,7 @@ Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-006 Brand: theme (Midnight Black, Electric Cyan, Neon Violet)
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.7 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -118,7 +118,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.7 s.
 
 ## TC-007 Migration: DheerTerm data -> DVSynq (sessions, settings, KB) on first start
 
-Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.2 s.
+Apple silicon: **✅ Passed** · 0.1 s. Intel: **✅ Passed** · 0.1 s.
 
 **Steps**
 
@@ -156,7 +156,7 @@ Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.3 s.
 
 ## TC-009 Minimal look (SuperPuTTY style): menu bar + quick connect + sessions; View -> Full toolbar
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.1 s.
 
 **Steps**
 
@@ -183,7 +183,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-010 Theme menu: Light (white background, system colours)
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -198,7 +198,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-011 Settings: theme swatches (app + terminal colours)
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -215,7 +215,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
 
 ## TC-012 Theme gallery: dvsynq
 
-Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -270,7 +270,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-015 Theme gallery: windows-dark
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.1 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -288,7 +288,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.1 s.
 
 ## TC-016 Theme gallery: light
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -307,7 +307,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-017 Theme gallery: midnight
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -325,7 +325,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-018 Theme gallery: solarized-light
 
-Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -344,7 +344,7 @@ Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-019 Theme gallery: solarized-dark
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -362,7 +362,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-020 Theme gallery: dracula
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -380,7 +380,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-021 Theme gallery: nord
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -398,7 +398,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-022 Theme gallery: high-contrast
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.2 s.
 
 **Steps**
 
@@ -416,7 +416,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-023 Theme gallery: matrix
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
+Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -434,7 +434,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 ## TC-024 System theme follows Light/dark mode live (white CLI in light mode)
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.8 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -450,7 +450,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-025 High Contrast mode: app follows the system colours
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -465,7 +465,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-026 Workspace: resize docks with splitters
 
-Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.0 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -482,7 +482,7 @@ Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.0 s.
 
 ## TC-027 Workspace: drag panels to dock bottom / onto another group
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -517,7 +517,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-029 Workspace: float a panel as a movable, resizable window
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -535,7 +535,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-030 Workspace: layout persists across restart + View menu
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 3.7 s.
+Apple silicon: **✅ Passed** · 3.6 s. Intel: **✅ Passed** · 3.7 s.
 
 **Steps**
 
@@ -554,7 +554,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 3.7 s.
 
 ## TC-031 Workspace: focus mode + Reset view (⇧⌘0)
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -572,7 +572,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 ## TC-032 Hot-button toolbar above the terminals
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.8 s.
 
 **Steps**
 
@@ -589,7 +589,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 ## TC-033 Menu File: every entry
 
-Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 9.9 s.
+Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 6.8 s.
 
 **Steps**
 
@@ -616,7 +616,7 @@ Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 9.9 s.
 
 ## TC-034 Menu Edit: every entry
 
-Apple silicon: **✅ Passed** · 6.8 s. Intel: **✅ Passed** · 7.8 s.
+Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 7.3 s.
 
 **Steps**
 
@@ -643,7 +643,7 @@ Apple silicon: **✅ Passed** · 6.8 s. Intel: **✅ Passed** · 7.8 s.
 
 ## TC-035 Menu Session: every entry
 
-Apple silicon: **✅ Passed** · 7.0 s. Intel: **✅ Passed** · 8.5 s.
+Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 7.5 s.
 
 **Steps**
 
@@ -671,7 +671,7 @@ Apple silicon: **✅ Passed** · 7.0 s. Intel: **✅ Passed** · 8.5 s.
 
 ## TC-036 Menu View: every entry
 
-Apple silicon: **✅ Passed** · 12.0 s. Intel: **✅ Passed** · 12.8 s.
+Apple silicon: **✅ Passed** · 11.8 s. Intel: **✅ Passed** · 12.6 s.
 
 **Steps**
 
@@ -717,7 +717,7 @@ Apple silicon: **✅ Passed** · 12.0 s. Intel: **✅ Passed** · 12.8 s.
 
 ## TC-037 Menu Tools: every entry
 
-Apple silicon: **✅ Passed** · 10.7 s. Intel: **✅ Passed** · 16.0 s.
+Apple silicon: **✅ Passed** · 10.6 s. Intel: **✅ Passed** · 11.8 s.
 
 **Steps**
 
@@ -765,7 +765,7 @@ Apple silicon: **✅ Passed** · 10.7 s. Intel: **✅ Passed** · 16.0 s.
 
 ## TC-038 Menu AI: every entry
 
-Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -785,7 +785,7 @@ Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-039 Menu Window: every entry
 
-Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.5 s.
+Apple silicon: **✅ Passed** · 4.1 s. Intel: **✅ Passed** · 4.6 s.
 
 **Steps**
 
@@ -808,7 +808,7 @@ Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 5.5 s.
 
 ## TC-040 Menu Help: every entry
 
-Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 4.8 s.
+Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 3.8 s.
 
 **Steps**
 
@@ -831,7 +831,7 @@ Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 4.8 s.
 
 ## TC-041 Menus with the keyboard (Alt+letter, arrows, Enter, Escape)
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -857,7 +857,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-042 Check: no menu entry was left out
 
-Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.1 s.
+Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.0 s.
 
 **Steps**
 
@@ -870,7 +870,7 @@ Apple silicon: **✅ Passed** · 0.0 s. Intel: **✅ Passed** · 0.1 s.
 
 ## TC-043 Command palette (⇧⌘P)
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.5 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -887,7 +887,7 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.5 s.
 
 ## TC-044 Command palette: every entry runs
 
-Apple silicon: **✅ Passed** · 16.8 s. Intel: **✅ Passed** · 22.3 s.
+Apple silicon: **✅ Passed** · 16.8 s. Intel: **✅ Passed** · 17.3 s.
 
 **Steps**
 
@@ -909,7 +909,7 @@ Apple silicon: **✅ Passed** · 16.8 s. Intel: **✅ Passed** · 22.3 s.
 
 ## TC-045 Searchable keyboard guide
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -924,7 +924,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-046 Keyboard shortcuts: every one in the shortcut list
 
-Apple silicon: **✅ Passed** · 33.0 s. Intel: **✅ Passed** · 36.9 s.
+Apple silicon: **✅ Passed** · 32.6 s. Intel: **✅ Passed** · 33.7 s.
 
 **Steps**
 
@@ -958,7 +958,7 @@ Apple silicon: **✅ Passed** · 33.0 s. Intel: **✅ Passed** · 36.9 s.
 - ✅ Control+1: changes the tab
 - ✅ ⌘2: changes the tab
 - ✅ ⇧⌘Space: find a terminal
-- ✅ Ctrl++, Ctrl+-, ⌘0: zoom
+- ✅ ⌘+, ⌘-, ⌘0: zoom
 - ✅ ⇧⌘G: grid on and off
 - ✅ ⇧⌘Z: focus terminals on and off
 - ✅ ⇧⌘B: multi-tab mode on and off
@@ -981,7 +981,7 @@ Apple silicon: **✅ Passed** · 33.0 s. Intel: **✅ Passed** · 36.9 s.
 
 ## TC-047 Panel menu: dock, split, float, close, reset
 
-Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -1004,7 +1004,7 @@ Apple silicon: **✅ Passed** · 2.5 s. Intel: **✅ Passed** · 2.4 s.
 
 ## TC-048 Quick-access toolbar: every button and the search results buttons
 
-Apple silicon: **✅ Passed** · 8.6 s. Intel: **✅ Passed** · 9.0 s.
+Apple silicon: **✅ Passed** · 8.0 s. Intel: **✅ Passed** · 8.7 s.
 
 **Steps**
 
@@ -1039,7 +1039,7 @@ Apple silicon: **✅ Passed** · 8.6 s. Intel: **✅ Passed** · 9.0 s.
 
 ## TC-049 The window loses its connection to DVSynq
 
-Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 3.5 s.
+Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 

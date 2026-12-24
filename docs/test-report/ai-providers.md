@@ -4,7 +4,7 @@
 
 ## TC-283 Provider matrix: 16 providers, Test connection + auth headers
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.8 s.
 
 **Steps**
 
@@ -36,7 +36,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.6 s.
 
 ## TC-284 Settings: AI providers + OpenRouter sign-in
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -53,7 +53,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-285 AI settings: provider list and browser sign-in
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -69,7 +69,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-286 Custom AI APIs and locally running AI (find, test, use)
 
-Apple silicon: **✅ Passed** · 5.2 s. Intel: **✅ Passed** · 6.0 s.
+Apple silicon: **✅ Passed** · 5.3 s. Intel: **✅ Passed** · 5.9 s.
 
 **Steps**
 
@@ -99,7 +99,7 @@ Apple silicon: **✅ Passed** · 5.2 s. Intel: **✅ Passed** · 6.0 s.
 
 ## TC-287 Custom AI API with company browser sign-in (SSO)
 
-Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 5.0 s.
+Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 4.8 s.
 
 **Steps**
 
@@ -121,7 +121,7 @@ Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 5.0 s.
 
 ## TC-288 AI settings: own API, model list, clear key
 
-Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 

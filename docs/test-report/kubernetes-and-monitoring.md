@@ -4,7 +4,7 @@
 
 ## TC-186 DVSynq Kube: health sweep + pods (kubectl stand-in: no cluster on this machine)
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 4.5 s.
 
 **Steps**
 
@@ -23,7 +23,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-187 DVSynq Kube: previous logs of the crash-looping pod (root cause)
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -40,7 +40,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-188 DVSynq Kube: changing actions are typed for review, never run; injection refused
 
-Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.8 s.
+Apple silicon: **✅ Passed** · 3.8 s. Intel: **✅ Passed** · 4.6 s.
 
 **Steps**
 
@@ -60,7 +60,7 @@ Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.8 s.
 
 ## TC-189 DVSynq Pulse: host health checked against the kernel and df on the host
 
-Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.2 s.
+Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 3.9 s.
 
 **Steps**
 

@@ -4,7 +4,7 @@
 
 ## TC-080 Connect (double-click) + logon actions + startup commands
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.3 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -21,7 +21,7 @@ Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.3 s.
 
 ## TC-081 Quick connect user@host:port with password prompt
 
-Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.2 s.
+Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.1 s.
 
 **Steps**
 
@@ -38,7 +38,7 @@ Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.2 s.
 
 ## TC-082 Quick connect understands host, port and ssh command forms
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -73,7 +73,7 @@ Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-084 Raw TCP connection with local echo
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.5 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -90,7 +90,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.5 s.
 
 ## TC-085 Serial line (real pseudo-terminal pair)
 
-Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -107,7 +107,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-086 Local shell
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.1 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -143,7 +143,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-088 SSH agent sign-in and agent forwarding
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.0 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.0 s.
 
 **Steps**
 
@@ -160,7 +160,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.0 s.
 
 ## TC-089 X11 forwarding with a real X server
 
-Apple silicon: **✅ Passed** · 11.9 s. Intel: **✅ Passed** · 11.7 s.
+Apple silicon: **✅ Passed** · 11.4 s. Intel: **✅ Passed** · 11.4 s.
 
 **Steps**
 
@@ -177,7 +177,7 @@ Apple silicon: **✅ Passed** · 11.9 s. Intel: **✅ Passed** · 11.7 s.
 
 ## TC-090 PuTTY .ppk keys and an EC2 .pem on a key-only server (EC2 style)
 
-Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 10.4 s.
+Apple silicon: **✅ Passed** · 8.6 s. Intel: **✅ Passed** · 11.0 s.
 
 **Steps**
 
@@ -201,7 +201,7 @@ Apple silicon: **✅ Passed** · 9.5 s. Intel: **✅ Passed** · 10.4 s.
 
 ## TC-091 Automatic reconnect after the server drops the connection
 
-Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.2 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 3.9 s.
 
 **Steps**
 
@@ -234,7 +234,7 @@ Apple silicon: **✅ Passed** · 5.3 s. Intel: **✅ Passed** · 5.4 s.
 
 ## TC-093 Commands stay pinned to the connection they were sent to
 
-Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.1 s.
 
 **Steps**
 
@@ -251,7 +251,7 @@ Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-094 PuTTY key: import a .ppk in the session editor
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.1 s.
 
 **Steps**
 
@@ -269,7 +269,7 @@ Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-095 PuTTY key: connect with the passphrase on real OpenSSH
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 3.2 s.
 
 **Steps**
 
@@ -286,7 +286,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-096 PuTTY key: sessions from a .reg export connect with their .ppk
 
-Apple silicon: **✅ Passed** · 5.0 s. Intel: **✅ Passed** · 5.5 s.
+Apple silicon: **✅ Passed** · 4.6 s. Intel: **✅ Passed** · 5.8 s.
 
 **Steps**
 

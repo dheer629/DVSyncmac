@@ -4,7 +4,7 @@
 
 ## TC-297 Start: native window and menu bar
 
-Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.3 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -24,7 +24,7 @@ Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.3 s.
 
 ## TC-298 Import SuperPuTTY sessions
 
-Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -40,7 +40,7 @@ Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-299 SSH login typed on the keyboard
 
-Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 3.9 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 6.2 s.
 
 **Steps**
 
@@ -58,7 +58,7 @@ Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 3.9 s.
 
 ## TC-300 Copy, paste and Control keys
 
-Apple silicon: **✅ Passed** · 10.8 s. Intel: **✅ Passed** · 10.4 s.
+Apple silicon: **✅ Passed** · 10.9 s. Intel: **✅ Passed** · 12.4 s.
 
 **Steps**
 
@@ -78,7 +78,7 @@ Apple silicon: **✅ Passed** · 10.8 s. Intel: **✅ Passed** · 10.4 s.
 
 ## TC-301 Find in a real macOS log
 
-Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 6.2 s.
+Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 6.7 s.
 
 **Steps**
 
@@ -94,7 +94,7 @@ Apple silicon: **✅ Passed** · 6.5 s. Intel: **✅ Passed** · 6.2 s.
 
 ## TC-302 Mac keyboard shortcuts
 
-Apple silicon: **✅ Passed** · 5.1 s. Intel: **✅ Passed** · 4.5 s.
+Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 5.9 s.
 
 **Steps**
 
@@ -111,7 +111,7 @@ Apple silicon: **✅ Passed** · 5.1 s. Intel: **✅ Passed** · 4.5 s.
 
 ## TC-303 Local shell on this Mac
 
-Apple silicon: **✅ Passed** · 9.2 s. Intel: **✅ Passed** · 28.1 s.
+Apple silicon: **✅ Passed** · 9.7 s. Intel: **✅ Passed** · 30.6 s.
 
 **Steps**
 
@@ -128,7 +128,7 @@ Apple silicon: **✅ Passed** · 9.2 s. Intel: **✅ Passed** · 28.1 s.
 
 ## TC-304 Four sites in a grid, passwords from the Keychain vault
 
-Apple silicon: **✅ Passed** · 10.7 s. Intel: **✅ Passed** · 9.3 s.
+Apple silicon: **✅ Passed** · 10.0 s. Intel: **✅ Passed** · 16.9 s.
 
 **Steps**
 
@@ -148,7 +148,7 @@ Apple silicon: **✅ Passed** · 10.7 s. Intel: **✅ Passed** · 9.3 s.
 
 ## TC-305 Multi-run on four hosts
 
-Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 1.9 s.
+Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 2.3 s.
 
 **Steps**
 
@@ -163,7 +163,7 @@ Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 1.9 s.
 
 ## TC-306 Transfer: SFTP upload, SCP fallback
 
-Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 5.9 s.
+Apple silicon: **✅ Passed** · 5.7 s. Intel: **✅ Passed** · 8.1 s.
 
 **Steps**
 
@@ -181,7 +181,7 @@ Apple silicon: **✅ Passed** · 5.8 s. Intel: **✅ Passed** · 5.9 s.
 
 ## TC-307 Save files from the native window
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.2 s.
+Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -199,7 +199,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.2 s.
 
 ## TC-308 Tunnels with real traffic, busy port detection
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.3 s.
+Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 3.9 s.
 
 **Steps**
 
@@ -219,7 +219,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.3 s.
 
 ## TC-309 Pulse monitoring of Mac hosts
 
-Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.6 s.
+Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 4.1 s.
 
 **Steps**
 
@@ -234,7 +234,7 @@ Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 3.6 s.
 
 ## TC-310 Local OCR reads a screenshot
 
-Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 4.8 s.
+Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 16.6 s.
 
 **Steps**
 
@@ -249,7 +249,7 @@ Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 4.8 s.
 
 ## TC-311 Light, dark and brand themes
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.3 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -265,7 +265,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.3 s.
 
 ## TC-312 Native prompt: rename a tab
 
-Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 4.1 s.
+Apple silicon: **✅ Passed** · 4.0 s. Intel: **✅ Passed** · 4.3 s.
 
 **Steps**
 
@@ -280,7 +280,7 @@ Apple silicon: **✅ Passed** · 4.2 s. Intel: **✅ Passed** · 4.1 s.
 
 ## TC-313 Dialogs from the macOS menu bar
 
-Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 6.1 s.
+Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 6.7 s.
 
 **Steps**
 
@@ -308,7 +308,7 @@ Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 6.1 s.
 
 ## TC-314 Data survives a restart
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -325,7 +325,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
 
 ## TC-315 Screenshots: own window, terminal, pasteboard, PDF
 
-Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 3.1 s.
 
 **Steps**
 
@@ -345,7 +345,7 @@ Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.5 s.
 
 ## TC-316 Export terminal output to a file chosen in the macOS panel
 
-Apple silicon: **✅ Passed** · 3.9 s. Intel: **✅ Passed** · 4.0 s.
+Apple silicon: **✅ Passed** · 3.6 s. Intel: **✅ Passed** · 6.7 s.
 
 **Steps**
 
@@ -380,7 +380,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.0 s.
 
 ## TC-318 No page errors
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 

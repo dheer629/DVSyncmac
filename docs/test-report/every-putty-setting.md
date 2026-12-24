@@ -4,7 +4,7 @@
 
 ## TC-319 Session: save, filter, load, delete, folder, colour, notes
 
-Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.7 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.8 s.
 
 **Steps**
 
@@ -22,7 +22,7 @@ Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 4.7 s.
 
 ## TC-320 Session: close window on exit (always, never, only on clean exit)
 
-Apple silicon: **✅ Passed** · 17.0 s. Intel: **✅ Passed** · 17.4 s.
+Apple silicon: **✅ Passed** · 16.6 s. Intel: **✅ Passed** · 17.3 s.
 
 **Steps**
 
@@ -40,7 +40,7 @@ Apple silicon: **✅ Passed** · 17.0 s. Intel: **✅ Passed** · 17.4 s.
 
 ## TC-321 Logging: all session output to a file
 
-Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 2.9 s.
 
 **Steps**
 
@@ -56,7 +56,7 @@ Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-322 Terminal: implicit CR in LF, keyword highlighting
 
-Apple silicon: **✅ Passed** · 12.9 s. Intel: **✅ Passed** · 14.2 s.
+Apple silicon: **✅ Passed** · 12.7 s. Intel: **✅ Passed** · 13.6 s.
 
 **Steps**
 
@@ -74,7 +74,7 @@ Apple silicon: **✅ Passed** · 12.9 s. Intel: **✅ Passed** · 14.2 s.
 
 ## TC-323 Terminal: local echo auto / on / off on real telnet negotiation
 
-Apple silicon: **✅ Passed** · 12.0 s. Intel: **✅ Passed** · 12.7 s.
+Apple silicon: **✅ Passed** · 11.6 s. Intel: **✅ Passed** · 12.3 s.
 
 **Steps**
 
@@ -96,7 +96,7 @@ Apple silicon: **✅ Passed** · 12.0 s. Intel: **✅ Passed** · 12.7 s.
 
 ## TC-324 Keyboard: the Backspace key
 
-Apple silicon: **✅ Passed** · 8.1 s. Intel: **✅ Passed** · 10.0 s.
+Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 8.4 s.
 
 **Steps**
 
@@ -112,7 +112,7 @@ Apple silicon: **✅ Passed** · 8.1 s. Intel: **✅ Passed** · 10.0 s.
 
 ## TC-325 Bell: none, visual, beep
 
-Apple silicon: **✅ Passed** · 39.5 s. Intel: **✅ Passed** · 40.0 s.
+Apple silicon: **✅ Passed** · 39.2 s. Intel: **✅ Passed** · 39.9 s.
 
 **Steps**
 
@@ -129,7 +129,7 @@ Apple silicon: **✅ Passed** · 39.5 s. Intel: **✅ Passed** · 40.0 s.
 
 ## TC-326 Features: bracketed paste, title set by the server
 
-Apple silicon: **✅ Passed** · 12.7 s. Intel: **✅ Passed** · 13.9 s.
+Apple silicon: **✅ Passed** · 12.1 s. Intel: **✅ Passed** · 13.2 s.
 
 **Steps**
 
@@ -148,7 +148,7 @@ Apple silicon: **✅ Passed** · 12.7 s. Intel: **✅ Passed** · 13.9 s.
 
 ## TC-327 Window: columns, rows, scrollback, title, automatic size
 
-Apple silicon: **✅ Passed** · 7.4 s. Intel: **✅ Passed** · 9.1 s.
+Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 7.8 s.
 
 **Steps**
 
@@ -167,7 +167,7 @@ Apple silicon: **✅ Passed** · 7.4 s. Intel: **✅ Passed** · 9.1 s.
 
 ## TC-328 Appearance and Colours: font, size, cursor, blink, scheme
 
-Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.9 s.
+Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 5.2 s.
 
 **Steps**
 
@@ -185,7 +185,7 @@ Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.9 s.
 
 ## TC-329 Behaviour: warn before closing
 
-Apple silicon: **✅ Passed** · 5.0 s. Intel: **✅ Passed** · 7.7 s.
+Apple silicon: **✅ Passed** · 5.3 s. Intel: **✅ Passed** · 5.4 s.
 
 **Steps**
 
@@ -201,7 +201,7 @@ Apple silicon: **✅ Passed** · 5.0 s. Intel: **✅ Passed** · 7.7 s.
 
 ## TC-330 Translation: all 8 character sets, both directions
 
-Apple silicon: **✅ Passed** · 33.4 s. Intel: **✅ Passed** · 37.8 s.
+Apple silicon: **✅ Passed** · 31.6 s. Intel: **✅ Passed** · 35.3 s.
 
 **Steps**
 
@@ -223,7 +223,7 @@ Apple silicon: **✅ Passed** · 33.4 s. Intel: **✅ Passed** · 37.8 s.
 
 ## TC-331 Selection: right mouse button, copy on select
 
-Apple silicon: **✅ Passed** · 8.4 s. Intel: **✅ Passed** · 9.4 s.
+Apple silicon: **✅ Passed** · 8.0 s. Intel: **✅ Passed** · 8.9 s.
 
 **Steps**
 
@@ -242,7 +242,7 @@ Apple silicon: **✅ Passed** · 8.4 s. Intel: **✅ Passed** · 9.4 s.
 
 ## TC-332 Connection: seconds between keepalives, 0 = off
 
-Apple silicon: **✅ Passed** · 21.4 s. Intel: **✅ Passed** · 22.4 s.
+Apple silicon: **✅ Passed** · 21.6 s. Intel: **✅ Passed** · 22.0 s.
 
 **Steps**
 
@@ -259,7 +259,7 @@ Apple silicon: **✅ Passed** · 21.4 s. Intel: **✅ Passed** · 22.4 s.
 
 ## TC-333 Connection: automatic reconnect, Nagle's algorithm
 
-Apple silicon: **✅ Passed** · 9.7 s. Intel: **✅ Passed** · 9.8 s.
+Apple silicon: **✅ Passed** · 9.8 s. Intel: **✅ Passed** · 9.8 s.
 
 **Steps**
 
@@ -278,7 +278,7 @@ Apple silicon: **✅ Passed** · 9.7 s. Intel: **✅ Passed** · 9.8 s.
 
 ## TC-334 Data: login name, terminal type, environment variables
 
-Apple silicon: **✅ Passed** · 12.6 s. Intel: **✅ Passed** · 12.7 s.
+Apple silicon: **✅ Passed** · 12.6 s. Intel: **✅ Passed** · 12.9 s.
 
 **Steps**
 
@@ -293,7 +293,7 @@ Apple silicon: **✅ Passed** · 12.6 s. Intel: **✅ Passed** · 12.7 s.
 
 ## TC-335 Proxy: SOCKS4, SOCKS5, HTTP, Telnet, local command, exclusions, test button
 
-Apple silicon: **✅ Passed** · 22.2 s. Intel: **✅ Passed** · 25.0 s.
+Apple silicon: **✅ Passed** · 20.7 s. Intel: **✅ Passed** · 23.8 s.
 
 **Steps**
 
@@ -319,7 +319,7 @@ Apple silicon: **✅ Passed** · 22.2 s. Intel: **✅ Passed** · 25.0 s.
 
 ## TC-336 Proxy: SSH jump host
 
-Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 5.6 s.
+Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -333,7 +333,7 @@ Apple silicon: **✅ Passed** · 4.3 s. Intel: **✅ Passed** · 5.6 s.
 
 ## TC-337 SSH: compression measured on the wire, algorithm lists
 
-Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 9.2 s.
+Apple silicon: **✅ Passed** · 7.5 s. Intel: **✅ Passed** · 8.6 s.
 
 **Steps**
 
@@ -351,7 +351,7 @@ Apple silicon: **✅ Passed** · 6.9 s. Intel: **✅ Passed** · 9.2 s.
 
 ## TC-338 Auth: saved password, SSH agent, agent forwarding, vault identity
 
-Apple silicon: **✅ Passed** · 11.5 s. Intel: **✅ Passed** · 13.7 s.
+Apple silicon: **✅ Passed** · 11.6 s. Intel: **✅ Passed** · 12.4 s.
 
 **Steps**
 
@@ -371,7 +371,7 @@ Apple silicon: **✅ Passed** · 11.5 s. Intel: **✅ Passed** · 13.7 s.
 
 ## TC-339 Host keys: recorded, and a changed key is refused
 
-Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.7 s.
+Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -388,7 +388,7 @@ Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.7 s.
 
 ## TC-340 X11 forwarding to an X server with cookie authentication
 
-Apple silicon: **✅ Passed** · 8.7 s. Intel: **✅ Passed** · 10.1 s.
+Apple silicon: **✅ Passed** · 9.1 s. Intel: **✅ Passed** · 10.0 s.
 
 **Steps**
 
@@ -404,7 +404,7 @@ Apple silicon: **✅ Passed** · 8.7 s. Intel: **✅ Passed** · 10.1 s.
 
 ## TC-341 Tunnels: local and remote ports, connections from other hosts
 
-Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 8.2 s.
+Apple silicon: **✅ Passed** · 7.1 s. Intel: **✅ Passed** · 8.1 s.
 
 **Steps**
 
@@ -420,7 +420,7 @@ Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 8.2 s.
 
 ## TC-342 Automation: logon actions and remote commands
 
-Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.0 s.
+Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.9 s.
 
 **Steps**
 
@@ -436,7 +436,7 @@ Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.0 s.
 
 ## TC-343 Serial: line, speed, data bits, parity, stop bits, flow control
 
-Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.5 s.
 
 **Steps**
 
@@ -470,7 +470,7 @@ Apple silicon: **✅ Passed** · 3.6 s. Intel: **✅ Passed** · 4.2 s.
 
 ## TC-345 Local shell: shell and environment
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -485,7 +485,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 2.6 s.
 
 ## TC-346 Change Settings on an open session
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.3 s.
+Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.1 s.
 
 **Steps**
 
@@ -501,7 +501,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 4.3 s.
 
 ## TC-347 Import of a PuTTY session with every setting changed
 
-Apple silicon: **✅ Passed** · 14.0 s. Intel: **✅ Passed** · 14.1 s.
+Apple silicon: **✅ Passed** · 13.7 s. Intel: **✅ Passed** · 14.0 s.
 
 **Steps**
 

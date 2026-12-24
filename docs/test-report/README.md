@@ -4,12 +4,12 @@
 |---|---|---|
 | macOS | 15.8.3 | 15.8.3 |
 | Test cases passed | **357 of 357** | **357 of 357** |
-| Single results checked | 1803 | 1803 |
+| Single results checked | 1803 | 1802 |
 | Installed app from the DMG | 15 of 15 checks | 15 of 15 checks |
-| Unit tests | 438 passed, 22 skipped | 438 passed, 22 skipped |
+| Unit tests | 442 passed, 22 skipped | 442 passed, 22 skipped |
 | Kubernetes behind `kubectl` | sample data | a real cluster in the Kubernetes panel tests |
 
-Run on 2026-12-24 on GitHub's Macs, for commit `3f3c71c`.
+Run on 2026-12-24 on GitHub's Macs, for commit `9de9ea4`.
 
 - [Feature list](features.md): every menu entry, setting, shortcut, AI tool and command
 - [test-cases.csv](test-cases.csv): all test cases with steps and results, for Excel or a test management tool
@@ -46,6 +46,7 @@ Measured while the tests ran, not estimated:
 |---|---|
 | Tools of the AI assistant | 76 of 76 (100%) |
 | API addresses | 83 of 99 (83%) |
+| Functions of the interface (measured with the same tests in Chrome) | 1619 of 1840 (87%) |
 
 The rest is mostly error handling, rare cases and shortcuts to functions that a test reached another way. The addresses in the table are those reached by the window suites. The others are covered too: `test_api.py` checks that every address refuses a request without the session token, and calls the remaining ones; the test of the real window saves files and uses the macOS panels; unit tests run the browser sign-ins against a local server.
 

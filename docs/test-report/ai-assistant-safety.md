@@ -19,7 +19,7 @@ Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.1 s.
 
 ## TC-255 Approve read-only commands for this task
 
-Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.3 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.4 s.
 
 **Steps**
 
@@ -37,7 +37,7 @@ Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 1.3 s.
 
 ## TC-256 Every command explained; copy it, save it, save the chat
 
-Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 2.5 s.
+Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 2.2 s.
 
 **Steps**
 
@@ -63,7 +63,7 @@ Apple silicon: **✅ Passed** · 1.7 s. Intel: **✅ Passed** · 2.5 s.
 
 ## TC-257 Brain opens sessions only after approval, several with one card
 
-Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.1 s.
+Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.8 s.
 
 **Steps**
 
@@ -85,7 +85,7 @@ Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.1 s.
 
 ## TC-258 Stay on the current tab, ask before another one
 
-Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.4 s.
+Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.3 s.
 
 **Steps**
 
@@ -110,7 +110,7 @@ Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.4 s.
 
 ## TC-259 Colour code: safe, check first, not safe
 
-Apple silicon: **✅ Passed** · 4.6 s. Intel: **✅ Passed** · 5.0 s.
+Apple silicon: **✅ Passed** · 4.7 s. Intel: **✅ Passed** · 4.9 s.
 
 **Steps**
 
@@ -135,7 +135,7 @@ Apple silicon: **✅ Passed** · 4.6 s. Intel: **✅ Passed** · 5.0 s.
 
 ## TC-260 AI commands are shown in the target terminal and run only after approval (auto and ask)
 
-Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.2 s.
+Apple silicon: **✅ Passed** · 2.8 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -158,7 +158,7 @@ Apple silicon: **✅ Passed** · 3.0 s. Intel: **✅ Passed** · 3.2 s.
 
 ## TC-261 Approval modes: readonly / ask (reject + approve) / auto / dangerous
 
-Apple silicon: **✅ Passed** · 6.1 s. Intel: **✅ Passed** · 7.0 s.
+Apple silicon: **✅ Passed** · 5.9 s. Intel: **✅ Passed** · 6.8 s.
 
 **Steps**
 
@@ -179,7 +179,7 @@ Apple silicon: **✅ Passed** · 6.1 s. Intel: **✅ Passed** · 7.0 s.
 
 ## TC-262 Privacy masking on / off
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.9 s.
 
 **Steps**
 

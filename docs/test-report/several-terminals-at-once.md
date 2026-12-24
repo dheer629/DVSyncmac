@@ -4,7 +4,7 @@
 
 ## TC-128 Command bar broadcast to selected tabs
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -23,7 +23,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 ## TC-129 Command bar shows recipients and keeps the command when none is connected
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
+Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -41,7 +41,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.4 s.
 
 ## TC-130 MultiExec (MobaXterm-style mirrored typing)
 
-Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.0 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 2.0 s.
 
 **Steps**
 
@@ -61,7 +61,7 @@ Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.0 s.
 
 ## TC-131 MultiExec needs a checked, confirmed group and stops when it changes
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 2.0 s. Intel: **✅ Passed** · 2.1 s.
 
 **Steps**
 
@@ -81,7 +81,7 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.4 s.
 
 ## TC-132 Multi-tab mode - Type: one command typed into 3 selected terminals (grid view, colour-framed)
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 2.4 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.7 s.
 
 **Steps**
 
@@ -102,7 +102,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 2.4 s.
 
 ## TC-133 Multi-tab mode - Collect: one command on 3 site tabs, results side by side, differences highlighted
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 2.2 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -123,7 +123,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 2.2 s.
 
 ## TC-134 Multi-tab mode: dangerous commands ask first; select by site folder, All, Invert
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.9 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -141,7 +141,7 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.9 s.
 
 ## TC-135 Multi-tab with DVSynq Brain: '#' on selected tabs, Brain selects tabs and runs side by side
 
-Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -159,7 +159,7 @@ Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-136 Multi-tab mode keyboard toggle (⇧⌘B)
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -174,7 +174,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-137 Collect, Pulse and history: every button
 
-Apple silicon: **✅ Passed** · 5.7 s. Intel: **✅ Passed** · 5.8 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 5.1 s.
 
 **Steps**
 

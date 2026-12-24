@@ -4,7 +4,7 @@
 
 ## TC-289 CLI: dvsynq sessions / version / help
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.2 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -21,7 +21,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 1.2 s.
 
 ## TC-290 CLI: dvsynq connect LONDON-style -> tab opens in the running window
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 3.0 s.
+Apple silicon: **✅ Passed** · 2.2 s. Intel: **✅ Passed** · 2.5 s.
 
 **Steps**
 
@@ -37,7 +37,7 @@ Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 3.0 s.
 
 ## TC-291 CLI: dvsynq monitor (DVSynq Pulse in the console)
 
-Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 3.3 s.
+Apple silicon: **✅ Passed** · 1.8 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -46,13 +46,13 @@ Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 3.3 s.
 **Checked results**
 
 - ✅ Pulse table for both hosts
-- ✅ memory % / disk % columns match the host (~54.5% / 86%)
+- ✅ memory % / disk % columns match the host (~55.0% / 86%)
 
 ![TC-291: CLI: dvsynq monitor (DVSynq Pulse in the console)](images/tc-291.webp)
 
 ## TC-292 CLI: dvsynq sftp / scp put + get (SHA-256) and SCP fallback
 
-Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 8.5 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 6.9 s.
 
 **Steps**
 
@@ -71,7 +71,7 @@ Apple silicon: **✅ Passed** · 5.6 s. Intel: **✅ Passed** · 8.5 s.
 
 ## TC-293 CLI: dvsynq kube (health sweep + previous logs) - kubectl stand-in
 
-Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 9.6 s.
+Apple silicon: **✅ Passed** · 5.7 s. Intel: **✅ Passed** · 8.5 s.
 
 **Steps**
 
@@ -86,7 +86,7 @@ Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 9.6 s.
 
 ## TC-294 CLI: dvsynq ask / ai (DVSynq Brain in the console, tools on the real host)
 
-Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 4.8 s.
+Apple silicon: **✅ Passed** · 2.7 s. Intel: **✅ Passed** · 3.6 s.
 
 **Steps**
 
@@ -104,7 +104,7 @@ Apple silicon: **✅ Passed** · 3.2 s. Intel: **✅ Passed** · 4.8 s.
 
 ## TC-295 CLI: dvsynq history + dvsynq config
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.0 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.8 s.
 
 **Steps**
 
@@ -121,7 +121,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.0 s.
 
 ## TC-296 CLI: every other option of every command
 
-Apple silicon: **✅ Passed** · 38.3 s. Intel: **✅ Passed** · 53.7 s.
+Apple silicon: **✅ Passed** · 36.0 s. Intel: **✅ Passed** · 49.2 s.
 
 **Steps**
 

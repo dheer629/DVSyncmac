@@ -4,7 +4,7 @@
 
 ## TC-097 Two real SSH tabs with output
 
-Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 8.2 s.
+Apple silicon: **✅ Passed** · 4.6 s. Intel: **✅ Passed** · 5.3 s.
 
 **Steps**
 
@@ -21,7 +21,7 @@ Apple silicon: **✅ Passed** · 5.5 s. Intel: **✅ Passed** · 8.2 s.
 
 ## TC-098 Keyword highlighting on a real log
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -37,7 +37,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-099 Terminal fits above the command bar (no hidden last line)
 
-Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.6 s.
+Apple silicon: **✅ Passed** · 3.3 s. Intel: **✅ Passed** · 3.4 s.
 
 **Steps**
 
@@ -55,7 +55,7 @@ Apple silicon: **✅ Passed** · 3.4 s. Intel: **✅ Passed** · 3.6 s.
 
 ## TC-100 Active tab stands out; background output is flagged
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -73,7 +73,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-101 Tab menu: every entry
 
-Apple silicon: **✅ Passed** · 11.4 s. Intel: **✅ Passed** · 14.7 s.
+Apple silicon: **✅ Passed** · 11.2 s. Intel: **✅ Passed** · 11.6 s.
 
 **Steps**
 
@@ -102,7 +102,7 @@ Apple silicon: **✅ Passed** · 11.4 s. Intel: **✅ Passed** · 14.7 s.
 
 ## TC-102 Terminal menu: every entry, right-click paste
 
-Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 9.2 s.
+Apple silicon: **✅ Passed** · 7.7 s. Intel: **✅ Passed** · 7.9 s.
 
 **Steps**
 
@@ -128,7 +128,7 @@ Apple silicon: **✅ Passed** · 7.9 s. Intel: **✅ Passed** · 9.2 s.
 
 ## TC-103 Tab colours: every tab its own colour (tab, terminal frame, status bar) + Alt+number
 
-Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 2.4 s.
 
 **Steps**
 
@@ -148,7 +148,7 @@ Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 2.6 s.
 
 ## TC-104 Tab colours: colour picker, Auto, and 'one colour per site folder' mode
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.1 s.
+Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -164,7 +164,7 @@ Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 2.1 s.
 
 ## TC-105 Views: grid, split vertical, split horizontal
 
-Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.6 s.
+Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.8 s.
 
 **Steps**
 
@@ -184,7 +184,7 @@ Apple silicon: **✅ Passed** · 2.3 s. Intel: **✅ Passed** · 2.6 s.
 
 ## TC-106 Switch terminal with ⇧⌘Space
 
-Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.1 s.
+Apple silicon: **✅ Passed** · 1.1 s. Intel: **✅ Passed** · 0.9 s.
 
 **Steps**
 
@@ -200,7 +200,7 @@ Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 1.1 s.
 
 ## TC-107 Terminal typography, page view and local spelling
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 3.9 s.
+Apple silicon: **✅ Passed** · 2.1 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -221,7 +221,7 @@ Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 3.9 s.
 
 ## TC-108 Format bar: − / + / size box / Ctrl± / ⌘wheel / Reset
 
-Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 5.5 s.
+Apple silicon: **✅ Passed** · 2.9 s. Intel: **✅ Passed** · 3.7 s.
 
 **Steps**
 
@@ -244,7 +244,7 @@ Apple silicon: **✅ Passed** · 3.1 s. Intel: **✅ Passed** · 5.5 s.
 
 ## TC-109 Format bar: bold, italic, underline, strike, fonts, spacing, colours, Save default
 
-Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 9.0 s.
+Apple silicon: **✅ Passed** · 7.1 s. Intel: **✅ Passed** · 8.1 s.
 
 **Steps**
 
@@ -272,7 +272,7 @@ Apple silicon: **✅ Passed** · 7.2 s. Intel: **✅ Passed** · 9.0 s.
 
 ## TC-110 Page view: snapshot with reading fonts and formatting
 
-Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 4.0 s.
+Apple silicon: **✅ Passed** · 2.6 s. Intel: **✅ Passed** · 3.0 s.
 
 **Steps**
 
@@ -293,7 +293,7 @@ Apple silicon: **✅ Passed** · 2.4 s. Intel: **✅ Passed** · 4.0 s.
 
 ## TC-111 Mac search shortcuts in a terminal and scratch copy
 
-Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
+Apple silicon: **✅ Passed** · 1.9 s. Intel: **✅ Passed** · 0.7 s.
 
 **Steps**
 
@@ -311,7 +311,7 @@ Apple silicon: **✅ Passed** · 0.7 s. Intel: **✅ Passed** · 0.8 s.
 
 ## TC-112 Find in scrollback (⇧⌘F)
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.6 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -326,7 +326,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 0.6 s.
 
 ## TC-113 Find and Replace in editable text
 
-Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -383,7 +383,7 @@ Apple silicon: **✅ Passed** · 1.2 s. Intel: **✅ Passed** · 1.3 s.
 
 ## TC-116 Filter lines (grep the output, invert, context)
 
-Apple silicon: **✅ Passed** · 1.4 s. Intel: **✅ Passed** · 1.6 s.
+Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.5 s.
 
 **Steps**
 
@@ -418,7 +418,7 @@ Apple silicon: **✅ Passed** · 0.8 s. Intel: **✅ Passed** · 1.0 s.
 
 ## TC-118 Regex tester + save / copy output
 
-Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.7 s.
+Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.6 s.
 
 **Steps**
 
@@ -438,7 +438,7 @@ Apple silicon: **✅ Passed** · 1.3 s. Intel: **✅ Passed** · 1.7 s.
 
 ## TC-119 Session logging + log viewer
 
-Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.4 s.
+Apple silicon: **✅ Passed** · 0.2 s. Intel: **✅ Passed** · 0.5 s.
 
 **Steps**
 
@@ -455,7 +455,7 @@ Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.4 s.
 
 ## TC-120 Session logs: open, analyze, folder
 
-Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.8 s.
+Apple silicon: **✅ Passed** · 1.5 s. Intel: **✅ Passed** · 1.3 s.
 
 **Steps**
 
@@ -474,7 +474,7 @@ Apple silicon: **✅ Passed** · 1.6 s. Intel: **✅ Passed** · 1.8 s.
 
 ## TC-121 Screenshot of the current terminal
 
-Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 12.5 s.
+Apple silicon: **✅ Passed** · 4.8 s. Intel: **✅ Passed** · 6.6 s.
 
 **Steps**
 
@@ -492,7 +492,7 @@ Apple silicon: **✅ Passed** · 4.9 s. Intel: **✅ Passed** · 12.5 s.
 
 ## TC-122 Hide addresses, black out a part
 
-Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 5.2 s.
+Apple silicon: **✅ Passed** · 3.5 s. Intel: **✅ Passed** · 4.7 s.
 
 **Steps**
 
@@ -510,7 +510,7 @@ Apple silicon: **✅ Passed** · 3.7 s. Intel: **✅ Passed** · 5.2 s.
 
 ## TC-123 Screenshots of all tabs: PNG, PDF, attach
 
-Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 16.0 s.
+Apple silicon: **✅ Passed** · 6.3 s. Intel: **✅ Passed** · 9.8 s.
 
 **Steps**
 
@@ -532,7 +532,7 @@ Apple silicon: **✅ Passed** · 6.2 s. Intel: **✅ Passed** · 16.0 s.
 
 ## TC-124 Terminal with earlier output, copy
 
-Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 4.5 s.
+Apple silicon: **✅ Passed** · 0.4 s. Intel: **✅ Passed** · 0.6 s.
 
 **Steps**
 
@@ -548,7 +548,7 @@ Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 4.5 s.
 
 ## TC-125 Terminal output: one file, separate files
 
-Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.1 s.
+Apple silicon: **✅ Passed** · 0.5 s. Intel: **✅ Passed** · 1.2 s.
 
 **Steps**
 
@@ -568,7 +568,7 @@ Apple silicon: **✅ Passed** · 0.6 s. Intel: **✅ Passed** · 1.1 s.
 
 ## TC-126 Add to a log file, choose a file, copy
 
-Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 3.0 s.
+Apple silicon: **✅ Passed** · 0.9 s. Intel: **✅ Passed** · 2.7 s.
 
 **Steps**
 
@@ -589,7 +589,7 @@ Apple silicon: **✅ Passed** · 1.0 s. Intel: **✅ Passed** · 3.0 s.
 
 ## TC-127 Filter, compare, text and colour windows: every button
 
-Apple silicon: **✅ Passed** · 7.5 s. Intel: **✅ Passed** · 7.4 s.
+Apple silicon: **✅ Passed** · 6.6 s. Intel: **✅ Passed** · 7.0 s.
 
 **Steps**
 
