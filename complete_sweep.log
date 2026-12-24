@@ -1,0 +1,138 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Telnet to a real telnet server
+     -> PASS  ✓ connected to a real telnet server; ✓ commands run and output returns; ✓ terminal type is negotiated; ✓ window size is negotiated
+[S02] Raw TCP connection with local echo
+     -> PASS  ✓ banner of the raw service is shown; ✓ typed bytes arrive unchanged; ✓ local echo 'Force on' shows what is typed; the server sends no echo
+[S03] Serial line (real pseudo-terminal pair)
+     -> PASS  ✓ serial line opened at 9600 8N1; ✓ the device's output is shown; ✓ typed text reaches the device
+[S04] Local shell
+     -> PASS  ✓ local shell runs on this PC; ✓ quick connect 'local' is answered (opens a shell or explains)
+[S05] RDP, VNC, PuTTY, WinSCP and folders open in their own programs (recorded start commands)
+     -> PASS  ✓ started: rdp://full%20address=s:192.0.2.10:3390; ✓ started: vnc://192.0.2.11:5901; ✓ started: ssh://opsuser@127.0.0.1:2222; ✓ started: sftp://opsuser@127.0.0.1:2222/; ✓ started: <data folder>
+[S06] SSH agent sign-in and agent forwarding
+     -> PASS  ✓ signed in with the key in the SSH agent, no password; ✓ agent forwarding: the server can use the key
+     (still open: [('Agent login', 'connected')] )
+[S07] X11 forwarding with a real X server
+     -> PASS  ✓ the server gets a DISPLAY; ✓ a real X program on the server reaches the X server here
+     (still open: [('Agent login', 'connected'), ('X11 lab', 'connected')] )
+[S08] Quick connect understands host, port and ssh command forms
+     -> PASS  ✓ quick connect 'opsuser@127.0.0.1:2222'; ✓ quick connect 'ssh opsuser@127.0.0.1 -p 2223'; ✓ quick connect 'ssh -p 2224 opsuser@127.0.0.1'
+[S09] Session settings: all 25 pages, every field saved and restored
+     -> PASS  ✓ the test knows every field of the window; ✓ tunnel list: add local, remote and dynamic, move up; ✓ tunnel list: remove; ✓ all 25 pages open; ✓ the algorithm lists are filled from the SSH library; ✓ saved passwords are not sent back to the window, only 'saved'; ✓ all 73 fields are the same after saving and opening again; ✓ both forwards are saved; ✓ no password is stored in readable form; ✓ saving again without typing them keeps both; ✓ the stored-session list can be filtered
+[S10] Session options work on a live server (size, environment, compression, keys, look, log)
+     -> PASS  ✓ window title is used for the tab; ✓ command after login ran; ✓ fixed size 33 rows x 101 columns reaches the server; ✓ environment variables reach the server; ✓ terminal type; ✓ compression is active; ✓ Backspace sends Control-H; ✓ font size, cursor, colours and scrollback of this session only; ✓ session log is written
+     (still open: [('My title', 'connected')] )
+[S11] Character set, server title, line ends, plain paste
+     -> PASS  ✓ ISO-8859-1 text is shown correctly; ✓ the server may set the tab title when allowed; ✓ typed letters are sent in the chosen character set; ✓ implicit CR in every LF: 'two' starts in the first column; ✓ bracketed paste switched off: only the text is sent
+     (still open: [('My title', 'connected'), ('title-from-server', 'connected'), ('Conv', 'connected')] )
+[S12] Close on exit and warn before closing
+     -> PASS  ✓ 'Warn before closing' asks; ✓ close on exit 'Always': the tab closes also after an error; ✓ 'Never': the tab stays with its text; ✓ 'Only on clean exit': stays after an error; ✓ 'Only on clean exit': closes after a normal exit
+     (still open: [('My title', 'connected'), ('title-from-server', 'connected'), ('Conv', 'connected'), ('CloseNever', 'closed')] )
+[S13] Automatic reconnect after the server drops the connection
+     -> PASS  ✓ the drop is noticed; ✓ DVSynq connects again by itself; ✓ the new connection works
+[S14] Folder menu: new, rename, connect all, delete with or without sessions
+     -> PASS  ✓ New subfolder; ✓ New session here: the folder is filled in; ✓ Rename moves sessions and subfolders; ✓ Connect all in grid opens both in a grid; ✓ Connect all; ✓ Delete folder keeps its session; ✓ Delete folder and sessions asks, then deletes both
+[S15] Session menu, hover card, drag to a folder, filter
+     -> PASS  ✓ Connect ×N opens three tabs; ✓ Tunnels… opens that page; ✓ Duplicate makes a copy with a new identity; ✓ the copy connects (it asks for its password once); ✓ Move to folder; ✓ Copy as ssh command; ✓ pointing at a session shows its card; ✓ drag a session into another folder; ✓ Ask AI about this host starts a chat with its name; ✓ the filter narrows the tree; ✓ all folders collapsed
+[S16] Menu File: every entry
+     -> PASS  ✓ File > New session; ✓ File > Import sessions; ✓ File > Export configuration; ✓ File > Credential vault; ✓ File > Session layouts; ✓ File > Session logs; ✓ File > Export output of terminals; ✓ File > Settings…; ✓ File > Quick connect puts the cursor in the box; ✓ File > Open text file shows it in the workbench; ✓ File > Save tab output to file; ✓ File > Open data folder; ✓ File > Install the dvsynq command: it runs
+[S17] Menu Edit: every entry
+     -> PASS  ✓ Edit > Copy; ✓ Edit > Paste; ✓ Edit > Select all; ✓ Edit > Find, Find next, Find previous move the match; ✓ Edit > Replace in copy; ✓ Edit > Go to line; ✓ Edit > Option key is Meta: switched for open tabs; ✓ and back; ✓ Edit > Find in all tabs; ✓ Edit > Toggle bookmark, List bookmarks; ✓ Edit > Copy all output; ✓ Edit > Send ⌘C stops the command; ✓ Edit > Clear scrollback
+[S18] Menu Session: every entry
+     -> PASS  ✓ Session > New session; ✓ Session > Change Settings; ✓ Session > Tunnels; ✓ Session > Check tunnels: the forward really works; ✓ Session > Duplicate session; ✓ Session > Reconnect makes a new connection; ✓ Session > Rename tab; ✓ Session > Tab colour offers colours; ✓ Session > Save as session makes a new session and keeps the original; ✓ Cancel in that question saves nothing; ✓ Session > Open file transfer; ✓ Session > Record macro, Stop macro recording; ✓ Session > Start logging, Stop logging: only what ran between them; ✓ Session > Close tab
+[S19] Menu View: every entry
+     -> PASS  ✓ View > Minimal look; ✓ View > Quick-access toolbar; ✓ View > Always show host/IP is saved; ✓ View > Command bar (bottom) is saved; ✓ View > Always start in the minimal view is saved; ✓ View > Sessions shows and hides the panel; ✓ View > Tunnels shows and hides the panel; ✓ View > Snippets / Flow shows and hides the panel; ✓ View > Transfer (SFTP/SCP) shows and hides the panel; ✓ View > Kube shows and hides the panel; ✓ View > Pulse shows and hides the panel; ✓ View > Memory shows and hides the panel; ✓ View > Documents / MOPs shows and hides the panel; ✓ View > Hot-button toolbar; ✓ View > Button bar (snippet buttons); ✓ View > Command bar; ✓ View > Grid; ✓ View > Split vertical; ✓ View > Split horizontal; ✓ View > Tabs; ✓ View > Focus terminals; ✓ View > Reset view to default; ✓ View > Theme lists the themes
+[S20] Menu Tools: every entry
+     -> PASS  ✓ Tools > Filter lines; ✓ Tools > Compare tabs; ✓ Tools > Text workbench; ✓ Tools > Regex tester; ✓ Tools > New tunnel; ✓ Tools > Network tools; ✓ Tools > JWT decoder; ✓ Tools > Scripts; ✓ Tools > New MOP; ✓ Tools > New cheat sheet; ✓ Tools > Command palette; ✓ Tools > Find in all tabs; ✓ Tools > Screenshot of this terminal; ✓ Tools > Screenshots of all tabs; ✓ Tools > Screenshot of the DVSynq window; ✓ Tools > Multi-tab command mode; ✓ Tools > MultiExec explains that it needs two checked terminals
+[S21] Menu AI: every entry
+     -> PASS  ✓ AI > DVSynq Brain shows or hides the panel; ✓ AI > Explain selected output sends the terminal text; ✓ AI > Diagnose the active tab sends the terminal text; ✓ AI > Safe diagnosis; ✓ AI > Insight; ✓ AI > AI settings opens that page
+[S22] Menu Window: every entry
+     -> PASS  ✓ Window > Previous tab; ✓ Window > Next tab; ✓ Window > Grid; ✓ Window > Split vertical; ✓ Window > Split horizontal; ✓ Window > Tabs; ✓ Window > Find a tab; ✓ Window > a tab's name goes to it; ✓ Window > Close all tabs asks, then closes
+[S23] Menu Help: every entry
+     -> PASS  ✓ Help > User guide; ✓ Help > Keyboard shortcuts; ✓ Help > About DVSynq AI; ✓ Help > Command palette; ✓ Help > Releases and updates opens the project page; ✓ Help > Open data and log folder
+[S24] Menus with the keyboard (Alt+letter, arrows, Enter, Escape)
+     -> PASS  ✓ the File menu opens; ✓ arrow right goes to Edit; ✓ Enter runs the first entry; ✓ edit opens; ✓ view opens; ✓ session opens; ✓ tools opens; ✓ ai opens; ✓ window opens; ✓ help opens; ✓ Escape closes the menu
+[S25] Check: no menu entry was left out
+     -> PASS  ✓ all 102 menu entries of the running app were used
+[S26] Tab menu: every entry
+     -> PASS  ✓ Tab menu > Change Settings; ✓ Tab menu > Tunnels…; ✓ Tab menu > Check tunnels; ✓ Tab menu > Export output; ✓ Tab menu > Rename; ✓ Tab menu > Record macro; ✓ Tab menu > Stop macro recording; ✓ Tab menu > Start logging; ✓ Tab menu > Screenshot; ✓ Tab menu > Open SFTP; ✓ Tab menu > Ask AI; ✓ Tab menu > Duplicate; ✓ Tab menu > Reconnect; ✓ Tab menu > Close others; ✓ Tab menu > Close
+[S27] Terminal menu: every entry, right-click paste
+     -> PASS  ✓ Terminal menu > Select all; ✓ Terminal menu > Copy; ✓ Terminal menu > Paste; ✓ Terminal menu > Find; ✓ Terminal menu > Replace in copy; ✓ Terminal menu > Change Settings; ✓ Terminal menu > Send ⌘C; ✓ Terminal menu > Explain selection with AI; ✓ Terminal menu > Clear scrollback; ✓ this session's 'right button pastes' setting; ✓ Shift + right-click opens the menu instead
+[S28] Snippet menu: every entry; delete a macro
+     -> PASS  ✓ new snippet; ✓ Snippet menu > Send to active; ✓ Snippet menu > Send to all; ✓ Snippet menu > Send to selected; ✓ Snippet menu > Pin to button bar; ✓ Snippet menu > Unpin; ✓ Snippet menu > Edit; ✓ Snippet menu > Ask AI; ✓ Snippet menu > Delete; ✓ a macro can be deleted
+[S29] Command palette: every entry runs
+     -> PASS  ✓ the palette has an entry for sessions, tabs, snippets, layouts, themes, views and actions; ✓ 139 entries run without an error; ✓ typing 'theme nord' and Enter; ✓ typing 'theme dvsynq' and Enter; ✓ a session opens from the palette; ✓ '?' asks the AI
+[S30] Keyboard shortcuts: every one in the shortcut list
+     -> PASS  ✓ Control+n: new session; ✓ Control+,: settings; ✓ Control+/: shortcut list; ✓ F1: user guide; ✓ Control+Shift+L: filter lines; ✓ Control+Shift+K: compare tabs; ✓ Control+Shift+Y: text workbench; ✓ Control+Shift+O: change settings; ✓ Control+Shift+U: check tunnels; ✓ Control+Shift+I: import; ✓ Control+Shift+X: export; ✓ Control+h: replace in copy; ✓ Control+g: go to line; ✓ ⌘T: quick connect; ✓ ⌘F: find; ✓ ⇧⌘H: find in all tabs; ✓ Control+Tab: changes the tab; ✓ Control+Shift+Tab: changes the tab; ✓ Control+PageUp: changes the tab; ✓ Control+PageDown: changes the tab; ✓ ⌘1: changes the tab; ✓ Control+9: changes the tab; ✓ Control+1: changes the tab; ✓ ⌘2: changes the tab; ✓ ⇧⌘Space: find a terminal; ✓ ⌘+, ⌘-, ⌘0: zoom; ✓ ⇧⌘G: grid on and off; ✓ ⇧⌘Z: focus terminals on and off; ✓ ⇧⌘B: multi-tab mode on and off; ✓ Control+Shift+A: shows or hides agent; ✓ Control+Shift+S: shows or hides sftp; ✓ ⌥⌘T: full or minimal look; ✓ ⌘F2: bookmark; ✓ ⌘S: save the output; ✓ ⌘A: select all; ✓ ⌘C with a selection copies; ✓ ⌘V: paste; ✓ Shift+Insert: paste; ✓ ⌘C without a selection stops the command; ✓ ⇧⌘J: screenshot; ✓ ⇧⌘D: duplicate; ✓ ⌘W: close; ✓ ⌘F4: close
+[S31] Settings: all four pages, every setting saved, reloaded and used
+     -> PASS  ✓ the test knows every setting; ✓ highlight rules: add one, remove one; ✓ 38 settings are the same after saving and opening again; ✓ they are in the file on disk; ✓ the new highlight rule colours the terminal (magenta); ✓ font size is used at once; ✓ your own dangerous and safe patterns change the colour everywhere
+[S32] Settings that act on connecting: SFTP, logging, latency, confirm, default user
+Exception (client): Error reading SSH protocol banner[Errno 54] Connection reset by peer
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/paramiko/transport.py", line 2227, in _check_banner
+    buf = self.packetizer.readline(timeout)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/paramiko/packet.py", line 395, in readline
+    buf += self._read_timeout(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/paramiko/packet.py", line 663, in _read_timeout
+    x = self.__socket.recv(128)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 54] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/paramiko/transport.py", line 2043, in run
+    self._check_banner()
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/paramiko/transport.py", line 2231, in _check_banner
+    raise SSHException(
+paramiko.ssh_exception.SSHException: Error reading SSH protocol banner[Errno 54] Connection reset by peer
+
+     -> PASS  ✓ 'Open SFTP panel when an SSH session connects'; ✓ 'Log all sessions' with a time on each line; ✓ 'Confirm before closing connected tabs'; ✓ 'Show live latency on tabs'; ✓ 'Default username' is used when none is typed; ✓ a tab closed while it connects is gone for good
+[S33] Network tools: all six, and no command injection
+     -> PASS  ✓ TCP port check: open port; ✓ TCP port check: closed port; ✓ port scan with a range; ✓ DNS lookup; ✓ find a free port; ✓ which program uses a port: runs in a terminal you can see; ✓ ping: runs in a terminal you can see; ✓ a command hidden in the host name is refused with a clear message
+[S34] Text workbench: every tool with a known result
+     -> PASS  ✓ the test has a case for every tool of the workbench; ✓ 36 text tools give the right result; ✓ column; ✓ find and replace with groups; ✓ a wrong pattern is explained, not lost
+[S35] Credential vault: add, use, delete
+     -> PASS  ✓ identity saved, password not shown; ✓ a session signs in with it; ✓ identity deleted
+[S36] Documents: new MOP and cheat sheet, open, folder, delete
+     -> PASS  ✓ a command that contains '::' stays complete in the MOP; ✓ … and in a cheat sheet; ✓ a document can be deleted (all formats); ✓ a document opens; ✓ Open folder
+[S37] Session logs: open, analyze, folder
+     -> PASS  ✓ a session log opens; ✓ Analyze sends its name to the AI; ✓ Open folder
+     (still open: [('Logged', 'connected')] )
+[S38] Layouts: save, load, delete
+     -> PASS  ✓ layout saved; ✓ layout loaded: both tabs and the grid are back; ✓ layout deleted
+[S39] Import from MobaXterm, SecureCRT and OpenSSH
+     -> PASS  ✓ MobaXterm session; ✓ SecureCRT session (hexadecimal port); ✓ OpenSSH config with a jump host
+[S40] Access: start token, no secrets in the window's data, no path escape
+     -> PASS  ✓ without the start token every address is refused; ✓ the state sent to the window has no password or key; ✓ paths outside the folders are refused; ✓ the server listens on this PC only; ✓ saved passwords are encrypted on disk
+[S41] Session window: saved list, connection type, forwards list, proxy test
+     -> PASS  ✓ the saved-session list can be searched; ✓ Load opens the other session; ✓ Save keeps the window open and saves; ✓ another connection type sets its port; ✓ back to SSH: port 22; ✓ three forwards added; ✓ Down moves a forward; ✓ Up moves it back; ✓ a double-click puts a forward back in the fields; ✓ a wrong port is explained; ✓ Test proxy reaches the proxy; ✓ ... and says when there is none; ✓ Delete removes the chosen session
+     (still open: [('Feature list', 'connected')] )
+[S42] Open session: forwards list, Check tunnels now, delete a tunnel, export
+     -> PASS  ✓ Change Settings shows the forward as running; ✓ Check tunnels now tests it; ✓ a saved tunnel is deleted after a question; ✓ export of the sessions only: JSON; ✓ export of the sessions only: OpenSSH config
+[S43] Transfer panel: Up, path box, drop files, ⌘S in the editor
+     -> PASS  ✓ Up goes to the folder above; ✓ a file dropped on the remote list is uploaded; ✓ ⌘S in the remote editor saves the file
+[S44] Scripts window: new, save, run, open, delete, write with AI
+     -> PASS  ✓ New gives an empty script; ✓ Save and Run shows the output; ✓ Save keeps the change; ✓ a click in the list opens it; ✓ Delete removes it; ✓ AI: write script asks Brain, and says not to run it
+[S45] Memory panel: write an article, re-index, open, delete
+     -> PASS  ✓ a written article is saved; ✓ an unreadable file is explained; ✓ Re-index reports the passages; ✓ the article is found; ✓ Delete removes the article from the search
+[S46] Chat: drop, paste and remove files, copy, regenerate, MOP, save
+     -> PASS  ✓ a file dropped on the chat is attached; ✓ a pasted file is attached; ✓ ✕ removes one attachment; ✓ the question goes out with the file; ✓ Copy puts the answer on the clipboard; ✓ Copy table: ready to paste in Excel; ✓ Save the table as CSV, with quotes where needed; ✓ Regenerate asks again and shows the new answer; ✓ the MOP button asks for a procedure of this chat; ✓ Save whole chat to Downloads (text); ✓ Save whole chat to Downloads (JSON)
+[S47] Panel menu: dock, split, float, close, reset
+     -> PASS  ✓ Dock left (new pane); ✓ Dock right (new pane); ✓ Dock bottom (new pane); ✓ Add as tab on the left; ✓ Add as tab on the right; ✓ Split into its own pane; ✓ Float as window; ✓ Close panel; ✓ Reset view
+[S48] Quick-access toolbar: every button and the search results buttons
+     -> PASS  ✓ ↑ and ↓ move through the matches; ✓ Find all in the active tab lists the matches; ✓ Collapse all; ✓ Expand all; ✓ Copy the results; ✓ Save the results; ✓ Clear the results; ✓ two bookmarks; ✓ Clear all bookmarks; ✓ A+ and A−; ✓ button net opens its window; ✓ button jwt opens its window; ✓ button new opens its window; ✓ button regex opens its window; ✓ button text opens its window; ✓ Duplicate; ✓ Close; ✓ Reconnect; ✓ Clear the scrollback; ✓ Hide this toolbar
+[S49] Filter, compare, text and colour windows: every button
+     -> PASS  ✓ Filter lines: remove duplicates; ✓ Filter lines: Copy; ✓ Filter lines: Save; ✓ Filter lines: Show as search results; ✓ Filter lines: Open in Text workbench; ✓ Text workbench: Copy output; ✓ Text workbench: from the clipboard; ✓ Text workbench: from the selection; ✓ Text workbench: Send to terminal asks first, then types; ✓ Text workbench: Ask AI; ✓ Compare: Copy diff; ✓ Compare: Save; ✓ Tab colour: own colour; ✓ Tab colour: none; ✓ Tab colour: automatic
+[S50] Collect, Pulse and history: every button
+     -> PASS  ✓ one command on two tabs, collected; ✓ Copy the results; ✓ Save the results; ✓ a double-click on a result opens its tab; ✓ Compare with Brain sends the results; ✓ Pulse probes both hosts after a question; ✓ a click on a host opens its tab; ✓ Insight asks Brain about the hosts; ✓ the command is in the history; ✓ clear empties the history
+[S51] AI settings: own API, model list, clear key
+     -> PASS  ✓ Browse lists the models of the server; ✓ a click takes the model; ✓ the API is saved, the provider in use stays; ✓ its key is encrypted on disk; ✓ Delete removes it; ✓ a key is saved; ✓ Clear key removes the saved key; ✓ Browse models lists the server's models; ✓ the search box and Enter take the model
+[S52] The window loses its connection to DVSynq
+     -> PASS  ✓ when the window loses its link, typing in all tabs stops at once; ✓ the link comes back by itself with the terminals; ✓ a paste event reaches the shell
+[S53] Restart: the last workspace can be restored
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+     -> PASS  ✓ after a restart 'Restore last workspace' opens the tabs again; ✓ sessions, settings and snippets are still there; ✓ two DVSynq windows in one browser do not lock each other out
+report: /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/complete_sweep/index.html

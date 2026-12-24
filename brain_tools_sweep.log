@@ -1,0 +1,35 @@
+chown: /home/opsuser/logs/shop-files.log: Operation not permitted
+chown: /home/opsuser/logs/svc-b.log: Operation not permitted
+chown: /home/opsuser/logs/svc-a.log: Operation not permitted
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Tools: sessions, folders, vault list, import
+     -> PASS  ✓ save_session creates it after approval; ✓ get_session returns the settings; ✓ … without the proxy password; ✓ list_sessions finds it; ✓ create_folder; ✓ list_identities: names, no secrets; ✓ import_sessions; ✓ delete_session rejected: nothing is deleted; ✓ delete_session after approval, on a red card
+[S02] Tools: open, connect, duplicate, reconnect, close tabs
+     -> PASS  ✓ list_tabs; ✓ open_session asks and opens; ✓ open_sessions asks once and opens two; ✓ quick_connect; the password is not on the card; ✓ duplicate_tab; ✓ reconnect_tab; ✓ close_tab
+[S03] Tools: drive the window (views, panels, tabs, notification)
+     -> PASS  ✓ rename_tab; ✓ color_tab; ✓ set_view grid; ✓ set_view split-v; ✓ set_view split-h; ✓ set_view tabs; ✓ show_panel; ✓ dock_panel float; ✓ hide_panel; ✓ focus_mode; ✓ open_sftp; ✓ find_all opens the result list; ✓ focus_tab; ✓ reset_layout; ✓ notify shows a message
+[S04] Tools: commands, keys, reading, waiting, comparing
+     -> PASS  ✓ run_command: approved, visible in the terminal, output returned; ✓ rejected command does not run; ✓ run_on_many: both tabs on the card, both results; ✓ select_tabs switches multi-tab mode on; ✓ send_keys types into the terminal; ✓ send_keys without Enter only types; ✓ read_terminal with a filter; ✓ wait_for_output; ✓ search_tabs; ✓ compare_tabs shows the difference; ✓ run_local_command opens a visible local terminal
+[S05] Tools: text operations and token decoder
+     -> PASS  ✓ text_transform: 30 operations with known results; ✓ jwt_decode
+[S06] Tools: logs, digest, certificates, request tracing
+     -> PASS  ✓ find_logs; ✓ tail_log with a filter; ✓ tail_log reads .gz; ✓ search_logs; ✓ log_digest counts levels and finds the top error; ✓ cert_check: one certificate is due; ✓ trace_id: one timeline over two services; ✓ session_logs lists and reads DVSynq's own logs
+[S07] Tools: Kubernetes health and pod logs
+     -> PASS  ✓ k8s_health finds the failing pod; ✓ the kubectl command was shown on a card first; ✓ k8s_logs --previous shows the cause
+[S08] Tools: network checks, tunnels, Tunnel Doctor and fix
+     -> PASS  ✓ tcp_check, after approval; ✓ port_scan; ✓ dns; ✓ find_free_port; ✓ save_tunnel: real traffic goes through it; ✓ list_tunnels; ✓ tunnel_control stop; ✓ diagnose_tunnel: the port is in use; ✓ apply_tunnel_fix: another port, traffic works again; ✓ tunnel_control delete
+[S09] Tools: files on the server (SFTP) and copies both ways
+     -> PASS  ✓ sftp_list, after approval; ✓ sftp_read; ✓ sftp_write keeps a backup of the old file; ✓ transfer_files uploads a folder; ✓ transfer_files downloads a folder; ✓ sftp_transfer download; ✓ sftp_transfer upload; ✓ sftp_manage mkdir; ✓ sftp_manage rename; ✓ sftp_manage chmod; ✓ sftp_manage delete and rmdir, on red cards
+[S10] Tools: files on this PC
+     -> PASS  ✓ known_folders; ✓ find_files; ✓ inspect_path; ✓ read_local_file with a filter; ✓ write_local_file does not overwrite by itself; ✓ … and keeps a copy when it may
+[S11] Tools: attachments, pictures, screen
+     -> PASS  ✓ list_attachments; ✓ read_attachment; ✓ attachment_digest; ✓ view_image gives the picture to the model; ✓ upload_attachment; ✓ save_attachment; ✓ screen_capture, after approval
+[S12] Tools: snippets, macros, scripts, layouts, settings, programs
+     -> PASS  ✓ snippets save and list; ✓ snippets run with a value; ✓ macros record, stop, list; ✓ macros play; ✓ scripts write, list, read; ✓ scripts run; ✓ layouts save, list; ✓ layouts load asks before it opens the tabs; ✓ settings change; ✓ settings: the AI cannot change its own permissions; ✓ settings read, no key; ✓ launch_external, after approval
+[S13] Tools: knowledge base, documents, history
+     -> PASS  ✓ kb_save; ✓ kb_search finds the saved fix; ✓ kb_read; ✓ create_mop writes the files and files it in Memory; ✓ create_cheatsheet; ✓ html_report; text cannot become code; ✓ command_history searches the saved history; ✓ commands_run lists this chat's commands for a MOP
+[S14] Tools: read a web page, web search
+     -> PASS  ✓ fetch_url reads a page as text; ✓ web_search reads the result list (recorded page; the search site is not reachable here)
+[S15] Check: no tool was left out
+     -> PASS  ✓ all 76 tools of the running app were used with success
+report: /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/brain_tools_sweep/index.html

@@ -1,0 +1,199 @@
+{
+ "format": "dvsynq-config",
+ "format_version": 1,
+ "app": "DVSynq AI 1.1.41",
+ "exported": "2026-12-24 21:50:06",
+ "sections": [
+  "sessions",
+  "identities",
+  "tunnels",
+  "snippets",
+  "macros",
+  "layouts",
+  "settings"
+ ],
+ "folders": [],
+ "sessions": [],
+ "identities": [],
+ "tunnels": [],
+ "snippets": [
+  {
+   "name": "Disk usage",
+   "command": "df -h",
+   "folder": "Linux",
+   "pinned": true,
+   "id": "s000"
+  },
+  {
+   "name": "Top CPU procs",
+   "command": "ps aux --sort=-%cpu | head -15",
+   "folder": "Linux",
+   "id": "s001"
+  },
+  {
+   "name": "Memory",
+   "command": "free -h",
+   "folder": "Linux",
+   "id": "s002"
+  },
+  {
+   "name": "Listening ports",
+   "command": "ss -ltnp",
+   "folder": "Linux",
+   "id": "s003"
+  },
+  {
+   "name": "Last errors in messages",
+   "command": "grep -Ei 'error|fail' /var/log/messages | tail -50",
+   "folder": "Linux",
+   "id": "s004"
+  },
+  {
+   "name": "Journal for unit",
+   "command": "journalctl -u {{unit:kubelet|rke2-server|rke2-agent|sshd|containerd}} --since '30 min ago' --no-pager | tail -100",
+   "folder": "Linux",
+   "id": "s005"
+  },
+  {
+   "name": "Unhealthy pods (all ns)",
+   "command": "kubectl get pods -A | grep -vE 'Running|Completed'",
+   "folder": "Kubernetes",
+   "pinned": true,
+   "id": "s006"
+  },
+  {
+   "name": "Warning events (all ns)",
+   "command": "kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -40",
+   "folder": "Kubernetes",
+   "id": "s007"
+  },
+  {
+   "name": "Pod logs (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} logs {{pod}} --all-containers --since={{since:15m|1h|6h|24h}} --timestamps | tail -300",
+   "folder": "Kubernetes",
+   "id": "s008"
+  },
+  {
+   "name": "Describe pod (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} describe pod {{pod}}",
+   "folder": "Kubernetes",
+   "id": "s009"
+  },
+  {
+   "name": "Flux not ready",
+   "command": "flux get all -A --status-selector ready=false",
+   "folder": "Kubernetes",
+   "id": "s010"
+  },
+  {
+   "name": "Helm failed releases",
+   "command": "helm list -A --failed --pending",
+   "folder": "Kubernetes",
+   "id": "s011"
+  },
+  {
+   "name": "Pods not running (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} get pods -o wide | grep -vE 'Running|Completed'",
+   "folder": "Kubernetes",
+   "id": "s012"
+  },
+  {
+   "name": "Top pods (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} top pods --containers | sort -k3 -h -r | head -30",
+   "folder": "Kubernetes",
+   "id": "s013"
+  },
+  {
+   "name": "Warning events (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -40",
+   "folder": "Kubernetes",
+   "id": "s014"
+  },
+  {
+   "name": "Restarts > 3 (builder)",
+   "command": "kubectl --context {{context}} -n {{namespace}} get pods --no-headers | awk '$4+0>3'",
+   "folder": "Kubernetes",
+   "id": "s015"
+  }
+ ],
+ "macros": {},
+ "layouts": {},
+ "settings": {
+  "theme": "dvsynq",
+  "term_theme": "auto",
+  "font_family": "Menlo, 'SF Mono', Monaco, monospace",
+  "font_size": 14,
+  "scrollback": 100000,
+  "cursor_blink": true,
+  "copy_on_select": true,
+  "right_click_paste": true,
+  "default_protocol": "ssh",
+  "default_username": "",
+  "log_all_sessions": false,
+  "keepalive_seconds": 30,
+  "restore_last_layout": true,
+  "confirm_close_tab": true,
+  "putty_path": "",
+  "winscp_path": "",
+  "sftp_auto_open": false,
+  "show_latency": false,
+  "start_minimal": true,
+  "settings_rev": 3,
+  "tree_hosts": false,
+  "show_cmdbar": true,
+  "highlight_enabled": true,
+  "log_timestamps": true,
+  "mop_to_memory": true,
+  "cheatsheet_to_memory": true,
+  "multiexec": false,
+  "tab_colors": "distinct",
+  "highlight_rules": [
+   {
+    "pattern": "\\b(error|errors|fail(ed|ure)?|fatal|exception|panic|denied|refused|crashloopbackoff|oomkilled|evicted|imagepullbackoff|errimagepull|unhealthy|traceback)\\b",
+    "color": "1;31",
+    "ignore_case": true,
+    "enabled": true
+   },
+   {
+    "pattern": "\\b(warn(ing)?|deprecated|timeout|timed out|retry(ing)?|backoff|pending|terminating|notready)\\b",
+    "color": "1;33",
+    "ignore_case": true,
+    "enabled": true
+   },
+   {
+    "pattern": "\\b(success(ful)?|succeeded|ok|running|ready|completed|healthy|active)\\b",
+    "color": "32",
+    "ignore_case": true,
+    "enabled": true
+   },
+   {
+    "pattern": "\\b(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d+)?\\b",
+    "color": "36",
+    "ignore_case": false,
+    "enabled": true
+   }
+  ],
+  "ai": {
+   "provider": "openrouter",
+   "base_url": "",
+   "model": "auto",
+   "temperature": 0.2,
+   "max_steps": 25,
+   "mode": "ask",
+   "max_output_chars": 16000,
+   "extra_dangerous_patterns": [],
+   "extra_safe_prefixes": [],
+   "custom_apis": []
+  },
+  "brand": "dvsynq"
+ },
+ "counts": {
+  "sessions": 0,
+  "folders": 0,
+  "identities": 0,
+  "tunnels": 0,
+  "snippets": 16,
+  "macros": 0,
+  "layouts": 0
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Recover shop-files quota",
+  "id": "MOP-20261224-2140",
+  "author": "DVSynq Agents",
+  "date": "2026-12-24 21:40",
+  "environment": "ALPHA PROD - london-cluster2 / london-shop-52",
+  "purpose": "",
+  "impact": "",
+  "risk": "",
+  "duration": "",
+  "prerequisites": [],
+  "pre_checks": [],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Check quota",
+      "target": "",
+      "description": "",
+      "commands": [
+        "kubectl --context london-cluster2 -n london-shop-52 exec shop-files-0 -- df -h /data/ftp"
+      ],
+      "expected": "",
+      "impact": "",
+      "rollback": []
+    },
+    {
+      "n": 2,
+      "title": "Restart pod",
+      "target": "",
+      "description": "",
+      "commands": [
+        "kubectl --context london-cluster2 -n london-shop-52 delete pod shop-files-0"
+      ],
+      "expected": "",
+      "impact": "",
+      "rollback": []
+    }
+  ],
+  "verification": [],
+  "rollback": [],
+  "notes": ""
+}

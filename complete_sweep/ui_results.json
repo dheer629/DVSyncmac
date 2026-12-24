@@ -1,0 +1,2656 @@
+{
+ "title": "DVSynq 1.1.41: connections, settings, menus, shortcuts",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Telnet to a real telnet server",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected to a real telnet server",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "commands run and output returns",
+     "ok": true,
+     "evidence": "telnet$ echo TEL_$((6*7))\nTEL_42\ntelnet$ "
+    },
+    {
+     "name": "terminal type is negotiated",
+     "ok": true,
+     "evidence": "telnet$ echo TEL_$((6*7))\nTEL_42\ntelnet$ echo TT=$TERM\nTT=vt220\ntelnet$ "
+    },
+    {
+     "name": "window size is negotiated",
+     "ok": true,
+     "evidence": "telnet$ echo TEL_$((6*7))\nTEL_42\ntelnet$ echo TT=$TERM\nTT=vt220\ntelnet$ stty size\n37 142\ntelnet$ "
+    }
+   ],
+   "shot": "S01_Telnet_to_a_real_telnet_server.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S02",
+   "title": "Raw TCP connection with local echo",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "banner of the raw service is shown",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "typed bytes arrive unchanged",
+     "ok": true,
+     "evidence": "b'PING-7\\r\\n'"
+    },
+    {
+     "name": "local echo 'Force on' shows what is typed; the server sends no echo",
+     "ok": true,
+     "evidence": "RAW-READY\n         PING-7"
+    }
+   ],
+   "shot": "S02_Raw_TCP_connection_with_local_echo.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S03",
+   "title": "Serial line (real pseudo-terminal pair)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "serial line opened at 9600 8N1",
+     "ok": true,
+     "evidence": "connected"
+    },
+    {
+     "name": "the device's output is shown",
+     "ok": true,
+     "evidence": "SWITCH-01> "
+    },
+    {
+     "name": "typed text reaches the device",
+     "ok": true,
+     "evidence": "b'show version'"
+    }
+   ],
+   "shot": "S03_Serial_line__real_pseudo_terminal_pair_.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S04",
+   "title": "Local shell",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "local shell runs on this PC",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "quick connect 'local' is answered (opens a shell or explains)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Local_shell.png",
+   "seconds": 0.9
+  },
+  {
+   "id": "S05",
+   "title": "RDP, VNC, PuTTY, WinSCP and folders open in their own programs (recorded start commands)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "started: rdp://full%20address=s:192.0.2.10:3390",
+     "ok": true,
+     "evidence": "xdg-open rdp://full%20address=s:192.0.2.10:3390\nxdg-open vnc://192.0.2.11:5901\nxdg-open ssh://opsuser@127.0.0.1:2222\nxdg-open sftp://opsuser@127.0.0.1:2222/\nxdg-open /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data\n"
+    },
+    {
+     "name": "started: vnc://192.0.2.11:5901",
+     "ok": true,
+     "evidence": "xdg-open rdp://full%20address=s:192.0.2.10:3390\nxdg-open vnc://192.0.2.11:5901\nxdg-open ssh://opsuser@127.0.0.1:2222\nxdg-open sftp://opsuser@127.0.0.1:2222/\nxdg-open /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data\n"
+    },
+    {
+     "name": "started: ssh://opsuser@127.0.0.1:2222",
+     "ok": true,
+     "evidence": "xdg-open rdp://full%20address=s:192.0.2.10:3390\nxdg-open vnc://192.0.2.11:5901\nxdg-open ssh://opsuser@127.0.0.1:2222\nxdg-open sftp://opsuser@127.0.0.1:2222/\nxdg-open /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data\n"
+    },
+    {
+     "name": "started: sftp://opsuser@127.0.0.1:2222/",
+     "ok": true,
+     "evidence": "xdg-open rdp://full%20address=s:192.0.2.10:3390\nxdg-open vnc://192.0.2.11:5901\nxdg-open ssh://opsuser@127.0.0.1:2222\nxdg-open sftp://opsuser@127.0.0.1:2222/\nxdg-open /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data\n"
+    },
+    {
+     "name": "started: <data folder>",
+     "ok": true,
+     "evidence": "xdg-open rdp://full%20address=s:192.0.2.10:3390\nxdg-open vnc://192.0.2.11:5901\nxdg-open ssh://opsuser@127.0.0.1:2222\nxdg-open sftp://opsuser@127.0.0.1:2222/\nxdg-open /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data\n"
+    }
+   ],
+   "shot": "S05_RDP__VNC__PuTTY__WinSCP_and_folders_open_in_thei.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S06",
+   "title": "SSH agent sign-in and agent forwarding",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "signed in with the key in the SSH agent, no password",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent forwarding: the server can use the key",
+     "ok": true,
+     "evidence": "8050.\nsat12-bq151-40590302-deff-453a-863a-ad0f802cd1d1-6E55E7932207:~ ec2-user$ ssh-add -l\n2048 SHA256:hnqFR0lbS5yM286m1YjDUfViV1rREa3e/cVTq9SoyQI /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/ec2.pem (RSA)\nsat12-bq151-40590302-deff-453a-863a-ad0f802cd1d1-6E55E7932207:~ ec2-user$ "
+    }
+   ],
+   "shot": "S06_SSH_agent_sign_in_and_agent_forwarding.png",
+   "seconds": 0.9
+  },
+  {
+   "id": "S07",
+   "title": "X11 forwarding with a real X server",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the server gets a DISPLAY",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:41:06 2026 from 127.0.0.1\n/opt/X11/bin/xauth:  file /home/opsuser/.Xauthority does not exist\nopsuser@mac:~$ echo D=$DISPLAY\nD=localhost:10.0\nopsuser@mac:~$ "
+    },
+    {
+     "name": "a real X program on the server reaches the X server here",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:41:06 2026 from 127.0.0.1\n/opt/X11/bin/xauth:  file /home/opsuser/.Xauthority does not exist\nopsuser@mac:~$ echo D=$DISPLAY\nD=localhost:10.0\nopsuser@mac:~$ PATH=$PATH:/opt/X11/bin xdpyinfo | grep dimensions\n  dimensions:    640x480 pixels (169x127 millimeters)\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S07_X11_forwarding_with_a_real_X_server.png",
+   "seconds": 11.4
+  },
+  {
+   "id": "S08",
+   "title": "Quick connect understands host, port and ssh command forms",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "quick connect 'opsuser@127.0.0.1:2222'",
+     "ok": true,
+     "evidence": "[('Agent login', 'connected', 2225), ('X11 lab', 'connected', 2222), ('opsuser@127.0.0.1:2222', 'connected', 2222)]"
+    },
+    {
+     "name": "quick connect 'ssh opsuser@127.0.0.1 -p 2223'",
+     "ok": true,
+     "evidence": "[('Agent login', 'connected', 2225), ('X11 lab', 'connected', 2222), ('opsuser@127.0.0.1:2222', 'connected', 2222), ('opsuser@127.0.0.1:2223', 'connected', 2223)]"
+    },
+    {
+     "name": "quick connect 'ssh -p 2224 opsuser@127.0.0.1'",
+     "ok": true,
+     "evidence": "[('Agent login', 'connected', 2225), ('X11 lab', 'connected', 2222), ('opsuser@127.0.0.1:2222', 'connected', 2222), ('opsuser@127.0.0.1:2223', 'connected', 2223), ('opsuser@127.0.0.1:2224', 'connected', 2224)]"
+    }
+   ],
+   "shot": "S08_Quick_connect_understands_host__port_and_ssh_com.png",
+   "seconds": 1.8
+  },
+  {
+   "id": "S09",
+   "title": "Session settings: all 25 pages, every field saved and restored",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the test knows every field of the window",
+     "ok": true,
+     "evidence": "set()"
+    },
+    {
+     "name": "tunnel list: add local, remote and dynamic, move up",
+     "ok": true,
+     "evidence": "['L18080\\u2003127.0.0.1:80', 'D18082', 'R18081\\u2003127.0.0.1:81']"
+    },
+    {
+     "name": "tunnel list: remove",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all 25 pages open",
+     "ok": true,
+     "evidence": "[['session', 'Session'], ['logging', 'Logging'], ['terminal', 'Terminal'], ['keyboard', 'Keyboard'], ['bell', 'Bell'], ['features', 'Features'], ['window', 'Window'], ['appearance', 'Appearance'], ['behaviour', 'Behaviour'], ['translation', 'Translation'], ['selection', 'Selection'], ['colours', 'Colours'], ['connection', 'Connection'], ['data', 'Data'], ['proxy', 'Proxy'], ['ssh', 'SSH'], ['kex',"
+    },
+    {
+     "name": "the algorithm lists are filled from the SSH library",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "saved passwords are not sent back to the window, only 'saved'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all 73 fields are the same after saving and opening again",
+     "ok": true,
+     "evidence": "{}"
+    },
+    {
+     "name": "both forwards are saved",
+     "ok": true,
+     "evidence": "[{'type': 'L', 'listen_host': '0.0.0.0', 'listen_port': 18080, 'dest_host': '127.0.0.1', 'dest_port': 80}, {'type': 'R', 'listen_host': '0.0.0.0', 'listen_port': 18081, 'dest_host': '127.0.0.1', 'dest_port': 81}]"
+    },
+    {
+     "name": "no password is stored in readable form",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "saving again without typing them keeps both",
+     "ok": true,
+     "evidence": "{'type': 'http', 'host': '127.0.0.9', 'port': 3128, 'exclude': '127.0.0.1', 'localhost': True, 'username': 'pu', 'command': 'nc %host %port', 'password': 'ppw'}"
+    },
+    {
+     "name": "the stored-session list can be filtered",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S09_Session_settings__all_25_pages__every_field_save.png",
+   "seconds": 5.8
+  },
+  {
+   "id": "S10",
+   "title": "Session options work on a live server (size, environment, compression, keys, look, log)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "window title is used for the tab",
+     "ok": true,
+     "evidence": "My title"
+    },
+    {
+     "name": "command after login ran",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "fixed size 33 rows x 101 columns reaches the server",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:42:14 2026 from 127.0.0.1\nopsuser@mac:~$ echo STARTED_$((1+1))\nSTARTED_2\nopsuser@mac:~$ stty size\n33 101\nopsuser@mac:~$ "
+    },
+    {
+     "name": "environment variables reach the server",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:42:14 2026 from 127.0.0.1\nopsuser@mac:~$ echo STARTED_$((1+1))\nSTARTED_2\nopsuser@mac:~$ stty size\n33 101\nopsuser@mac:~$ echo E=$LC_DVS/$DVS_B\nE=hello/two\nopsuser@mac:~$ "
+    },
+    {
+     "name": "terminal type",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "compression is active",
+     "ok": true,
+     "evidence": "zlib@openssh.com"
+    },
+    {
+     "name": "Backspace sends Control-H",
+     "ok": true,
+     "evidence": "o\nopsuser@mac:~$ echo T=$TERM\nT=xterm\nopsuser@mac:~$ stty -echo -icanon; dd bs=1 count=1 2>/dev/null | od -c; stty sane\n0000000   \\b                                                            \n0000001"
+    },
+    {
+     "name": "font size, cursor, colours and scrollback of this session only",
+     "ok": true,
+     "evidence": "[19, 'bar', '#282a36', 5000]"
+    },
+    {
+     "name": "session log is written",
+     "ok": true,
+     "evidence": "[PosixPath('/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/dt_all_fzwt49_b/data/logs/20261224-214220_My_title.log')]"
+    }
+   ],
+   "shot": "S10_Session_options_work_on_a_live_server__size__env.png",
+   "seconds": 2.4
+  },
+  {
+   "id": "S11",
+   "title": "Character set, server title, line ends, plain paste",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ISO-8859-1 text is shown correctly",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:42:20 2026 from 127.0.0.1\nopsuser@mac:~$ printf 'caf\\351 gr\\374n\\n'\ncafé grün\nopsuser@mac:~$ "
+    },
+    {
+     "name": "the server may set the tab title when allowed",
+     "ok": true,
+     "evidence": "title-from-server"
+    },
+    {
+     "name": "typed letters are sent in the chosen character set",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:42:20 2026 from 127.0.0.1\nopsuser@mac:~$ printf 'caf\\351 gr\\374n\\n'\ncafé grün\nopsuser@mac:~$ printf '\\033]0;title-from-server\\007'; sleep 3\necho é"
+    },
+    {
+     "name": "implicit CR in every LF: 'two' starts in the first column",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "bracketed paste switched off: only the text is sent",
+     "ok": true,
+     "evidence": "'PASTED'"
+    }
+   ],
+   "shot": "S11_Character_set__server_title__line_ends__plain_pa.png",
+   "seconds": 2.4
+  },
+  {
+   "id": "S12",
+   "title": "Close on exit and warn before closing",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "'Warn before closing' asks",
+     "ok": true,
+     "evidence": "['Close \"CloseAlways\"?']"
+    },
+    {
+     "name": "close on exit 'Always': the tab closes also after an error",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Never': the tab stays with its text",
+     "ok": true,
+     "evidence": "closed"
+    },
+    {
+     "name": "'Only on clean exit': stays after an error",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Only on clean exit': closes after a normal exit",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Close_on_exit_and_warn_before_closing.png",
+   "seconds": 7.1
+  },
+  {
+   "id": "S13",
+   "title": "Automatic reconnect after the server drops the connection",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the drop is noticed",
+     "ok": true,
+     "evidence": "closed"
+    },
+    {
+     "name": "DVSynq connects again by itself",
+     "ok": true,
+     "evidence": "connected"
+    },
+    {
+     "name": "the new connection works",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_Automatic_reconnect_after_the_server_drops_the_c.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S14",
+   "title": "Folder menu: new, rename, connect all, delete with or without sessions",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "New subfolder",
+     "ok": true,
+     "evidence": "['Lab', 'Lab/Options', 'Shop', 'Shop/London', 'Shop/London/Racks', 'Shop/Oslo']"
+    },
+    {
+     "name": "New session here: the folder is filled in",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Rename moves sessions and subfolders",
+     "ok": true,
+     "evidence": "['Lab', 'Lab/Options', 'Shop', 'Shop/Oslo', 'Shop/Paris', 'Shop/Paris/Racks']"
+    },
+    {
+     "name": "Connect all in grid opens both in a grid",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Connect all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Delete folder keeps its session",
+     "ok": true,
+     "evidence": "{'id': '6af571a74bb7', 'name': 'web-2', 'folder': 'Shop', 'protocol': 'ssh', 'host': '127.0.0.1', 'port': 2222, 'username': 'opsuser', 'auth': 'password', 'key_file': '', 'save_password': True, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_reconnect': F"
+    },
+    {
+     "name": "Delete folder and sessions asks, then deletes both",
+     "ok": true,
+     "evidence": "['Delete 2 sessions?']"
+    }
+   ],
+   "shot": "S14_Folder_menu__new__rename__connect_all__delete_wi.png",
+   "seconds": 4.5
+  },
+  {
+   "id": "S15",
+   "title": "Session menu, hover card, drag to a folder, filter",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Connect ×N opens three tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tunnels… opens that page",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Duplicate makes a copy with a new identity",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the copy connects (it asks for its password once)",
+     "ok": true,
+     "evidence": "need_password"
+    },
+    {
+     "name": "Move to folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Copy as ssh command",
+     "ok": true,
+     "evidence": "ssh -p 2222 opsuser@127.0.0.1"
+    },
+    {
+     "name": "pointing at a session shows its card",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "drag a session into another folder",
+     "ok": true,
+     "evidence": "M"
+    },
+    {
+     "name": "Ask AI about this host starts a chat with its name",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the filter narrows the tree",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all folders collapsed",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S15_Session_menu__hover_card__drag_to_a_folder__filt.png",
+   "seconds": 25.8
+  },
+  {
+   "id": "S16",
+   "title": "Menu File: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "File > New session",
+     "ok": true,
+     "evidence": "New session\n✕"
+    },
+    {
+     "name": "File > Import sessions",
+     "ok": true,
+     "evidence": "⤓ Import sessions / configuration\n✕"
+    },
+    {
+     "name": "File > Export configuration",
+     "ok": true,
+     "evidence": "⤒ Export configuration\n✕"
+    },
+    {
+     "name": "File > Credential vault",
+     "ok": true,
+     "evidence": "🔑 Credential vault\n✕"
+    },
+    {
+     "name": "File > Session layouts",
+     "ok": true,
+     "evidence": "▦ Layouts\n✕"
+    },
+    {
+     "name": "File > Session logs",
+     "ok": true,
+     "evidence": "🗎 Session logs\n✕"
+    },
+    {
+     "name": "File > Export output of terminals",
+     "ok": true,
+     "evidence": "⇩ Export terminal output\n✕"
+    },
+    {
+     "name": "File > Settings…",
+     "ok": true,
+     "evidence": "⚙ Settings\n✕"
+    },
+    {
+     "name": "File > Quick connect puts the cursor in the box",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "File > Open text file shows it in the workbench",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "File > Save tab output to file",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "File > Open data folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "File > Install the dvsynq command: it runs",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S16_Menu_File__every_entry.png",
+   "seconds": 7.2
+  },
+  {
+   "id": "S17",
+   "title": "Menu Edit: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Edit > Copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Paste",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Select all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Find, Find next, Find previous move the match",
+     "ok": true,
+     "evidence": "('{\"start\":{\"x\":20,\"y\":1},\"end\":{\"x\":26,\"y\":1}}', '{\"start\":{\"x\":37,\"y\":1},\"end\":{\"x\":43,\"y\":1}}', '{\"start\":{\"x\":20,\"y\":1},\"end\":{\"x\":26,\"y\":1}}')"
+    },
+    {
+     "name": "Edit > Replace in copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Go to line",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Option key is Meta: switched for open tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "and back",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Find in all tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Toggle bookmark, List bookmarks",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Copy all output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Send ⌘C stops the command",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Edit > Clear scrollback",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S17_Menu_Edit__every_entry.png",
+   "seconds": 7.2
+  },
+  {
+   "id": "S18",
+   "title": "Menu Session: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Session > New session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Change Settings",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Tunnels",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Check tunnels: the forward really works",
+     "ok": true,
+     "evidence": "Tunnel check – menu-tab\n✕\n\nEverything this session needs and forwards is working.\n\nItem\tDestination\tResult\n✔\tL 127.0.0.1:49382\t127.0.0.1:2222\ttest channel to 127.0.0.1:2222 opened\nClose"
+    },
+    {
+     "name": "Session > Duplicate session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Reconnect makes a new connection",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Rename tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Tab colour offers colours",
+     "ok": true,
+     "evidence": "Tab colour – Renamed tab\n✕"
+    },
+    {
+     "name": "Session > Save as session makes a new session and keeps the original",
+     "ok": true,
+     "evidence": "[('8650af80df54', 'menu-host'), ('ef0d9d190616', 'menu-host (copy)'), ('73b02e396baf', 'menu-tab'), ('6ef828329160', 'Saved from tab')]"
+    },
+    {
+     "name": "Cancel in that question saves nothing",
+     "ok": true,
+     "evidence": "0"
+    },
+    {
+     "name": "Session > Open file transfer",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Record macro, Stop macro recording",
+     "ok": true,
+     "evidence": "['suite-macro']"
+    },
+    {
+     "name": "Session > Start logging, Stop logging: only what ran between them",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session > Close tab",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S18_Menu_Session__every_entry.png",
+   "seconds": 7.9
+  },
+  {
+   "id": "S19",
+   "title": "Menu View: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "View > Minimal look",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Quick-access toolbar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Always show host/IP is saved",
+     "ok": true,
+     "evidence": "True"
+    },
+    {
+     "name": "View > Command bar (bottom) is saved",
+     "ok": true,
+     "evidence": "False"
+    },
+    {
+     "name": "View > Always start in the minimal view is saved",
+     "ok": true,
+     "evidence": "False"
+    },
+    {
+     "name": "View > Sessions shows and hides the panel",
+     "ok": true,
+     "evidence": "(True, False, True)"
+    },
+    {
+     "name": "View > Tunnels shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Snippets / Flow shows and hides the panel",
+     "ok": true,
+     "evidence": "(True, False, True)"
+    },
+    {
+     "name": "View > Transfer (SFTP/SCP) shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Kube shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Pulse shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Memory shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Documents / MOPs shows and hides the panel",
+     "ok": true,
+     "evidence": "(False, True, False)"
+    },
+    {
+     "name": "View > Hot-button toolbar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Button bar (snippet buttons)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Command bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Grid",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Split vertical",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Split horizontal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Focus terminals",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Reset view to default",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View > Theme lists the themes",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S19_Menu_View__every_entry.png",
+   "seconds": 11.8
+  },
+  {
+   "id": "S20",
+   "title": "Menu Tools: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Tools > Filter lines",
+     "ok": true,
+     "evidence": "⧩ Filter lines (grep the terminal output)\n✕"
+    },
+    {
+     "name": "Tools > Compare tabs",
+     "ok": true,
+     "evidence": "⇋ Compare tabs / outputs\n✕"
+    },
+    {
+     "name": "Tools > Text workbench",
+     "ok": true,
+     "evidence": "Tт Text workbench\n✕"
+    },
+    {
+     "name": "Tools > Regex tester",
+     "ok": true,
+     "evidence": ".* Regex tester\n✕"
+    },
+    {
+     "name": "Tools > New tunnel",
+     "ok": true,
+     "evidence": "New SSH tunnel\n✕"
+    },
+    {
+     "name": "Tools > Network tools",
+     "ok": true,
+     "evidence": "📡 Network tools\n✕"
+    },
+    {
+     "name": "Tools > JWT decoder",
+     "ok": true,
+     "evidence": "🔒 JWT decoder (offline)\n✕"
+    },
+    {
+     "name": "Tools > Scripts",
+     "ok": true,
+     "evidence": "📜 Scripts (Python, SecureCRT-style dt API)\n✕"
+    },
+    {
+     "name": "Tools > New MOP",
+     "ok": true,
+     "evidence": "New MOP / command list\n✕"
+    },
+    {
+     "name": "Tools > New cheat sheet",
+     "ok": true,
+     "evidence": "New cheat sheet\n✕"
+    },
+    {
+     "name": "Tools > Command palette",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > Find in all tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > Screenshot of this terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > Screenshots of all tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > Screenshot of the DVSynq window",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > Multi-tab command mode",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools > MultiExec explains that it needs two checked terminals",
+     "ok": true,
+     "evidence": "Check the current terminal and at least one other terminal to mirror typing."
+    }
+   ],
+   "shot": "S20_Menu_Tools__every_entry.png",
+   "seconds": 10.6
+  },
+  {
+   "id": "S21",
+   "title": "Menu AI: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "AI > DVSynq Brain shows or hides the panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "AI > Explain selected output sends the terminal text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "AI > Diagnose the active tab sends the terminal text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "AI > Safe diagnosis",
+     "ok": true,
+     "evidence": "Insight · Safe diagnosis\n✕"
+    },
+    {
+     "name": "AI > Insight",
+     "ok": true,
+     "evidence": "DVSynq Insight — AI root cause analysis\n✕"
+    },
+    {
+     "name": "AI > AI settings opens that page",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S21_Menu_AI__every_entry.png",
+   "seconds": 3.1
+  },
+  {
+   "id": "S22",
+   "title": "Menu Window: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Window > Previous tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Next tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Grid",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Split vertical",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Split horizontal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Find a tab",
+     "ok": true,
+     "evidence": "Switch terminal\n✕"
+    },
+    {
+     "name": "Window > a tab's name goes to it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window > Close all tabs asks, then closes",
+     "ok": true,
+     "evidence": "['Close all 2 tabs?']"
+    }
+   ],
+   "shot": "S22_Menu_Window__every_entry.png",
+   "seconds": 4.1
+  },
+  {
+   "id": "S23",
+   "title": "Menu Help: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Help > User guide",
+     "ok": true,
+     "evidence": "User guide\n✕"
+    },
+    {
+     "name": "Help > Keyboard shortcuts",
+     "ok": true,
+     "evidence": "Keyboard shortcuts\n✕"
+    },
+    {
+     "name": "Help > About DVSynq AI",
+     "ok": true,
+     "evidence": "About DVSynq AI\n✕"
+    },
+    {
+     "name": "Help > Command palette",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Help > Releases and updates opens the project page",
+     "ok": true,
+     "evidence": "(['https://github.com/dheer629/DVSyncmac/releases/latest'], 'Opened https://github.com/dheer629/DVSyncmac/releases/latest')"
+    },
+    {
+     "name": "Help > Open data and log folder",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S23_Menu_Help__every_entry.png",
+   "seconds": 3.5
+  },
+  {
+   "id": "S24",
+   "title": "Menus with the keyboard (Alt+letter, arrows, Enter, Escape)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the File menu opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "arrow right goes to Edit",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Enter runs the first entry",
+     "ok": true,
+     "evidence": "New session\n✕"
+    },
+    {
+     "name": "edit opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "view opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "session opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tools opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ai opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "window opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "help opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Escape closes the menu",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S24_Menus_with_the_keyboard__Alt_letter__arrows__Ent.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S25",
+   "title": "Check: no menu entry was left out",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "all 102 menu entries of the running app were used",
+     "ok": true,
+     "evidence": "[]"
+    }
+   ],
+   "shot": null,
+   "seconds": 0.0
+  },
+  {
+   "id": "S26",
+   "title": "Tab menu: every entry",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Tab menu > Change Settings",
+     "ok": true,
+     "evidence": "tm-two – Change Settings\n✕"
+    },
+    {
+     "name": "Tab menu > Tunnels…",
+     "ok": true,
+     "evidence": "tm-two – Change Settings\n✕"
+    },
+    {
+     "name": "Tab menu > Check tunnels",
+     "ok": true,
+     "evidence": "Tunnel check – tm-two\n✕"
+    },
+    {
+     "name": "Tab menu > Export output",
+     "ok": true,
+     "evidence": "⇩ Export terminal output\n✕"
+    },
+    {
+     "name": "Tab menu > Rename",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Record macro",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Stop macro recording",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Start logging",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Screenshot",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Open SFTP",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Ask AI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Duplicate",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Reconnect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab menu > Close others",
+     "ok": true,
+     "evidence": "['t931ebb84']"
+    },
+    {
+     "name": "Tab menu > Close",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S26_Tab_menu__every_entry.png",
+   "seconds": 11.2
+  },
+  {
+   "id": "S27",
+   "title": "Terminal menu: every entry, right-click paste",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Terminal menu > Select all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Paste",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Find",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Replace in copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Change Settings",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Send ⌘C",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Explain selection with AI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Terminal menu > Clear scrollback",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "this session's 'right button pastes' setting",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:44:14 2026 from 127.0.0.1\nopsuser@mac:~$ echo RCPASTE_$((6*6))\nRCPASTE_36"
+    },
+    {
+     "name": "Shift + right-click opens the menu instead",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S27_Terminal_menu__every_entry__right_click_paste.png",
+   "seconds": 7.7
+  },
+  {
+   "id": "S28",
+   "title": "Snippet menu: every entry; delete a macro",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "new snippet",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Send to active",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Send to all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Send to selected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Pin to button bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Unpin",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Edit",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Ask AI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippet menu > Delete",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a macro can be deleted",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S28_Snippet_menu__every_entry__delete_a_macro.png",
+   "seconds": 4.5
+  },
+  {
+   "id": "S29",
+   "title": "Command palette: every entry runs",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the palette has an entry for sessions, tabs, snippets, layouts, themes, views and actions",
+     "ok": true,
+     "evidence": "187"
+    },
+    {
+     "name": "139 entries run without an error",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "typing 'theme nord' and Enter",
+     "ok": true,
+     "evidence": "theme-nord"
+    },
+    {
+     "name": "typing 'theme dvsynq' and Enter",
+     "ok": true,
+     "evidence": "theme-dvsynq"
+    },
+    {
+     "name": "a session opens from the palette",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'?' asks the AI",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S29_Command_palette__every_entry_runs.png",
+   "seconds": 16.8
+  },
+  {
+   "id": "S30",
+   "title": "Keyboard shortcuts: every one in the shortcut list",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Control+n: new session",
+     "ok": true,
+     "evidence": "New session\n✕"
+    },
+    {
+     "name": "Control+,: settings",
+     "ok": true,
+     "evidence": "⚙ Settings\n✕"
+    },
+    {
+     "name": "Control+/: shortcut list",
+     "ok": true,
+     "evidence": "Keyboard shortcuts\n✕"
+    },
+    {
+     "name": "F1: user guide",
+     "ok": true,
+     "evidence": "User guide\n✕"
+    },
+    {
+     "name": "Control+Shift+L: filter lines",
+     "ok": true,
+     "evidence": "⧩ Filter lines (grep the terminal output)\n✕"
+    },
+    {
+     "name": "Control+Shift+K: compare tabs",
+     "ok": true,
+     "evidence": "⇋ Compare tabs / outputs\n✕"
+    },
+    {
+     "name": "Control+Shift+Y: text workbench",
+     "ok": true,
+     "evidence": "Tт Text workbench\n✕"
+    },
+    {
+     "name": "Control+Shift+O: change settings",
+     "ok": true,
+     "evidence": "sc-b – Change Settings\n✕"
+    },
+    {
+     "name": "Control+Shift+U: check tunnels",
+     "ok": true,
+     "evidence": "Tunnel check – sc-b\n✕"
+    },
+    {
+     "name": "Control+Shift+I: import",
+     "ok": true,
+     "evidence": "⤓ Import sessions / configuration\n✕"
+    },
+    {
+     "name": "Control+Shift+X: export",
+     "ok": true,
+     "evidence": "⤒ Export configuration\n✕"
+    },
+    {
+     "name": "Control+h: replace in copy",
+     "ok": true,
+     "evidence": "Replace · sc-b\n✕"
+    },
+    {
+     "name": "Control+g: go to line",
+     "ok": true,
+     "evidence": "Go to line\n✕"
+    },
+    {
+     "name": "⌘T: quick connect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘F: find",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘H: find in all tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+Tab: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+Shift+Tab: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+PageUp: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+PageDown: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘1: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+9: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+1: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘2: changes the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘Space: find a terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘+, ⌘-, ⌘0: zoom",
+     "ok": true,
+     "evidence": "(14, 15, 13)"
+    },
+    {
+     "name": "⇧⌘G: grid on and off",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘Z: focus terminals on and off",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘B: multi-tab mode on and off",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+Shift+A: shows or hides agent",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Control+Shift+S: shows or hides sftp",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌥⌘T: full or minimal look",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘F2: bookmark",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘S: save the output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘A: select all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘C with a selection copies",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘V: paste",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Shift+Insert: paste",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘C without a selection stops the command",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘J: screenshot",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⇧⌘D: duplicate",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘W: close",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘F4: close",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S30_Keyboard_shortcuts__every_one_in_the_shortcut_li.png",
+   "seconds": 32.6
+  },
+  {
+   "id": "S31",
+   "title": "Settings: all four pages, every setting saved, reloaded and used",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the test knows every setting",
+     "ok": true,
+     "evidence": "set()"
+    },
+    {
+     "name": "highlight rules: add one, remove one",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "38 settings are the same after saving and opening again",
+     "ok": true,
+     "evidence": "{}"
+    },
+    {
+     "name": "they are in the file on disk",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the new highlight rule colours the terminal (magenta)",
+     "ok": true,
+     "evidence": "[5, 1]"
+    },
+    {
+     "name": "font size is used at once",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "your own dangerous and safe patterns change the colour everywhere",
+     "ok": true,
+     "evidence": "['dangerous', 'safe', 'safe']"
+    }
+   ],
+   "shot": "S31_Settings__all_four_pages__every_setting_saved__r.png",
+   "seconds": 3.5
+  },
+  {
+   "id": "S32",
+   "title": "Settings that act on connecting: SFTP, logging, latency, confirm, default user",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "'Open SFTP panel when an SSH session connects'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Log all sessions' with a time on each line",
+     "ok": true,
+     "evidence": "[2026-12-24 21:45:20] EVERY_2"
+    },
+    {
+     "name": "'Confirm before closing connected tabs'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Show live latency on tabs'",
+     "ok": true,
+     "evidence": "0.6"
+    },
+    {
+     "name": "'Default username' is used when none is typed",
+     "ok": true,
+     "evidence": "[('Auto sftp', 'connected'), ('Latency', 'connected'), ('opsuser@127.0.0.1:2222', 'connected')]"
+    },
+    {
+     "name": "a tab closed while it connects is gone for good",
+     "ok": true,
+     "evidence": "3"
+    }
+   ],
+   "shot": "S32_Settings_that_act_on_connecting__SFTP__logging__.png",
+   "seconds": 17.3
+  },
+  {
+   "id": "S33",
+   "title": "Network tools: all six, and no command injection",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "TCP port check: open port",
+     "ok": true,
+     "evidence": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 2222,\n  \"open\": true,\n  \"ms\": 9.7,\n  \"banner\": \"SSH-2.0-OpenSSH_9.9\"\n}"
+    },
+    {
+     "name": "TCP port check: closed port",
+     "ok": true,
+     "evidence": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 1,\n  \"open\": false,\n  \"error\": \"[Errno 61] Connection refused\",\n  \"ms\": 0.2\n}"
+    },
+    {
+     "name": "port scan with a range",
+     "ok": true,
+     "evidence": "[\n  {\n    \"host\": \"127.0.0.1\",\n    \"port\": 2222,\n    \"open\": true,\n    \"ms\": 7.5,\n    \"banner\": \"SSH-2.0-OpenSSH_9.9\"\n  },\n  {\n    \"host\": \"127.0.0.1\",\n    \"port\": 2223,\n    \"open\": true,\n    \"ms\": 9.1,\n    \"banner\": \"SSH-2.0-OpenSSH_9.9\"\n  },\n  {\n    \"host\": \"127.0.0.1\",\n    \"port\": 2224,\n    \"open"
+    },
+    {
+     "name": "DNS lookup",
+     "ok": true,
+     "evidence": "{\n  \"name\": \"localhost\",\n  \"addresses\": [\n    \"127.0.0.1\",\n    \"::1\"\n  ]\n}"
+    },
+    {
+     "name": "find a free port",
+     "ok": true,
+     "evidence": "{\n  \"free_port\": 20000\n}"
+    },
+    {
+     "name": "which program uses a port: runs in a terminal you can see",
+     "ok": true,
+     "evidence": "{\n  \"command\": \"lsof -nP -iTCP:2222 -sTCP:LISTEN\",\n  \"output\": \"\",\n  \"exit_code\": 1\n}"
+    },
+    {
+     "name": "ping: runs in a terminal you can see",
+     "ok": true,
+     "evidence": "{\n  \"command\": \"ping -c 4 127.0.0.1\",\n  \"output\": \"PING 127.0.0.1 (127.0.0.1): 56 data bytes\\n64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=0.122 ms\\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.038 ms\\n64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.124 ms\\n64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.132 ms\\n\\n--- 127.0.0.1 ping statistics ---\\n4 packets transmitted, 4 packets rece"
+    },
+    {
+     "name": "a command hidden in the host name is refused with a clear message",
+     "ok": true,
+     "evidence": "('⚠ ValueError: Enter a host name or IP address.', '')"
+    }
+   ],
+   "shot": "S33_Network_tools__all_six__and_no_command_injection.png",
+   "seconds": 6.4
+  },
+  {
+   "id": "S34",
+   "title": "Text workbench: every tool with a known result",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the test has a case for every tool of the workbench",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "36 text tools give the right result",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "column",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "find and replace with groups",
+     "ok": true,
+     "evidence": "b a c\ne d f"
+    },
+    {
+     "name": "a wrong pattern is explained, not lost",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S34_Text_workbench__every_tool_with_a_known_result.png",
+   "seconds": 4.0
+  },
+  {
+   "id": "S35",
+   "title": "Credential vault: add, use, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "identity saved, password not shown",
+     "ok": true,
+     "evidence": "{'id': '9d091e1b70', 'name': 'Suite identity', 'username': 'opsuser', 'auth': 'password', 'key_file': '', 'notes': '', 'has_password': True}"
+    },
+    {
+     "name": "a session signs in with it",
+     "ok": true,
+     "evidence": "connected"
+    },
+    {
+     "name": "identity deleted",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S35_Credential_vault__add__use__delete.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S36",
+   "title": "Documents: new MOP and cheat sheet, open, folder, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "a command that contains '::' stays complete in the MOP",
+     "ok": true,
+     "evidence": "====================================================================================================\n                                             CHECK IPV6                                             \n====================================================================================================\nMOP ID      : MOP-20261224-2145\nDate        : 2026-12-24 21:45\nAuthor      : DVSynq Agents\n======"
+    },
+    {
+     "name": "… and in a cheat sheet",
+     "ok": true,
+     "evidence": "# Suite sheet\n\n| Field | Value |\n|---|---|\n| Cheat sheet ID | CS-20261224-2145 |\n| Date | 2026-12-24 21:45 |\n\n## Net\n\n```\ncurl -g http://[::1]:80/\n```\n\n**Load**\n```\nuptime\n```\n\n_Generated by DVSynq AI_\n"
+    },
+    {
+     "name": "a document can be deleted (all formats)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a document opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Open folder",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S36_Documents__new_MOP_and_cheat_sheet__open__folder.png",
+   "seconds": 6.9
+  },
+  {
+   "id": "S37",
+   "title": "Session logs: open, analyze, folder",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "a session log opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Analyze sends its name to the AI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Open folder",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S37_Session_logs__open__analyze__folder.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S38",
+   "title": "Layouts: save, load, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "layout saved",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "layout loaded: both tabs and the grid are back",
+     "ok": true,
+     "evidence": "('grid', [('Logged', 'connected'), ('lay-1', 'connected'), ('lay-2', 'connected')])"
+    },
+    {
+     "name": "layout deleted",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S38_Layouts__save__load__delete.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S39",
+   "title": "Import from MobaXterm, SecureCRT and OpenSSH",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "MobaXterm session",
+     "ok": true,
+     "evidence": "{'id': 'ea3f4bbdae76', 'name': 'moba-web', 'folder': 'Lab/Moba', 'protocol': 'ssh', 'host': '192.0.2.21', 'port': 2201, 'username': 'ops', 'auth': 'auto', 'key_file': '', 'save_password': False, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_reconnect': "
+    },
+    {
+     "name": "SecureCRT session (hexadecimal port)",
+     "ok": true,
+     "evidence": "{'id': '9b7cd1045d66', 'name': 'crt-db', 'folder': 'SecureCRT', 'protocol': 'ssh', 'host': '192.0.2.22', 'port': 2200, 'username': 'ops', 'auth': 'auto', 'key_file': '', 'save_password': False, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_reconnect': F"
+    },
+    {
+     "name": "OpenSSH config with a jump host",
+     "ok": true,
+     "evidence": "{'id': '4e4416929ffa', 'name': 'inner', 'folder': 'ssh_config', 'protocol': 'ssh', 'host': '10.1.1.1', 'port': 2022, 'username': '', 'auth': 'auto', 'key_file': '', 'save_password': False, 'jump_session': '913fd74514e4', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_reconn"
+    }
+   ],
+   "shot": "S39_Import_from_MobaXterm__SecureCRT_and_OpenSSH.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S40",
+   "title": "Access: start token, no secrets in the window's data, no path escape",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "without the start token every address is refused",
+     "ok": true,
+     "evidence": "{'/': 403, '/api/state': 403, '/api/sessions': 403, '/api/export': 403, '/ws': 403, '/api/logs': 403, '/api/documents': 403, 'POST open': 403, 'wrong token': 403}"
+    },
+    {
+     "name": "the state sent to the window has no password or key",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "paths outside the folders are refused",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "the server listens on this PC only",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "saved passwords are encrypted on disk",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": null,
+   "seconds": 0.0
+  },
+  {
+   "id": "S41",
+   "title": "Session window: saved list, connection type, forwards list, proxy test",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the saved-session list can be searched",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Load opens the other session",
+     "ok": true,
+     "evidence": "ed-two"
+    },
+    {
+     "name": "Save keeps the window open and saves",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "another connection type sets its port",
+     "ok": true,
+     "evidence": "23"
+    },
+    {
+     "name": "back to SSH: port 22",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "three forwards added",
+     "ok": true,
+     "evidence": "['L18080', 'D11080', 'R19090']"
+    },
+    {
+     "name": "Down moves a forward",
+     "ok": true,
+     "evidence": "['D11080', 'L18080', 'R19090']"
+    },
+    {
+     "name": "Up moves it back",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a double-click puts a forward back in the fields",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a wrong port is explained",
+     "ok": true,
+     "evidence": "Source port: a number, or address:port"
+    },
+    {
+     "name": "Test proxy reaches the proxy",
+     "ok": true,
+     "evidence": "✔ HTTP 127.0.0.1:49443 connects to 127.0.0.1:22"
+    },
+    {
+     "name": "... and says when there is none",
+     "ok": true,
+     "evidence": "✖ HTTP 127.0.0.1:1 is not reachable; no saved or PuTTY session forwards this port - pick one under 'Connect this session first'"
+    },
+    {
+     "name": "Delete removes the chosen session",
+     "ok": true,
+     "evidence": "Delete saved session \"ed-one\"?"
+    }
+   ],
+   "shot": "S41_Session_window__saved_list__connection_type__for.png",
+   "seconds": 38.4
+  },
+  {
+   "id": "S42",
+   "title": "Open session: forwards list, Check tunnels now, delete a tunnel, export",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Change Settings shows the forward as running",
+     "ok": true,
+     "evidence": "L49449 127.0.0.1:2222 ✔ running"
+    },
+    {
+     "name": "Check tunnels now tests it",
+     "ok": true,
+     "evidence": "Tunnel check – live-tun\n✕"
+    },
+    {
+     "name": "a saved tunnel is deleted after a question",
+     "ok": true,
+     "evidence": "['Delete tunnel?']"
+    },
+    {
+     "name": "export of the sessions only: JSON",
+     "ok": true,
+     "evidence": "/Users/runner/Downloads/dvsynq_sessions_20261224.json"
+    },
+    {
+     "name": "export of the sessions only: OpenSSH config",
+     "ok": true,
+     "evidence": "/Users/runner/Downloads/dvsynq_ssh_config"
+    }
+   ],
+   "shot": "S42_Open_session__forwards_list__Check_tunnels_now__.png",
+   "seconds": 11.7
+  },
+  {
+   "id": "S43",
+   "title": "Transfer panel: Up, path box, drop files, ⌘S in the editor",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Up goes to the folder above",
+     "ok": true,
+     "evidence": "/System/Volumes/Data/home/opsuser/btn"
+    },
+    {
+     "name": "a file dropped on the remote list is uploaded",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "⌘S in the remote editor saves the file",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S43_Transfer_panel__Up__path_box__drop_files___S_in_.png",
+   "seconds": 2.4
+  },
+  {
+   "id": "S44",
+   "title": "Scripts window: new, save, run, open, delete, write with AI",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "New gives an empty script",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save and Run shows the output",
+     "ok": true,
+     "evidence": "sum 42\n\n--- finished ---\n"
+    },
+    {
+     "name": "Save keeps the change",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a click in the list opens it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Delete removes it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "AI: write script asks Brain, and says not to run it",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S44_Scripts_window__new__save__run__open__delete__wr.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S45",
+   "title": "Memory panel: write an article, re-index, open, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "a written article is saved",
+     "ok": true,
+     "evidence": "[{'doc': 'user:printer-on-floor-7.md', 'title': 'Printer', 'heading': 'Printer', 'source': 'user', 'ocr': False, 'line': 3, 'excerpt_line': 1, 'page': None, 'score': 23.9, 'excerpt': '# Printer\\n\\nThe zebrafish printer needs a **restart** after a paper jam.\\n\\n1. Open the lid\\n2. Close it\\n\\n_Saved 2026-12-24 21:46 by DVSynq_', 'cite': 'user:printer-on-floor-7.md:3'}]"
+    },
+    {
+     "name": "an unreadable file is explained",
+     "ok": true,
+     "evidence": "Indexing 1 file(s)… | bad.xyz: unsupported file type .xyz: not a text document, PDF, Office file or image"
+    },
+    {
+     "name": "Re-index reports the passages",
+     "ok": true,
+     "evidence": "Re-indexed: 106 passages"
+    },
+    {
+     "name": "the article is found",
+     "ok": true,
+     "evidence": "Printer user\nPrinter · user:printer-on-floor-7.md:3\n# Printer\n\nThe zebrafish printer needs a **restart** after a paper jam.\n\n1. Open the lid\n2. Close it\n\n_Saved 2026-12-24 21:46 by DVSynq_\n✦ Ask the agent about \"zebrafish\""
+    },
+    {
+     "name": "Delete removes the article from the search",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S45_Memory_panel__write_an_article__re_index__open__.png",
+   "seconds": 2.3
+  },
+  {
+   "id": "S46",
+   "title": "Chat: drop, paste and remove files, copy, regenerate, MOP, save",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "a file dropped on the chat is attached",
+     "ok": true,
+     "evidence": "['dropped.log']"
+    },
+    {
+     "name": "a pasted file is attached",
+     "ok": true,
+     "evidence": "['dropped.log', 'pasted.log']"
+    },
+    {
+     "name": "✕ removes one attachment",
+     "ok": true,
+     "evidence": "['pasted.log']"
+    },
+    {
+     "name": "the question goes out with the file",
+     "ok": true,
+     "evidence": "None"
+    },
+    {
+     "name": "Copy puts the answer on the clipboard",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Copy table: ready to paste in Excel",
+     "ok": true,
+     "evidence": "Pod\tRestarts\nshop-web\t4\n\"quoted\"\t1,5"
+    },
+    {
+     "name": "Save the table as CSV, with quotes where needed",
+     "ok": true,
+     "evidence": "Pod,Restarts\nshop-web,4\n\"\"\"quoted\"\"\",\"1,5\""
+    },
+    {
+     "name": "Regenerate asks again and shows the new answer",
+     "ok": true,
+     "evidence": "None"
+    },
+    {
+     "name": "the MOP button asks for a procedure of this chat",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save whole chat to Downloads (text)",
+     "ok": true,
+     "evidence": "('Saved: /Users/runner/Downloads/dvsynq_chat_20261224_214700.txt Show in Finder', 'None')"
+    },
+    {
+     "name": "Save whole chat to Downloads (JSON)",
+     "ok": true,
+     "evidence": "('Saved: /Users/runner/Downloads/dvsynq_chat_20261224_214701.json Show in Finder', 'None')"
+    }
+   ],
+   "shot": "S46_Chat__drop__paste_and_remove_files__copy__regene.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "S47",
+   "title": "Panel menu: dock, split, float, close, reset",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Dock left (new pane)",
+     "ok": true,
+     "evidence": "dock:left"
+    },
+    {
+     "name": "Dock right (new pane)",
+     "ok": true,
+     "evidence": "dock:right"
+    },
+    {
+     "name": "Dock bottom (new pane)",
+     "ok": true,
+     "evidence": "dock:bottom"
+    },
+    {
+     "name": "Add as tab on the left",
+     "ok": true,
+     "evidence": "dock:left"
+    },
+    {
+     "name": "Add as tab on the right",
+     "ok": true,
+     "evidence": "dock:right"
+    },
+    {
+     "name": "Split into its own pane",
+     "ok": true,
+     "evidence": "dock:right"
+    },
+    {
+     "name": "Float as window",
+     "ok": true,
+     "evidence": "float:"
+    },
+    {
+     "name": "Close panel",
+     "ok": true,
+     "evidence": "closed:"
+    },
+    {
+     "name": "Reset view",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S47_Panel_menu__dock__split__float__close__reset.png",
+   "seconds": 2.0
+  },
+  {
+   "id": "S48",
+   "title": "Quick-access toolbar: every button and the search results buttons",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "↑ and ↓ move through the matches",
+     "ok": true,
+     "evidence": "('{\"start\":{\"x\":39,\"y\":1},\"end\":{\"x\":46,\"y\":1}}', '{\"start\":{\"x\":0,\"y\":2},\"end\":{\"x\":7,\"y\":2}}', '{\"start\":{\"x\":39,\"y\":1},\"end\":{\"x\":46,\"y\":1}}')"
+    },
+    {
+     "name": "Find all in the active tab lists the matches",
+     "ok": true,
+     "evidence": "6"
+    },
+    {
+     "name": "Collapse all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Expand all",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Copy the results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save the results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Clear the results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "two bookmarks",
+     "ok": true,
+     "evidence": "2"
+    },
+    {
+     "name": "Clear all bookmarks",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "A+ and A−",
+     "ok": true,
+     "evidence": "(14, 15)"
+    },
+    {
+     "name": "button net opens its window",
+     "ok": true,
+     "evidence": "📡 Network tools\n✕"
+    },
+    {
+     "name": "button jwt opens its window",
+     "ok": true,
+     "evidence": "🔒 JWT decoder (offline)\n✕"
+    },
+    {
+     "name": "button new opens its window",
+     "ok": true,
+     "evidence": "New session\n✕"
+    },
+    {
+     "name": "button regex opens its window",
+     "ok": true,
+     "evidence": ".* Regex tester\n✕"
+    },
+    {
+     "name": "button text opens its window",
+     "ok": true,
+     "evidence": "Tт Text workbench\n✕"
+    },
+    {
+     "name": "Duplicate",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Close",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Reconnect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Clear the scrollback",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Hide this toolbar",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S48_Quick_access_toolbar__every_button_and_the_searc.png",
+   "seconds": 8.0
+  },
+  {
+   "id": "S49",
+   "title": "Filter, compare, text and colour windows: every button",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Filter lines: remove duplicates",
+     "ok": true,
+     "evidence": "    4: ERROR side-A"
+    },
+    {
+     "name": "Filter lines: Copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Filter lines: Save",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Filter lines: Show as search results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Filter lines: Open in Text workbench",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Text workbench: Copy output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Text workbench: from the clipboard",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Text workbench: from the selection",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Text workbench: Send to terminal asks first, then types",
+     "ok": true,
+     "evidence": "Type 2 line(s) into win-one?"
+    },
+    {
+     "name": "Text workbench: Ask AI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Compare: Copy diff",
+     "ok": true,
+     "evidence": "--- win-one\n+++ win-two\n-Last login: Thu Dec 24 21:47:10 2026 from 127.0.0.1\n-opsuser@mac:~$ echo same; echo ERROR side-A; echo ERROR side-A; echo WINDONE\n+Last login: Thu Dec 24 21:47:11 2026 from 12"
+    },
+    {
+     "name": "Compare: Save",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab colour: own colour",
+     "ok": true,
+     "evidence": "#123456"
+    },
+    {
+     "name": "Tab colour: none",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tab colour: automatic",
+     "ok": true,
+     "evidence": "#00E5FF"
+    }
+   ],
+   "shot": "S49_Filter__compare__text_and_colour_windows__every_.png",
+   "seconds": 6.6
+  },
+  {
+   "id": "S50",
+   "title": "Collect, Pulse and history: every button",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "one command on two tabs, collected",
+     "ok": true,
+     "evidence": "col-one\nexit 0\n0.43s\nCOLLECT_25\ncol-two\nexit 0\n0.45s\nCOLLECT_25"
+    },
+    {
+     "name": "Copy the results",
+     "ok": true,
+     "evidence": "===== col-one (127.0.0.1) exit 0 =====\n$ echo COLLECT_$((5*5))\nCOLLECT_25\n\n===== col-two (127.0.0.1) exit 0 =====\n$ echo COLLECT_$((5*5))\nCOLLECT_25"
+    },
+    {
+     "name": "Save the results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a double-click on a result opens its tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Compare with Brain sends the results",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Pulse probes both hosts after a question",
+     "ok": true,
+     "evidence": "Pulse runs one read-only command on 2 connected hosts. It is typed into these terminals, where you see it:\n\n• col-one\n• "
+    },
+    {
+     "name": "a click on a host opens its tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Insight asks Brain about the hosts",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the command is in the history",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "clear empties the history",
+     "ok": true,
+     "evidence": "0 commands in dvsynq.db · clear"
+    }
+   ],
+   "shot": "S50_Collect__Pulse_and_history__every_button.png",
+   "seconds": 4.8
+  },
+  {
+   "id": "S51",
+   "title": "AI settings: own API, model list, clear key",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Browse lists the models of the server",
+     "ok": true,
+     "evidence": "big-model\nsmall-model"
+    },
+    {
+     "name": "a click takes the model",
+     "ok": true,
+     "evidence": "big-model"
+    },
+    {
+     "name": "the API is saved, the provider in use stays",
+     "ok": true,
+     "evidence": "('custom:team-gateway', 'custom')"
+    },
+    {
+     "name": "its key is encrypted on disk",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Delete removes it",
+     "ok": true,
+     "evidence": "Delete custom API \"Team gateway\"? Its saved key is removed too."
+    },
+    {
+     "name": "a key is saved",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Clear key removes the saved key",
+     "ok": true,
+     "evidence": "None"
+    },
+    {
+     "name": "Browse models lists the server's models",
+     "ok": true,
+     "evidence": "big-model\nsmall-model"
+    },
+    {
+     "name": "the search box and Enter take the model",
+     "ok": true,
+     "evidence": "big-model"
+    }
+   ],
+   "shot": "S51_AI_settings__own_API__model_list__clear_key.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S52",
+   "title": "The window loses its connection to DVSynq",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "when the window loses its link, typing in all tabs stops at once",
+     "ok": true,
+     "evidence": "None"
+    },
+    {
+     "name": "the link comes back by itself with the terminals",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a paste event reaches the shell",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:47:19 2026 from 127.0.0.1\nopsuser@mac:~$ echo BACK_$((3+3))\nBACK_6\nopsuser@mac:~$ echo EVENT_$((4+4))\nEVENT_8\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S52_The_window_loses_its_connection_to_DVSynq.png",
+   "seconds": 3.4
+  },
+  {
+   "id": "S53",
+   "title": "Restart: the last workspace can be restored",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "after a restart 'Restore last workspace' opens the tabs again",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sessions, settings and snippets are still there",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "two DVSynq windows in one browser do not lock each other out",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S53_Restart__the_last_workspace_can_be_restored.png",
+   "seconds": 2.2
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 53,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:41:53",
+ "platform": "darwin",
+ "version": "1.1.41"
+}

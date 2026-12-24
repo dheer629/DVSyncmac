@@ -1,0 +1,1723 @@
+{
+ "title": "DVSynq 1.1.41: real-data UI feature sweep",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Start DVSynq (empty workspace)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "app loaded with token auth",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "status bar shows version",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Start_DVSynq__empty_workspace_.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S02",
+   "title": "Theme menu: Light (white background, system colours)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Light theme applied (white, system colours)",
+     "ok": true,
+     "evidence": "theme-windows-light is-light"
+    },
+    {
+     "name": "panels are white (Canvas system colour)",
+     "ok": true,
+     "evidence": "rgb(255, 255, 255)"
+    }
+   ],
+   "shot": "S02_Theme_menu__Light__white_background__system_colo.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S03",
+   "title": "Import SuperPuTTY Sessions.XML",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "2 sessions imported from SuperPuTTY XML",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "folders preserved (E2E/ALPHA, E2E/CHARLIE)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Import_SuperPuTTY_Sessions_XML.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S04",
+   "title": "Import OpenSSH config (with LocalForward)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ssh_config host imported with its LocalForward",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Import_OpenSSH_config__with_LocalForward_.png",
+   "seconds": 0.1
+  },
+  {
+   "id": "S05",
+   "title": "New session editor (password, logon action, startup command, logging)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "session saved in E2E/UI",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "password stored encrypted (not in sessions.json)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_New_session_editor__password__logon_action__star.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S06",
+   "title": "Credential vault identity (shared by sessions)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "identity saved in vault",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_Credential_vault_identity__shared_by_sessions_.png",
+   "seconds": 0.3
+  },
+  {
+   "id": "S07",
+   "title": "Connect (double-click) + logon actions + startup commands",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected to real OpenSSH",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "logon action (expect/send) ran",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "startup command ran",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "remote shell works (whoami = opsuser)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_Connect__double_click____logon_actions___startup.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S08",
+   "title": "Keyword highlighting on a real log",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ERROR highlighted red (SecureCRT keyword rules)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "WARN highlighted yellow",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Keyword_highlighting_on_a_real_log.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S09",
+   "title": "Connect using the vault identity",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "connected with vault identity (no password prompt)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S09_Connect_using_the_vault_identity.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S10",
+   "title": "Terminal fits above the command bar (no hidden last line)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "1600x940: last terminal row is above the command bar and the view is on the newest line",
+     "ok": true,
+     "evidence": "{'screen': 841.25, 'box': 853, 'bar': 881, 'atEnd': True}"
+    },
+    {
+     "name": "1366x768: last terminal row is above the command bar and the view is on the newest line",
+     "ok": true,
+     "evidence": "{'screen': 665.25, 'box': 681, 'bar': 709, 'atEnd': True}"
+    },
+    {
+     "name": "1920x1050: last terminal row is above the command bar and the view is on the newest line",
+     "ok": true,
+     "evidence": "{'screen': 959, 'box': 963, 'bar': 991, 'atEnd': True}"
+    },
+    {
+     "name": "scrollback defaults to 100,000 lines",
+     "ok": true,
+     "evidence": "100000"
+    }
+   ],
+   "shot": "S10_Terminal_fits_above_the_command_bar__no_hidden_l.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "S11",
+   "title": "Active tab stands out; background output is flagged",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "current tab has a distinct surface, explicit label and 7:1 text contrast",
+     "ok": true,
+     "evidence": "{'contrast': 11.497992439906337, 'bold': True, 'distinct': True, 'opaque': True, 'marked': True, 'title': 'real2222 \u2013 DVSynq AI'}"
+    },
+    {
+     "name": "window title names the session you are in",
+     "ok": true,
+     "evidence": "real2222 \u2013 DVSynq AI"
+    },
+    {
+     "name": "background tab with new output gets the activity marker",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the marker clears when you switch to it",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_Active_tab_stands_out__background_output_is_flag.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S12",
+   "title": "Quick connect user@host:port with password prompt",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "password asked in the terminal (opsuser@127.0.0.1's password:)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "quick connect + password typed in the terminal -> connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the password is never shown",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Quick_connect_user_host_port_with_password_promp.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "S13",
+   "title": "Views: grid, split vertical, split horizontal",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "grid view",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "split-v view",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "split-v switches in place",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "split-h view",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "split-h switches in place",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "one current terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_Views__grid__split_vertical__split_horizontal.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S14",
+   "title": "Command bar broadcast to selected tabs",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "no implicit recipient",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "recipient preview",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tab 1 received",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tab 2 received",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tab 3 (not selected) untouched",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S14_Command_bar_broadcast_to_selected_tabs.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S15",
+   "title": "MultiExec (MobaXterm-style mirrored typing)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "keyboard broadcast warning",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "typed once, ran in tab 1",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "mirrored to tab 2",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "unchecked terminal excluded",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "leaving confirmed group stops mirroring",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S15_MultiExec__MobaXterm_style_mirrored_typing_.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S16",
+   "title": "Snippet stops on focus change without retargeting",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "first line reached original tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "focus change cancelled remaining lines",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "new focus received no lines",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S16_Snippet_stops_on_focus_change_without_retargetin.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S17",
+   "title": "Button bar snippet",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "button-bar snippet ran df -h",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S17_Button_bar_snippet.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S18",
+   "title": "Command builder snippet with {{placeholder}} choices",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "builder filled placeholder and ran it (real svc-b.log)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S18_Command_builder_snippet_with___placeholder___cho.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S19",
+   "title": "Mac search shortcuts in a terminal and scratch copy",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Find all reveals a hidden toolbar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "F3 selects text in the terminal",
+     "ok": true,
+     "evidence": "'mismatch'"
+    },
+    {
+     "name": "Replace all edits only the copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Undo restores the copy",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Esc closes the find bar, then the dialog",
+     "ok": true,
+     "evidence": "INPUT#qc-target in dialog: false"
+    }
+   ],
+   "shot": "S19_Mac_search_shortcuts_in_a_terminal_and_scratch_c.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "S20",
+   "title": "Find in scrollback (\u21e7\u2318F)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "find box opened",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S20_Find_in_scrollback____F_.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S21",
+   "title": "Macro record + replay",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "macro recorded",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "macro replayed",
+     "ok": true,
+     "evidence": "4"
+    }
+   ],
+   "shot": "S21_Macro_record___replay.png",
+   "seconds": 4.0
+  },
+  {
+   "id": "S22",
+   "title": "Session logging + log viewer",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "session log file is being written",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "log has timestamped lines with real output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "log viewer lists it",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S22_Session_logging___log_viewer.png",
+   "seconds": 0.2
+  },
+  {
+   "id": "S23",
+   "title": "SFTP browser: list, upload, download",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SFTP lists /home/opsuser/logs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "upload landed on host byte-identical",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "download returns the remote file",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S23_SFTP_browser__list__upload__download.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S24",
+   "title": "SFTP remote editor, rename, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "remote file saved via SFTP editor",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "rename on host (content moved)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "no error toasts",
+     "ok": true,
+     "evidence": "Uploading upload_me.txt\u2026\nUploaded 1 file(s)\nSaved /System/Volumes/Data/home/opsuser/logs/svc-a.log"
+    },
+    {
+     "name": "delete on host",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S24_SFTP_remote_editor__rename__delete.png",
+   "seconds": 2.8
+  },
+  {
+   "id": "S25",
+   "title": "Create -L tunnel in the UI (Find free port)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "-L tunnel running; real sshd banner through it",
+     "ok": true,
+     "evidence": "{'host': '127.0.0.1', 'port': 10000, 'open': True, 'ms': 10.2, 'banner': 'SSH-2.0-OpenSSH_9.9'}"
+    }
+   ],
+   "shot": "S25_Create__L_tunnel_in_the_UI__Find_free_port_.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S26",
+   "title": "Create SOCKS5 (-D) tunnel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SOCKS5 CONNECT through -D reaches real sshd",
+     "ok": true,
+     "evidence": "b'SSH-2.0-OpenSSH_9.9\\r\\n'"
+    }
+   ],
+   "shot": "S26_Create_SOCKS5___D__tunnel.png",
+   "seconds": 2.0
+  },
+  {
+   "id": "S27",
+   "title": "Tunnel Doctor on real hardened sshd (AllowTcpForwarding no)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "no open tab: shows the server's answer and says the server side was not checked",
+     "ok": true,
+     "evidence": "\ud83e\ude7a DVSynq Insight \u2014 Tunnel Doctor\n\u2715\n\n\u2716 Problems found \u2014 Checked on this PC only. Open 'real2223-hardened' to check the server side. (2026-12-24 21:40:42)\n\nWhat the server answered\nSSH server refuses port forwarding (AllowTcpForwarding / PermitOpen) - run Diagnose\nCheck\tResult\tDetail\nlisten port valid\tPASS\t127.0.0.1:33000\ndestination valid\tPASS\t127.0.0.1:2223\nssh port reachable\tPASS\t127.0.0.1:2223 1"
+    },
+    {
+     "name": "nothing signed in behind the scenes",
+     "ok": true,
+     "evidence": "\ud83e\ude7a DVSynq Insight \u2014 Tunnel Doctor\n\u2715\n\n\u2716 Problems found \u2014 Checked on this PC only. Open 'real2223-hardened' to check the server side. (2026-12-24 21:40:42)\n\nWhat the server answered\nSSH server refuses port forwarding (AllowTcpForwarding / PermitOpen) - run Diagnose\nCheck\tResult\tDetail\nlisten port valid\tPASS\t127.0.0.1:33000\ndestination valid\tPASS\t127.0.0.1:2223\nssh port reachable\tPASS\t127.0.0.1:2223 1"
+    },
+    {
+     "name": "start refused by live probe -> Tunnel Doctor opened automatically",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "root cause: AllowTcpForwarding (live probe on real sshd)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "fix offered with impact warning",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S27_Tunnel_Doctor_on_real_hardened_sshd__AllowTcpFor.png",
+   "seconds": 3.5
+  },
+  {
+   "id": "S28",
+   "title": "Tunnel Doctor: port in use -> Apply fix",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "port conflict diagnosed + fix applied after confirm",
+     "ok": true,
+     "evidence": "49313 -> 49314"
+    },
+    {
+     "name": "tunnel restarted on the free port and works",
+     "ok": true,
+     "evidence": "{'host': '127.0.0.1', 'port': 49314, 'open': True, 'ms': 11.2, 'banner': 'SSH-2.0-OpenSSH_9.9'}"
+    }
+   ],
+   "shot": "S28_Tunnel_Doctor__port_in_use____Apply_fix.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S29",
+   "title": "Tunnel manager overview",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "tunnel list shows running + failed tunnels",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S29_Tunnel_manager_overview.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S30",
+   "title": "Network tools: port scan with banners",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "port scan finds real sshd on 2222 and 2223",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "service banner captured",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S30_Network_tools__port_scan_with_banners.png",
+   "seconds": 0.2
+  },
+  {
+   "id": "S31",
+   "title": "JWT decoder",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "subject, roles and validity decoded offline",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S31_JWT_decoder.png",
+   "seconds": 0.2
+  },
+  {
+   "id": "S32",
+   "title": "SecureCRT-style Python script (dt API)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Python script opened a session and ran a real command",
+     "ok": true,
+     "evidence": "SCRIPT_RESULT opsuser Darwin\n\n--- finished ---\n"
+    }
+   ],
+   "shot": "S32_SecureCRT_style_Python_script__dt_API_.png",
+   "seconds": 1.0
+  },
+  {
+   "id": "S33",
+   "title": "Layouts: save, close all, restore",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "layout saved",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "layout restored 5 tabs",
+     "ok": true,
+     "evidence": "5"
+    }
+   ],
+   "shot": "S33_Layouts__save__close_all__restore.png",
+   "seconds": 6.4
+  },
+  {
+   "id": "S34",
+   "title": "Knowledge base search + article",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "offline knowledge base finds the tunnel guide",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S34_Knowledge_base_search___article.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S35",
+   "title": "MOP generator (txt / pdf / html / md) + Documents panel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Notepad++ txt (CRLF) with literal commands",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "native PDF valid",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "html + md also written",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the MOP is also filed in the local RAG folder (kb/MOP)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S35_MOP_generator__txt___pdf___html___md____Document.png",
+   "seconds": 0.3
+  },
+  {
+   "id": "S36",
+   "title": "A new MOP is searchable in Memory (automatic RAG folder)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Memory finds the new MOP at once, no upload needed",
+     "ok": true,
+     "evidence": "[{'doc': 'user:MOP/Recover shop-files quota.md', 'title': 'Recover shop-files quota', 'heading': 'Recover shop-files quota', 'source': 'user', 'ocr': False, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 50.73, 'excerpt': '# Recover shop-files quota\\n\\n| Field | Value |\\n|---|---|\\n| MOP ID | MOP-20261224-2140 |\\n| Date | 2026-12-24 21:40 |\\n| Author | DVSynq Agents |\\n| Environment | ALPHA "
+    }
+   ],
+   "shot": "S36_A_new_MOP_is_searchable_in_Memory__automatic_RAG.png",
+   "seconds": 0.1
+  },
+  {
+   "id": "S37",
+   "title": "AI chat attachments: image, log, PDF, XLSX, ZIP, terminal capture",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "6 attachments pending (5 files + terminal capture)",
+     "ok": true,
+     "evidence": "6"
+    },
+    {
+     "name": "uploaded + classified",
+     "ok": true,
+     "evidence": "['archive', 'image', 'office', 'pdf', 'text', 'text']"
+    },
+    {
+     "name": "XLSX text extracted locally",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "PDF text extracted locally",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S37_AI_chat_attachments__image__log__PDF__XLSX__ZIP_.png",
+   "seconds": 4.3
+  },
+  {
+   "id": "S38",
+   "title": "Command palette (\u21e7\u2318P)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "typed text went to the palette, not the shell",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "palette switched the theme",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S38_Command_palette____P_.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S39",
+   "title": "Settings: theme swatches (app + terminal colours)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "theme swatch applies live",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "terminal follows with white scheme",
+     "ok": true,
+     "evidence": "#ffffff"
+    }
+   ],
+   "shot": "S39_Settings__theme_swatches__app___terminal_colours.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S40",
+   "title": "Settings: AI providers + OpenRouter sign-in",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "16 AI providers listed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Sign in with OpenRouter button present",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S40_Settings__AI_providers___OpenRouter_sign_in.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S41",
+   "title": "Duplicate tab + reconnect",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "duplicate tab opened + connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "reconnect works",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S41_Duplicate_tab___reconnect.png",
+   "seconds": 5.3
+  },
+  {
+   "id": "S42",
+   "title": "Export sessions as OpenSSH config",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ssh_config export",
+     "ok": true,
+     "evidence": "# exported by DVSynq\nHost E2E-ALPHA-real2222\n    HostName 127.0.0.1\n    Port 2222\n    User opsuser\n\nHost E2E-CHARLIE-real2223-hardened\n    HostName 127.0.0.1\n    Port 2223\n    User opsuser\n\nHost ssh_c"
+    }
+   ],
+   "shot": "S42_evidence.png",
+   "seconds": 0.0
+  },
+  {
+   "id": "S43",
+   "title": "Session context menu: delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "session deleted via context menu",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S43_Session_context_menu__delete.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S44",
+   "title": "Hot-button toolbar above the terminals",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "hot-button toolbar above the terminals (>= 25 buttons)",
+     "ok": true,
+     "evidence": "['hb-new', 'hb-dup', 'hb-recon', 'hb-close', 'hb-findprev', 'hb-findnext', 'hb-findall', 'hb-mark', 'hb-unmark', 'hb-bm', 'hb-bmprev', 'hb-bmnext', 'hb-bmlist', 'hb-filter', 'hb-compare', 'hb-text', 'hb-regex', 'hb-net', 'hb-jwt', 'hb-save', 'hb-copy', 'hb-clear', 'hb-fminus', 'hb-fplus', 'hb-multi', 'hb-explain', 'hb-aifind', 'hb-aidiag', 'hb-more']"
+    },
+    {
+     "name": "toolbar sits directly above the terminal area",
+     "ok": true,
+     "evidence": "(228.25, 228.25)"
+    },
+    {
+     "name": "every hot button has a tooltip",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S44_Hot_button_toolbar_above_the_terminals.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S45",
+   "title": "Find in all tabs -> Search results panel (Notepad++ style)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u21e7\u2318H focuses Find in all tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Find all searches every tab (results grouped by tab)",
+     "ok": true,
+     "evidence": "{'t': 4, 'g': ['e2e-ui-session']}"
+    },
+    {
+     "name": "Search results panel opens docked at the bottom",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "clicking a result jumps to the tab and selects the match",
+     "ok": true,
+     "evidence": "('tb421182f', 'ERROR')"
+    },
+    {
+     "name": "F4 moves to the next result",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "previous searches kept (collapsible history)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S45_Find_in_all_tabs____Search_results_panel__Notepa.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "S46",
+   "title": "Mark all + bookmarks (\u2318F2 / F2)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Mark all highlights matches",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "bookmark added on a line",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "next-bookmark scrolls to it",
+     "ok": true,
+     "evidence": "(0, 8)"
+    },
+    {
+     "name": "bookmarks listed in the results panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Clear marks",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S46_Mark_all___bookmarks___F2___F2_.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S47",
+   "title": "Filter lines (grep the output, invert, context)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "results use the full width of the dialog",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Filter lines keeps only matching lines",
+     "ok": true,
+     "evidence": "    6: opsuser@mac:~$ printf 'NAME READY STATUS\\nshop-web-7d9f8b6c5d-x2k4q 0/1 CrashLoopBackOff\\nTS 1765862590 ERROR refused 10.20.30.40:8443\\nHB_%s\\n' DONE\n    8: shop-web-7d9f8b6c5d-x2k4q 0/1 CrashLoopBackOff\n    9: TS 1765862590 ERROR refused 10.20.30.40:8443"
+    },
+    {
+     "name": "invert (grep -v) works",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "context lines (\u00b1N)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S47_Filter_lines__grep_the_output__invert__context_.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S48",
+   "title": "Compare two tabs side by side",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "compare two tabs shows added/removed lines",
+     "ok": true,
+     "evidence": "+3 added \u00b7 \u22128 removed \u00b7 3 changed \u00b7 11 vs 6 lines"
+    },
+    {
+     "name": "side-by-side diff rows coloured",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "unified diff available",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S48_Compare_two_tabs_side_by_side.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S49",
+   "title": "Text workbench (Notepad++ TextFX-style tools)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "extract pod names",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "extract IPs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "epoch -> date",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "error/warning lines",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "JSON pretty",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "JSON -> YAML",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Base64 round-trip (chained)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "regex replace with groups",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SHA-256",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S49_Text_workbench__Notepad___TextFX_style_tools_.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S50",
+   "title": "Regex tester + save / copy output",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "regex tester highlights matches + groups",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "grep command generated",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save output downloads the tab text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Copy output to clipboard",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u22ef menu lists more tools",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S50_Regex_tester___save___copy_output.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S51",
+   "title": "Workspace: resize docks with splitters",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "left dock resized by dragging the splitter",
+     "ok": true,
+     "evidence": "280 -> 438"
+    },
+    {
+     "name": "dock width applied on screen",
+     "ok": true,
+     "evidence": "438"
+    },
+    {
+     "name": "double-click splitter restores default size",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "terminal re-fitted after resize",
+     "ok": true,
+     "evidence": "153"
+    }
+   ],
+   "shot": "S51_Workspace__resize_docks_with_splitters.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S52",
+   "title": "Workspace: drag panels to dock bottom / onto another group",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "drop-zone overlay shows 'Dock bottom'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Snippets dragged into the bottom dock",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "bottom dock visible with Snippets tree",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Tools dropped onto right group as a tab",
+     "ok": true,
+     "evidence": "[\"agent\",\"tools\"]"
+    }
+   ],
+   "shot": "S52_Workspace__drag_panels_to_dock_bottom___onto_ano.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S53",
+   "title": "Workspace: split a dock into resizable panes",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "left dock split into 2 panes",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "pane splitter resizes the stacked panes",
+     "ok": true,
+     "evidence": "415 -> 263"
+    },
+    {
+     "name": "panel \u22ee menu offers dock/float/split/close/reset",
+     "ok": true,
+     "evidence": "[True, True, True, True]"
+    }
+   ],
+   "shot": "S53_Workspace__split_a_dock_into_resizable_panes.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S54",
+   "title": "Workspace: float a panel as a movable, resizable window",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SFTP floats as its own window",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "window moved by dragging its title bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "window resized from its corner",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "floating SFTP still lists remote files",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S54_Workspace__float_a_panel_as_a_movable__resizable.png",
+   "seconds": 2.0
+  },
+  {
+   "id": "S55",
+   "title": "Workspace: layout persists across restart + View menu",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "layout saved to ui_layout.json",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "custom layout restored after restart",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "floating window restored",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "View menu lists panels, docks, focus and Reset view",
+     "ok": true,
+     "evidence": "[True, True, True, True]"
+    }
+   ],
+   "shot": "S55_Workspace__layout_persists_across_restart___View.png",
+   "seconds": 3.6
+  },
+  {
+   "id": "S56",
+   "title": "Workspace: focus mode + Reset view (\u21e7\u23180)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "focus mode hides all docks",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u21e7\u23180 resets to the default layout",
+     "ok": true,
+     "evidence": "{\"v\": 2, \"docks\": {\"left\": {\"size\": 280, \"hidden\": false, \"groups\": [{\"id\": \"g1\", \"panels\": [\"sessions\", \"tunnels\", \"snippets\", \"tools\"], \"active\": \"sessions\", \"w\": 1}]}, \"right\": {\"size\": 440, \"hidde"
+    },
+    {
+     "name": "saved layout file removed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "default panels usable again",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S56_Workspace__focus_mode___Reset_view____0_.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S57",
+   "title": "Theme gallery: dvsynq",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dvsynq applied",
+     "ok": true,
+     "evidence": "theme-dvsynq"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #07090D",
+     "ok": true,
+     "evidence": "rgb(7, 9, 13) vs #07090D"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgba(0, 0, 0, 0)|#00E5FF"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S57_Theme_gallery__dvsynq.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S58",
+   "title": "Theme gallery: windows-light",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "windows-light applied",
+     "ok": true,
+     "evidence": "theme-windows-light is-light"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #ffffff",
+     "ok": true,
+     "evidence": "rgb(255, 255, 255) vs #ffffff"
+    },
+    {
+     "name": "white/light CLI background (#ffffff)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(255, 255, 255)|Highlight"
+    },
+    {
+     "name": "uses Windows system colours (Canvas, Highlight, CanvasText)",
+     "ok": true,
+     "evidence": "['Canvas', 'Highlight', 'CanvasText']"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S58_Theme_gallery__windows_light.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S59",
+   "title": "Theme gallery: system",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "system applied",
+     "ok": true,
+     "evidence": "theme-windows-light is-light"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #ffffff",
+     "ok": true,
+     "evidence": "rgb(255, 255, 255) vs #ffffff"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S59_Theme_gallery__system.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S60",
+   "title": "Theme gallery: windows-dark",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "windows-dark applied",
+     "ok": true,
+     "evidence": "theme-windows-dark"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #0c0c0c",
+     "ok": true,
+     "evidence": "rgb(12, 12, 12) vs #0c0c0c"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(43, 43, 43)|#4cc2ff"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S60_Theme_gallery__windows_dark.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S61",
+   "title": "Theme gallery: light",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "light applied",
+     "ok": true,
+     "evidence": "theme-light is-light"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #fafafa",
+     "ok": true,
+     "evidence": "rgb(250, 250, 250) vs #fafafa"
+    },
+    {
+     "name": "white/light CLI background (#fafafa)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(255, 255, 255)|#0969da"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S61_Theme_gallery__light.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S62",
+   "title": "Theme gallery: midnight",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "midnight applied",
+     "ok": true,
+     "evidence": "theme-midnight"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #0b0e14",
+     "ok": true,
+     "evidence": "rgb(11, 14, 20) vs #0b0e14"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(22, 27, 34)|#2f81f7"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S62_Theme_gallery__midnight.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S63",
+   "title": "Theme gallery: solarized-light",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "solarized-light applied",
+     "ok": true,
+     "evidence": "theme-solarized-light is-light"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #fdf6e3",
+     "ok": true,
+     "evidence": "rgb(253, 246, 227) vs #fdf6e3"
+    },
+    {
+     "name": "white/light CLI background (#fdf6e3)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(253, 246, 227)|#268bd2"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S63_Theme_gallery__solarized_light.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S64",
+   "title": "Theme gallery: solarized-dark",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "solarized-dark applied",
+     "ok": true,
+     "evidence": "theme-solarized-dark"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #002b36",
+     "ok": true,
+     "evidence": "rgb(0, 43, 54) vs #002b36"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(0, 43, 54)|#268bd2"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S64_Theme_gallery__solarized_dark.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S65",
+   "title": "Theme gallery: dracula",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dracula applied",
+     "ok": true,
+     "evidence": "theme-dracula"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #282a36",
+     "ok": true,
+     "evidence": "rgb(40, 42, 54) vs #282a36"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(40, 42, 54)|#bd93f9"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S65_Theme_gallery__dracula.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S66",
+   "title": "Theme gallery: nord",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "nord applied",
+     "ok": true,
+     "evidence": "theme-nord"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #2e3440",
+     "ok": true,
+     "evidence": "rgb(46, 52, 64) vs #2e3440"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(46, 52, 64)|#88c0d0"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S66_Theme_gallery__nord.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S67",
+   "title": "Theme gallery: high-contrast",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "high-contrast applied",
+     "ok": true,
+     "evidence": "theme-high-contrast"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #000000",
+     "ok": true,
+     "evidence": "rgb(0, 0, 0) vs #000000"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(0, 0, 0)|#1aebff"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S67_Theme_gallery__high_contrast.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S68",
+   "title": "Theme gallery: matrix",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "matrix applied",
+     "ok": true,
+     "evidence": "theme-matrix"
+    },
+    {
+     "name": "terminal (CLI) really renders the scheme background #000800",
+     "ok": true,
+     "evidence": "rgb(0, 8, 0) vs #000800"
+    },
+    {
+     "name": "distinct look (toolbar colour + accent differ from every other theme)",
+     "ok": true,
+     "evidence": "rgb(5, 18, 5)|#22c55e"
+    },
+    {
+     "name": "coloured CLI output visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S68_Theme_gallery__matrix.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S69",
+   "title": "System theme follows Light/dark mode live (white CLI in light mode)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "System theme + Dark mode -> Dark (dark CLI)",
+     "ok": true,
+     "evidence": "['theme-windows-dark', '#0c0c0c']"
+    },
+    {
+     "name": "System theme + Light mode -> Light (white CLI)",
+     "ok": true,
+     "evidence": "['theme-windows-light is-light', '#ffffff']"
+    }
+   ],
+   "shot": "S69_System_theme_follows_Light_dark_mode_live__white.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S70",
+   "title": "High Contrast mode: app follows the system colours",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "High Contrast (forced colours) overrides the app theme with system colours",
+     "ok": true,
+     "evidence": "Canvas"
+    },
+    {
+     "name": "the CLI switches to a high-contrast scheme too",
+     "ok": true,
+     "evidence": "#ffffff"
+    }
+   ],
+   "shot": "S70_High_Contrast_mode__app_follows_the_system_colou.png",
+   "seconds": 1.0
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 70,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:41:51",
+ "platform": "darwin"
+}
