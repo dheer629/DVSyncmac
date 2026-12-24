@@ -1,0 +1,543 @@
+{
+ "title": "DVSynq 1.1.41: SuperPuTTY / PuTTY import + tunnelling on a real SSH server",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Import SuperPuTTY Sessions.XML + PuTTY .reg together (Tools -> Import)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Sessions.XML imported (3 SuperPuTTY sessions)",
+     "ok": true,
+     "evidence": "Sessions.XML: found 3, added 3, skipped 0 duplicate(s), 3 tunnel(s)\nputty_sessions.reg: found 4, added 4, skipped 0 duplicate(s), linked 1 SuperPuTTY session(s) to their PuTTY session, 7 tunnel(s)"
+    },
+    {
+     "name": "putty_sessions.reg (UTF-16 reg export) imported, Default Settings skipped",
+     "ok": true,
+     "evidence": "Sessions.XML: found 3, added 3, skipped 0 duplicate(s), 3 tunnel(s)\nputty_sessions.reg: found 4, added 4, skipped 0 duplicate(s), linked 1 SuperPuTTY session(s) to their PuTTY session, 7 tunnel(s)"
+    },
+    {
+     "name": "SuperPuTTY session linked to its PuTTY session (file order XML -> REG)",
+     "ok": true,
+     "evidence": "Sessions.XML: found 3, added 3, skipped 0 duplicate(s), 3 tunnel(s)\nputty_sessions.reg: found 4, added 4, skipped 0 duplicate(s), linked 1 SuperPuTTY session(s) to their PuTTY session, 7 tunnel(s)"
+    },
+    {
+     "name": "serial session shown as COM3 @ 9600",
+     "ok": true,
+     "evidence": "['PROD/ALPHA\\talpha-via-putty\\tssh://127.0.0.1:2222\\topsuser\\tALPHA k8s1 bastion\\t-L 127.0.0.1:49478 \u2192 127.0.0.1:49474\\n-D 127.0.0.1:49479\\n-R 49480 \u2192 127.0.0.1:49474', 'PROD/BRAVO\\tbravo-extraargs\\tssh://127.0.0.1:2222\\topsuser\\t\\t-L 127.0.0.1:49482 \u2192 127.0.0.1:49474\\n-D 127.0.0.1:49483\\n-R 49484 \u2192 127.0.0.1:49474', 'PROD/DELTA\\tdelta-telnet\\ttelnet://10.3.3.3:23\\t\\t\\t-', 'PuTTY\\tALPHA k8s1 basti"
+    },
+    {
+     "name": "results table lists every session with its tunnels",
+     "ok": true,
+     "evidence": "['PROD/ALPHA\\talpha-via-putty\\tssh://127.0.0.1:2222\\topsuser\\tALPHA k8s1 bastion\\t-L 127.0.0.1:49478 \u2192 127.0.0.1:49474\\n-D 127.0.0.1:49479\\n-R 49480 \u2192 127.0.0.1:49474', 'PROD/BRAVO\\tbravo-extraargs\\tssh://127.0.0.1:2222\\topsuser\\t\\t-L 127.0.0.1:49482 \u2192 127.0.0.1:49474\\n-D 127.0.0.1:49483\\n-R 49484 \u2192 127.0.0.1:49474', 'PROD/DELTA\\tdelta-telnet\\ttelnet://10.3.3.3:23\\t\\t\\t-', 'PuTTY\\tALPHA k8s1 basti"
+    }
+   ],
+   "shot": "S01_Import_SuperPuTTY_Sessions_XML___PuTTY__reg_toge.png",
+   "seconds": 2.3
+  },
+  {
+   "id": "S02",
+   "title": "Imported fields mapped correctly (folders, ports, forwards, keepalive, proxy, serial)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "PuTTY: name URL-decoded, user@host split, port, folder",
+     "ok": true,
+     "evidence": "{'id': '41290b7b5a13', 'name': 'ALPHA k8s1 bastion', 'folder': 'PuTTY', 'protocol': 'ssh', 'host': '127.0.0.1', 'port': 2222, 'username': 'opsuser', 'auth': 'auto', 'key_file': '', 'save_password': False, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0', 'agent_forward': False, 'auto_re"
+    },
+    {
+     "name": "PuTTY PortForwardings -> L, D (4D), R tunnels",
+     "ok": true,
+     "evidence": "[{'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49478, 'dest_host': '127.0.0.1', 'dest_port': 49474}, {'type': 'D', 'listen_host': '127.0.0.1', 'listen_port': 49479}, {'type': 'R', 'listen_host': '', 'listen_port': 49480, 'dest_host': '127.0.0.1', 'dest_port': 49474}]"
+    },
+    {
+     "name": "PuTTY keepalive (PingIntervalSecs) and terminal type",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "PuTTY SSH proxy (ProxyMethod 6) -> DVSynq jump host",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "PuTTY serial session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY folder tree kept (PROD/ALPHA)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY PuttySession inherits the PuTTY tunnels + keepalive",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY ExtraArgs -L / -D / -R / -A parsed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY telnet session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "session tree starts with every folder collapsed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "session tree shows PROD/ALPHA|BRAVO|DELTA and PuTTY folders",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Imported_fields_mapped_correctly__folders__ports.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S03",
+   "title": "Session editor shows the imported tunnels",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "PuTTY-style Tunnels page lists the inherited forwards",
+     "ok": true,
+     "evidence": "L49478\u2003127.0.0.1:49474\nD49479\nR49480\u2003127.0.0.1:49474"
+    },
+    {
+     "name": "settings window has the PuTTY categories",
+     "ok": true,
+     "evidence": "Session\nLogging\nTerminal\nKeyboard\nBell\nFeatures\nWindow\nAppearance\nBehaviour\nTranslation\nSelection\nColours\nConnection\nData\nProxy\nSSH\nKex & Cipher\nHost keys\nAuth\nX11\nTunnels\nSerial\nTelnet / Raw\nLocal shell\nAutomation"
+    }
+   ],
+   "shot": "S03_Session_editor_shows_the_imported_tunnels.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S04",
+   "title": "PuTTY session: -L, -D (SOCKS5), -R tunnels carry real traffic",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "password asked in the terminal for the imported PuTTY session; connected to real sshd",
+     "ok": true,
+     "evidence": "opsuser@127.0.0.1's password:"
+    },
+    {
+     "name": "PuTTY: 3 tunnels started with the tab",
+     "ok": true,
+     "evidence": "[{'id': 'd4c45429', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49478, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'running': True, 'error': '', 'connections': 0, 'owner': 'tbe8e36c2', 'session': '', 'name': ''}, {'id': 'abd225c8', 'type': 'D', 'listen_host': '127.0.0.1', 'listen_port': 49479, 'dest_host': '127.0.0.1', 'dest_port': 0, 'running': True, 'error': '', 'connections': 0, '"
+    },
+    {
+     "name": "PuTTY: -L 49478 -> web server through SSH",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:45:50 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/L"
+    },
+    {
+     "name": "PuTTY: -D 49479 SOCKS5 CONNECT -> web server",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:45:50 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/D"
+    },
+    {
+     "name": "PuTTY: -R 49480 on the SSH server -> back to this PC",
+     "ok": true,
+     "evidence": "TUNNEL_OK_193c1258 path=/R"
+    },
+    {
+     "name": "PuTTY: live connection counters (each tunnel used once)",
+     "ok": true,
+     "evidence": "([1, 1, 1], 'NSIDE TABS\\n ALPHA k8s1 bastion: -L 127.0.0.1:49478 \u2192 127.0.0.1:49474 \u00b7 1 conn\\n ALPHA k8s1 bastion: SOCKS5 -D 127.0.0.1:49479 \u00b7 1 conn\\n ALPHA k8s1 bastion: -R localhost:49480 \u2192 127.0.0.1:49474 \u00b7 1 conn')"
+    },
+    {
+     "name": "PuTTY: Tunnels panel lists them under 'Running inside tabs'",
+     "ok": true,
+     "evidence": "RUNNING INSIDE TABS\n ALPHA k8s1 bastion: -L 127.0.0.1:49478 \u2192 127.0.0.1:49474 \u00b7 1 conn\n ALPHA k8s1 bastion: SOCKS5 -D 127.0.0.1:49479 \u00b7 1 conn\n ALPHA k8s1 bastion: -R localhost:49480 \u2192 127.0.0.1:49474 \u00b7 1 conn"
+    },
+    {
+     "name": "PuTTY: status bar shows 3 tunnel(s)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_PuTTY_session___L___D__SOCKS5____R_tunnels_carry.png",
+   "seconds": 3.9
+  },
+  {
+   "id": "S05",
+   "title": "Change Settings on an open tab: add and remove a forward live",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Tunnels page marks the forwards running on this connection",
+     "ok": true,
+     "evidence": "L49478\u2003127.0.0.1:49474 \u2714 running\nD49479 \u2714 running\nR49480\u2003127.0.0.1:49474 \u2714 running"
+    },
+    {
+     "name": "Check tunnels: L forwards verified through the server, D and R listed",
+     "ok": true,
+     "evidence": "Tunnel check \u2013 ALPHA k8s1 bastion\n\u2715\n\nEverything this session needs and forwards is working.\n\nItem\tDestination\tResult\n\u2714\tL 127.0.0.1:49478\t127.0.0.1:49474\ttest channel to 127.0.0.1:49474 opened (1 conn)\n\u2714\tD 127.0.0.1:49479\tSOCKS (any destination)\tSOCKS listener running - each connection is opened through the server on demand (1 conn)\n\u2714\tR :49480\t127.0.0.1:49474\tthe server is listening and forwarding "
+    },
+    {
+     "name": "Apply started L49503 on the open connection (real traffic)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the change was saved to the session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Remove + Apply stopped it again",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_Change_Settings_on_an_open_tab__add_and_remove_a.png",
+   "seconds": 3.1
+  },
+  {
+   "id": "S06",
+   "title": "SuperPuTTY session using a PuTTY saved session: same tunnels work",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "closing the tab stops its tunnels (port freed)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY session connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): 3 tunnels started with the tab",
+     "ok": true,
+     "evidence": "[{'id': 'cfdd284f', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49478, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'running': True, 'error': '', 'connections': 0, 'owner': 'tfcffacd3', 'session': '', 'name': ''}, {'id': 'db7e1b5a', 'type': 'D', 'listen_host': '127.0.0.1', 'listen_port': 49479, 'dest_host': '127.0.0.1', 'dest_port': 0, 'running': True, 'error': '', 'connections': 0, '"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): -L 49478 -> web server through SSH",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:45:59 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/L"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): -D 49479 SOCKS5 CONNECT -> web server",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:45:59 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/D"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): -R 49480 on the SSH server -> back to this PC",
+     "ok": true,
+     "evidence": "TUNNEL_OK_193c1258 path=/R"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): live connection counters (each tunnel used once)",
+     "ok": true,
+     "evidence": "([1, 1, 1], 'RUNNING INSIDE TABS\\n alpha-via-putty: -L 127.0.0.1:49478 \u2192 127.0.0.1:49474 \u00b7 1 conn\\n alpha-via-putty: SOCKS5 -D 127.0.0.1:49479 \u00b7 1 conn\\n alpha-via-putty: -R localhost:49480 \u2192 127.0.0.1:49474 \u00b7 1 conn')"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): Tunnels panel lists them under 'Running inside tabs'",
+     "ok": true,
+     "evidence": "RUNNING INSIDE TABS\n alpha-via-putty: -L 127.0.0.1:49478 \u2192 127.0.0.1:49474 \u00b7 1 conn\n alpha-via-putty: SOCKS5 -D 127.0.0.1:49479 \u00b7 1 conn\n alpha-via-putty: -R localhost:49480 \u2192 127.0.0.1:49474 \u00b7 1 conn"
+    },
+    {
+     "name": "SuperPuTTY (via PuTTY session): status bar shows 3 tunnel(s)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_SuperPuTTY_session_using_a_PuTTY_saved_session__.png",
+   "seconds": 6.5
+  },
+  {
+   "id": "S07",
+   "title": "SuperPuTTY ExtraArgs (-L -D -R) tunnels carry real traffic",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SuperPuTTY ExtraArgs session connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ExtraArgs: 3 tunnels started with the tab",
+     "ok": true,
+     "evidence": "[{'id': 'b6e299d6', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49482, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'running': True, 'error': '', 'connections': 0, 'owner': 'tef529684', 'session': '', 'name': ''}, {'id': 'd9ef106d', 'type': 'D', 'listen_host': '127.0.0.1', 'listen_port': 49483, 'dest_host': '127.0.0.1', 'dest_port': 0, 'running': True, 'error': '', 'connections': 0, '"
+    },
+    {
+     "name": "ExtraArgs: -L 49482 -> web server through SSH",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:46:03 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/L"
+    },
+    {
+     "name": "ExtraArgs: -D 49483 SOCKS5 CONNECT -> web server",
+     "ok": true,
+     "evidence": " Thu, 24 Dec 2026 21:46:03 GMT\r\nContent-Length: 26\r\n\r\nTUNNEL_OK_193c1258 path=/D"
+    },
+    {
+     "name": "ExtraArgs: -R 49484 on the SSH server -> back to this PC",
+     "ok": true,
+     "evidence": "TUNNEL_OK_193c1258 path=/R"
+    },
+    {
+     "name": "ExtraArgs: live connection counters (each tunnel used once)",
+     "ok": true,
+     "evidence": "([1, 1, 1], 'RUNNING INSIDE TABS\\n bravo-extraargs: -L 127.0.0.1:49482 \u2192 127.0.0.1:49474 \u00b7 1 conn\\n bravo-extraargs: SOCKS5 -D 127.0.0.1:49483 \u00b7 1 conn\\n bravo-extraargs: -R localhost:49484 \u2192 127.0.0.1:49474 \u00b7 1 conn')"
+    },
+    {
+     "name": "ExtraArgs: Tunnels panel lists them under 'Running inside tabs'",
+     "ok": true,
+     "evidence": "RUNNING INSIDE TABS\n bravo-extraargs: -L 127.0.0.1:49482 \u2192 127.0.0.1:49474 \u00b7 1 conn\n bravo-extraargs: SOCKS5 -D 127.0.0.1:49483 \u00b7 1 conn\n bravo-extraargs: -R localhost:49484 \u2192 127.0.0.1:49474 \u00b7 1 conn"
+    },
+    {
+     "name": "ExtraArgs: status bar shows 3 tunnel(s)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_SuperPuTTY_ExtraArgs___L__D__R__tunnels_carry_re.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S08",
+   "title": "PuTTY session on hardened sshd: refused forward reported + Tunnel Doctor",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "hardened sshd session connects (shell works)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "forward refused by AllowTcpForwarding no is reported as a notification when used, not silent",
+     "ok": true,
+     "evidence": "CHARLIE hardened: forward L 127.0.0.1:49481 -> 127.0.0.1:49474: the SSH server refuses port forwarding (AllowTcpForwarding / PermitOpen)"
+    },
+    {
+     "name": "nothing is written into the shell session",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the tunnel shows the refusal as its error",
+     "ok": true,
+     "evidence": "[{'id': '757771ad', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49481, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'running': True, 'error': 'the SSH server refuses port forwarding (AllowTcpForwarding / PermitOpen)', 'connections': 1, 'owner': 't0f2df574', 'session': '', 'name': ''}]"
+    },
+    {
+     "name": "Tunnel Doctor opens and names AllowTcpForwarding as root cause",
+     "ok": true,
+     "evidence": "\ud83e\ude7a DVSynq Insight \u2014 Tunnel Doctor\n\u2715\n\n\u2716 Problems found \u2014 sshd on the server has AllowTcpForwarding=no (detected by live probe - sshd config not readable as this user); local forwarding is blocked by the server. (2026-12-24 21:46:11)\n\nWhat the server answered\n[Errno 48] Address already in use\nCheck\tResult\tDetail\nlisten port valid\tPASS\t127.0.0.1:49481\ndestination valid\tPASS\t127.0.0.1:49474\nssh login\tP"
+    },
+    {
+     "name": "Doctor offers a fix with an impact warning",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_PuTTY_session_on_hardened_sshd__refused_forward_.png",
+   "seconds": 6.5
+  },
+  {
+   "id": "S09",
+   "title": "Saved tunnel (Tunnels panel) using an imported PuTTY session",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "password saved at first connect is reused (no prompt)",
+     "ok": true,
+     "evidence": "{'name': 'web-via-imported-putty', 'session': '41290b7b5a13', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49543, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'autostart': False, 'id': '1e2c45c0', 'running': True, 'error': '', 'connections': 0, 'owner': ''}"
+    },
+    {
+     "name": "saved tunnel on an imported session (own SSH connection) works",
+     "ok": true,
+     "evidence": "{'name': 'web-via-imported-putty', 'session': '41290b7b5a13', 'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49543, 'dest_host': '127.0.0.1', 'dest_port': 49474, 'autostart': False, 'id': '1e2c45c0', 'running': True, 'error': '', 'connections': 0, 'owner': ''}"
+    }
+   ],
+   "shot": "S09_Saved_tunnel__Tunnels_panel__using_an_imported_P.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "S10",
+   "title": "Export to OpenSSH config and re-import (round trip)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "OpenSSH export contains LocalForward / DynamicForward / RemoteForward",
+     "ok": true,
+     "evidence": "# exported by DVSynq\nHost PROD-ALPHA-alpha-via-putty\n    HostName 127.0.0.1\n    Port 2222\n    User opsuser\n    LocalForward 127.0.0.1:49478 127.0.0.1:49474\n    DynamicForward 127.0.0.1:49479\n    RemoteForward :49480 127.0.0.1:49474\n\nHost PROD-BRAVO-bravo-extraargs\n    HostName 127.0.0.1\n    Port 2222\n    User opsuser\n    ForwardAgent yes\n    LocalForward 127.0.0.1:49482 127.0.0.1:49474\n    Dynamic"
+    },
+    {
+     "name": "re-import of exported config keeps the 3 forwards",
+     "ok": true,
+     "evidence": "{'name': 'PROD-BRAVO-bravo-extraargs', 'host': '127.0.0.1', 'port': 2222, 'username': 'opsuser', 'protocol': 'ssh', 'folder': 'ssh_config', 'agent_forward': True, 'tunnels': [{'type': 'L', 'listen_host': '127.0.0.1', 'listen_port': 49482, 'dest_host': '127.0.0.1', 'dest_port': 49474}, {'type': 'D', 'listen_host': '127.0.0.1', 'listen_port': 49483}, {'type': 'R', 'listen_host': '127.0.0.1', 'listen"
+    }
+   ],
+   "shot": "S10_evidence.png",
+   "seconds": 0.0
+  },
+  {
+   "id": "S11",
+   "title": "PuTTY .ppk keys and an EC2 .pem on a key-only server (EC2 style)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "PuTTY sessions with .ppk keys imported",
+     "ok": true,
+     "evidence": "ec2_sessions.reg: found 3, added 3, skipped 0 duplicate(s), 0 tunnel(s)"
+    },
+    {
+     "name": "PublicKeyFile -> key file, user ec2-user, port 2225",
+     "ok": true,
+     "evidence": "{'id': 'ba51c3d05416', 'name': 'EC2 web ed25519', 'folder': 'PuTTY', 'protocol': 'ssh', 'host': '127.0.0.1', 'port': 2225, 'username': 'ec2-user', 'auth': 'auto', 'key_file': '/etc/ssh/e2e/client/ec2-ed25519.ppk', 'save_password': False, 'jump_session': '', 'jump': {}, 'proxy': {}, 'putty_rev': 0, 'connect_first': '', 'putty_session': '', 'identity': '', 'x11': False, 'x11_display': 'localhost:0',"
+    },
+    {
+     "name": "Ed25519 .ppk (v3): connected to the key-only server without any password",
+     "ok": true,
+     "evidence": "\nThe default interactive shell is now zsh.\nTo update your account to use zsh, please run `chsh -s /bin/zsh`.\nFor more details, please visit https://support.apple.com/kb/HT208050.\nsjc20-cw753-e427491f-abcd-4fd2-a13d-8c0ee8faf1ae-FA95DD16C8D4:~ ec2-user$ "
+    },
+    {
+     "name": "logged in as ec2-user",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "RSA .ppk (v2, older PuTTYgen): connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "passphrase-protected .ppk: terminal asks 'Passphrase for the private key'",
+     "ok": true,
+     "evidence": "Passphrase for the private key:"
+    },
+    {
+     "name": "correct passphrase: connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Import key\u2026 copies the .pem into DVSynq and fills the path; method switches to key",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "session with the imported .pem: connected as ec2-user",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "key-only server and no key: clear advice instead of a pointless password prompt",
+     "ok": true,
+     "evidence": "\n[DVSynq] connection failed: authentication failed: Bad authentication type; allowed types: ['publickey'] - this server accepts only keys (like a cloud VM). Set Private key file in the session's Authentication settings: the key pair's .pem, a PuTTY .ppk or an OpenSSH key (Import key\u2026 copies it in)."
+    }
+   ],
+   "shot": "S11_PuTTY__ppk_keys_and_an_EC2__pem_on_a_key_only_se.png",
+   "seconds": 11.0
+  },
+  {
+   "id": "S12",
+   "title": "Tunnel overview after all imports",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "overview: saved + per-tab tunnels visible",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Tunnel_overview_after_all_imports.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S13",
+   "title": "PuTTY key: import a .ppk in the session editor",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Import key\u2026 reads a PuTTYgen v3 key: type, protection and fingerprint shown",
+     "ok": true,
+     "evidence": "PuTTY .ppk v3 \u00b7 ssh-ed25519 \u00b7 passphrase protected \u00b7 SHA256:qh2R72308RNWntiq4okBetgo8GWXHSPYq/pq8auBc7Q"
+    },
+    {
+     "name": "the key is copied into the data folder, readable only by this user",
+     "ok": true,
+     "evidence": "/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tun_a3y_1n5m/keys/ed25519-v3-enc.ppk"
+    },
+    {
+     "name": "session saved with the key",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_PuTTY_key__import_a__ppk_in_the_session_editor.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S14",
+   "title": "PuTTY key: connect with the passphrase on real OpenSSH",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "asks for the passphrase in the terminal, says when it is wrong",
+     "ok": true,
+     "evidence": "Passphrase for the private key: \r\n[DVSynq] wrong passphrase for the private key\r\nPassphrase for the private key: \r\nLast login: Thu Dec 24 21:46:05 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "the passphrase is never shown",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "logged in with the .ppk key, no password",
+     "ok": true,
+     "evidence": "Passphrase for the private key: \r\n[DVSynq] wrong passphrase for the private key\r\nPassphrase for the private key: \r\nLast login: Thu Dec 24 21:46:05 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "S14_PuTTY_key__connect_with_the_passphrase_on_real_O.png",
+   "seconds": 3.2
+  },
+  {
+   "id": "S15",
+   "title": "PuTTY key: sessions from a .reg export connect with their .ppk",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "3 PuTTY sessions with key files imported",
+     "ok": true,
+     "evidence": "ppk_sessions.reg: found 3, added 3, skipped 0 duplicate(s), 0 tunnel(s)"
+    },
+    {
+     "name": "BRAVO rsa v2 ppk: opens at once with its key, nothing asked",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:46:28 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "CHARLIE ecdsa v3 ppk: opens at once with its key, nothing asked",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:46:31 2026 from 127.0.0.1\r\r\nopsuser@mac:~$ "
+    },
+    {
+     "name": "key file missing on this computer: named in the terminal, password still works",
+     "ok": true,
+     "evidence": "[\"[DVSynq] private key file not found: C:\\\\keys\\\\delta.ppk\\r\\nopsuser@127.0.0.1's password: \\r\\nLast login: Thu Dec 24 21:46:33 2026 from 127.0.0.1\\r\\r\\nopsuser@mac:~$ \", 'opsuser']"
+    }
+   ],
+   "shot": "S15_PuTTY_key__sessions_from_a__reg_export_connect_w.png",
+   "seconds": 5.8
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 15,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:46:38",
+ "platform": "darwin"
+}

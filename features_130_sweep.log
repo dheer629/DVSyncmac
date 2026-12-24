@@ -1,0 +1,31 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Two real SSH tabs with output
+     -> PASS  ✓ ALPHA-gw: real SSH tab connected with sample output; ✓ BRAVO-gw: real SSH tab connected with sample output; ✓ format bar is visible above the terminal
+[S02] Format bar: − / + / size box / Ctrl± / ⌘wheel / Reset
+     -> PASS  ✓ + twice: 14 -> 16 px on the active tab; ✓ zoom applies to every open tab (All tabs); ✓ size field shows the new size; ✓ − shrinks by 1 px; ✓ typing 20 in the size box sets 20 px; ✓ ⌘zooms in from the keyboard; ✓ ⌘− zooms out from the keyboard; ✓ ⌘mouse wheel zooms; ✓ zoomed terminal still ends above the command bar; ✓ Reset restores the session size
+[S03] Format bar: bold, italic, underline, strike, fonts, spacing, colours, Save default
+     -> PASS  ✓ B makes the terminal text bold; ✓ B button shows pressed; ✓ I renders the text in italics; ✓ U and S add underline and strikethrough; ✓ font choice applies to the other tab too; ✓ sans-serif fonts are offered for the terminal; ✓ Format ▾ opens spacing and colour options; ✓ line spacing 1.5×; ✓ tracking +2 px; ✓ colour scheme changes the terminal colours; ✓ custom background colour applied; ✓ Save default stores the formatting for future launches; ✓ after reloading the window the saved formatting is back; ✓ Reset clears emphasis on all tabs
+[S04] Page view: snapshot with reading fonts and formatting
+     -> PASS  ✓ Page view shows the terminal's real output; ✓ Page view uses a reading font (Georgia, Word-style); ✓ Page view bold; ✓ Page view zoom follows the terminal; ✓ closing Page view returns to the live terminal; ✓ Page view never wrote anything to the shell
+[S05] Brain spelling: offline suggestions, DevOps words ignored
+     -> PASS  ✓ spelling suggestions appear under the AI box; ✓ suggestions are correct (plese → please, chek → check); ✓ commands and DevOps words are not flagged; ✓ clicking a suggestion fixes that word only; ✓ dictionary catches words outside the common-typo list (deploymnet → deployment)
+[S06] Switch terminal with ⇧⌘Space
+     -> PASS  ✓ ⇧⌘Space opens the switcher and filters by name; ✓ choosing it makes BRAVO the current terminal
+[S07] Find and Replace in editable text
+     -> PASS  ✓ ⌥⌘F Replace all changes every match in the editor; ✓ the terminal's own output was not changed
+[S08] Command bar shows recipients and keeps the command when none is connected
+     -> PASS  ✓ command bar names its recipient before sending; ✓ no checked tab -> 'No target'; ✓ with no recipient the command stays in the bar; ✓ and nothing was sent to any terminal
+[S09] MultiExec needs a checked, confirmed group and stops when it changes
+     -> PASS  ✓ MultiExec will not start without a checked group; ✓ with both tabs checked and confirmed, MultiExec turns on; ✓ the stop button lists both recipients; ✓ typing is mirrored to both real terminals; ✓ changing the group turns MultiExec off
+[S10] AI commands are shown in the target terminal and run only after approval (auto and ask)
+     -> PASS  ✓ auto: the command waits for approval and has not run; ✓ auto: the approval card names the target terminal; ✓ auto: after approval it runs in the visible terminal; ✓ auto: it ran once, only in ALPHA; ✓ ask: the command waits for approval and has not run; ✓ ask: the approval card names the target terminal; ✓ ask: after approval it runs in the visible terminal; ✓ ask: it ran once, only in ALPHA
+[S11] Commands stay pinned to the connection they were sent to
+     -> PASS  ✓ reconnect gives the tab a new connection id; ✓ a command addressed to the old connection is rejected
+[S12] Safe diagnosis: local review, masking, signals and report
+     -> PASS  ✓ 'Use last 300 lines' loads the terminal output; ✓ Review locally masks the IMSI before anything is shared; ✓ local signals find the error and the crash loop; ✓ nothing was sent to the AI before approval; ✓ Save report writes a plain-text incident report
+[S13] Searchable keyboard guide
+     -> PASS  ✓ keyboard guide lists Mac shortcuts
+[S14] AI settings: provider list and browser sign-in
+     -> PASS  ✓ provider list has 16 providers; ✓ OpenRouter offers browser sign-in
+
+FEATURES 1.1.30: {'PASS': 14, 'FAIL': 0, 'SKIP': 0}  page errors: 0

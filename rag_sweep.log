@@ -1,0 +1,25 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Knowledge base panel
+     -> PASS  ✓ KB panel open with built-in guide indexed; ✓ upload takes multiple files of any type (PDF/Office/images/any Notepad++ text file); the server decides
+[S02] Upload real runbooks in 6 formats + a scanned PDF
+     -> PASS  ✓ ALPHA_k8s1_operations_runbook.pdf: indexed (6 passages), original kept; ✓ CHARLIE_ShopDB_failover_MOP.docx: indexed (1 passages), original kept; ✓ PROD_port_matrix.xlsx: indexed (1 passages), original kept; ✓ PROD_architecture_overview.pptx: indexed (2 passages), original kept; ✓ scanned_handover_notes.pdf: image-only PDF read by local OCR and indexed; ✓ delta_standby_site_notes.md: indexed (3 passages), original kept; ✓ node_housekeeping.log.txt: indexed (80 passages), original kept; ✓ document list shows types, passage counts and the OCR badge for the scanned PDF
+[S03] Golden question set: retrieval quality (hit@1 / hit@3)
+     -> PASS  ✓ 'how do I recover shop-files crashloopbackoff on alpha' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt); ✓ 'patroni shopdb failover candidate command' -> CHARLIE_ShopDB_failover_MOP.docx (rank 0, answer text in excerpt); ✓ 'which port does shop-login keycloak admin use' -> PROD_port_matrix.xlsx (rank 0, answer text in excerpt); ✓ 'WEB STORE to PROD data flow order sync ingest' -> PROD_architecture_overview.pptx (rank 0, answer text in excerpt); ✓ 'certificate expiry renew ingress tls secret' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt); ✓ 'delta standby site stopped flows expected' -> delta_standby_site_notes.md (rank 0, answer text in excerpt); ✓ 'disk pressure evicted pods housekeeping var log' -> node_housekeeping.log.txt (rank 1, answer text in excerpt); ✓ 'rollback helm release shop' -> CHARLIE_ShopDB_failover_MOP.docx (rank 0, answer text in excerpt); ✓ 'oidc login token expired kubelogin' -> ALPHA_k8s1_operations_runbook.pdf (rank 0, answer text in excerpt); ✓ 'who owns tunnel jump host bravo bastion port' -> PROD_port_matrix.xlsx (rank 0, answer text in excerpt); ✓ hit@3 = 10/10 (required 100%); ✓ hit@1 = 9/10 (required >= 80%); ✓ matched words highlighted in excerpts
+[S04] Citations: open the document at the cited line + original file
+     -> PASS  ✓ citation opens the PDF text at the cited line (highlighted); ✓ page marker visible for PDF citations; ✓ 'Open original .pdf' serves the uploaded PDF unchanged
+[S05] Live folder sync: drop, edit, delete
+     -> PASS  ✓ file dropped into the KB folder is searchable without restart; ✓ edited file re-indexed automatically; ✓ Delete in the UI removes it from disk and the index
+[S06] Security: traversal, file-name sanitising, unsupported types
+     -> PASS  ✓ path traversal / absolute paths / cache refused (404); ✓ upload file name sanitised into the KB folder; ✓ unsupported type rejected with a clear message
+[S07] Agent RAG answer with citation (OpenRouter / OpenAI protocol)
+     -> PASS  ✓ Ask the agent: run finished; ✓ answer quotes the literal command from the DOCX MOP; ✓ answer cites the source passage [doc:line]; ✓ agent used kb_search then kb_read (line range)
+[S08] Agent RAG from the compressed PDF (Anthropic protocol)
+     -> PASS  ✓ Anthropic protocol run finished; ✓ answer quotes the PDF command and cites the page
+[S09] Agent RAG: question not covered by the KB
+     -> PASS  ✓ no matching passage -> agent says it is not in the KB (no invented runbook)
+[S10] Learned fixes join the RAG index
+     -> PASS  ✓ agent-learned fix is searchable and ranked first (learned boost)
+[S11] User cheat sheets are filed in the RAG folder automatically
+     -> PASS  ✓ New cheat sheet dialog: 'also save to the local RAG folder' is ticked by default; ✓ cheat sheet saved in Documents (md, html, pdf); ✓ Markdown copy filed in the RAG folder kb\Cheatsheets; ✓ HTML cheat sheet shows sections and commands; ✓ Memory search finds the cheat sheet first; ✓ Brain's create_cheatsheet files it in the RAG folder and returns its Memory id; ✓ the Brain-made cheat sheet is searchable right away
+
+RAG: {'PASS': 13, 'FAIL': 0, 'SKIP': 0}  page errors: 0  metrics: {'hit_at_1': 9, 'hit_at_3': 10, 'questions': 10, 'search_ms_median': 2.93, 'scale_docs': 300, 'scale_mb': 3.4, 'scale_chunks': 5607, 'scale_index_s': 2.38, 'scale_search_ms_median': 10.7}

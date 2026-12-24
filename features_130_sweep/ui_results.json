@@ -1,0 +1,485 @@
+{
+ "title": "DVSynq 1.1.41: 1.1.19-1.1.30 features in the real UI",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Two real SSH tabs with output",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ALPHA-gw: real SSH tab connected with sample output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "BRAVO-gw: real SSH tab connected with sample output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "format bar is visible above the terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Two_real_SSH_tabs_with_output.png",
+   "seconds": 5.3
+  },
+  {
+   "id": "S02",
+   "title": "Format bar: \u2212 / + / size box / Ctrl\u00b1 / \u2318wheel / Reset",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "+ twice: 14 -> 16 px on the active tab",
+     "ok": true,
+     "evidence": "16"
+    },
+    {
+     "name": "zoom applies to every open tab (All tabs)",
+     "ok": true,
+     "evidence": "16"
+    },
+    {
+     "name": "size field shows the new size",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2212 shrinks by 1 px",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "typing 20 in the size box sets 20 px",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2318zooms in from the keyboard",
+     "ok": true,
+     "evidence": "21"
+    },
+    {
+     "name": "\u2318\u2212 zooms out from the keyboard",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2318mouse wheel zooms",
+     "ok": true,
+     "evidence": "21"
+    },
+    {
+     "name": "zoomed terminal still ends above the command bar",
+     "ok": true,
+     "evidence": "{'screen': 833.25, 'bar': 881}"
+    },
+    {
+     "name": "Reset restores the session size",
+     "ok": true,
+     "evidence": "14"
+    }
+   ],
+   "shot": "S02_Format_bar__________size_box___Ctrl_____wheel___.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S03",
+   "title": "Format bar: bold, italic, underline, strike, fonts, spacing, colours, Save default",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "B makes the terminal text bold",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "B button shows pressed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "I renders the text in italics",
+     "ok": true,
+     "evidence": "{'cls': True, 'style': 'italic'}"
+    },
+    {
+     "name": "U and S add underline and strikethrough",
+     "ok": true,
+     "evidence": "[True, True]"
+    },
+    {
+     "name": "font choice applies to the other tab too",
+     "ok": true,
+     "evidence": "\"Consolas\", Menlo, 'SF Mono', Monaco, monospace, monospace"
+    },
+    {
+     "name": "sans-serif fonts are offered for the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Format \u25be opens spacing and colour options",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "line spacing 1.5\u00d7",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tracking +2 px",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "colour scheme changes the terminal colours",
+     "ok": true,
+     "evidence": "['#07090D', '#0b0e14']"
+    },
+    {
+     "name": "custom background colour applied",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save default stores the formatting for future launches",
+     "ok": true,
+     "evidence": "{'size': 0, 'family': 'Segoe UI', 'bold': True, 'italic': True, 'underline': True, 'strike': True, 'spacing': 2, 'height': 1.5, 'scheme': 'midnight', 'foreground': '', 'background': '#102030'}"
+    },
+    {
+     "name": "after reloading the window the saved formatting is back",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Reset clears emphasis on all tabs",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Format_bar__bold__italic__underline__strike__fon.png",
+   "seconds": 8.1
+  },
+  {
+   "id": "S04",
+   "title": "Page view: snapshot with reading fonts and formatting",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Page view shows the terminal's real output",
+     "ok": true,
+     "evidence": "890 connection refused to 10.20.30.40:8443\\nREADY_%s\\ \npod shop-web-7d9f 0/1 CrashLoopBackOff 12\n2026-12-22 ERROR imsi=404451234567890 connection refused to 10.20.30.40:8443\nREADY_ALPHA\nopsuser@mac:~$"
+    },
+    {
+     "name": "Page view uses a reading font (Georgia, Word-style)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Page view bold",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Page view zoom follows the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "closing Page view returns to the live terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Page view never wrote anything to the shell",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Page_view__snapshot_with_reading_fonts_and_forma.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S05",
+   "title": "Brain spelling: offline suggestions, DevOps words ignored",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "spelling suggestions appear under the AI box",
+     "ok": true,
+     "evidence": "['plese \u2192 please', 'chek \u2192 check', 'enviroment \u2192 environment']"
+    },
+    {
+     "name": "suggestions are correct (plese \u2192 please, chek \u2192 check)",
+     "ok": true,
+     "evidence": "['plese \u2192 please', 'chek \u2192 check', 'enviroment \u2192 environment']"
+    },
+    {
+     "name": "commands and DevOps words are not flagged",
+     "ok": true,
+     "evidence": "['plese \u2192 please', 'chek \u2192 check', 'enviroment \u2192 environment']"
+    },
+    {
+     "name": "clicking a suggestion fixes that word only",
+     "ok": true,
+     "evidence": "please chek why the enviroment pods fail: kubectl get pods -n prod "
+    },
+    {
+     "name": "dictionary catches words outside the common-typo list (deploymnet \u2192 deployment)",
+     "ok": true,
+     "evidence": "['deploymnet \u2192 deployment']"
+    }
+   ],
+   "shot": "S05_Brain_spelling__offline_suggestions__DevOps_word.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S06",
+   "title": "Switch terminal with \u21e7\u2318Space",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u21e7\u2318Space opens the switcher and filters by name",
+     "ok": true,
+     "evidence": "1"
+    },
+    {
+     "name": "choosing it makes BRAVO the current terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_Switch_terminal_with___Space.png",
+   "seconds": 0.9
+  },
+  {
+   "id": "S07",
+   "title": "Find and Replace in editable text",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u2325\u2318F Replace all changes every match in the editor",
+     "ok": true,
+     "evidence": "WARN one\nok two\nWARN three"
+    },
+    {
+     "name": "the terminal's own output was not changed",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_Find_and_Replace_in_editable_text.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S08",
+   "title": "Command bar shows recipients and keeps the command when none is connected",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "command bar names its recipient before sending",
+     "ok": true,
+     "evidence": "ALPHA-gw"
+    },
+    {
+     "name": "no checked tab -> 'No target'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "with no recipient the command stays in the bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "and nothing was sent to any terminal",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Command_bar_shows_recipients_and_keeps_the_comma.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S09",
+   "title": "MultiExec needs a checked, confirmed group and stops when it changes",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "MultiExec will not start without a checked group",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "with both tabs checked and confirmed, MultiExec turns on",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the stop button lists both recipients",
+     "ok": true,
+     "evidence": "Turn off MultiExec \u00b7 Keyboard \u2192 2 \u00b7 ALPHA-gw, BRAVO-gw"
+    },
+    {
+     "name": "typing is mirrored to both real terminals",
+     "ok": true,
+     "evidence": "[True, True]"
+    },
+    {
+     "name": "changing the group turns MultiExec off",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S09_MultiExec_needs_a_checked__confirmed_group_and_s.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S10",
+   "title": "AI commands are shown in the target terminal and run only after approval (auto and ask)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "auto: the command waits for approval and has not run",
+     "ok": true,
+     "evidence": "['NO', '\u26a0 Approval needed: Running `touch /tmp/dt_ai_marker_57a5835f_rvauto && echo MARKER_CREATED` on ALPHA-gw CHECK FIRST\\n\\nWill run in\\n1ALPHA-gw 127.0.0.1 CURRENT TAB']"
+    },
+    {
+     "name": "auto: the approval card names the target terminal",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Running `touch /tmp/dt_ai_marker_57a5835f_rvauto && echo MARKER_CREATED` on ALPHA-gw CHECK FIRST\n\nWill run in\n1ALPHA-gw 127.0.0.1 CURRENT TAB\n\u29c9 Copy command + summary\n\u29c9 Command only\n\u21e9 Save to Downloads\nAsk AI to explain first\nWhat it does \u00b7 from the AI\nThe AI gave no description.\n"
+    },
+    {
+     "name": "auto: after approval it runs in the visible terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "auto: it ran once, only in ALPHA",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ask: the command waits for approval and has not run",
+     "ok": true,
+     "evidence": "['NO', '\u26a0 Approval needed: Running `touch /tmp/dt_ai_marker_57a5835f_rvask && echo MARKER_CREATED` on ALPHA-gw CHECK FIRST\\n\\nWill run in\\n1ALPHA-gw 127.0.0.1 CURRENT TAB\\n']"
+    },
+    {
+     "name": "ask: the approval card names the target terminal",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Running `touch /tmp/dt_ai_marker_57a5835f_rvask && echo MARKER_CREATED` on ALPHA-gw CHECK FIRST\n\nWill run in\n1ALPHA-gw 127.0.0.1 CURRENT TAB\n\u29c9 Copy command + summary\n\u29c9 Command only\n\u21e9 Save to Downloads\nAsk AI to explain first\nWhat it does \u00b7 from the AI\nThe AI gave no description.\nW"
+    },
+    {
+     "name": "ask: after approval it runs in the visible terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ask: it ran once, only in ALPHA",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S10_AI_commands_are_shown_in_the_target_terminal_and.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S11",
+   "title": "Commands stay pinned to the connection they were sent to",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "reconnect gives the tab a new connection id",
+     "ok": true,
+     "evidence": "['f3d0f7d3a9a144a8b6429be981c7d3aa', '45f1f15dcace45abb1adeff88d7cf0ca']"
+    },
+    {
+     "name": "a command addressed to the old connection is rejected",
+     "ok": true,
+     "evidence": "400"
+    }
+   ],
+   "shot": "S11_Commands_stay_pinned_to_the_connection_they_were.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S12",
+   "title": "Safe diagnosis: local review, masking, signals and report",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "'Use last 300 lines' loads the terminal output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Review locally masks the IMSI before anything is shared",
+     "ok": true,
+     "evidence": "Last login: Thu Dec 24 21:43:46 2026 from 127.0.0.1\nopsuser@mac:~$ printf 'pod shop-web-7d9f 0/1 CrashLoopBackOff 12\\n2026-12-22 ERROR imsi=404451236120328 connection refused to 10.20.30.40:8443\\nREADY_%s\\n' ALPHA\npod shop-web-7d9f 0/1 CrashLoopBackOff 12\n2026-12-22 ERROR imsi=404451236120328 connec"
+    },
+    {
+     "name": "local signals find the error and the crash loop",
+     "ok": true,
+     "evidence": "Connection refused L2 L4\nCompare the destination port with the listener and ready endpoints.\n\nRepeated container restarts L2 L3\nInspect the last termination reason and previous logs. Restarting is a symptom."
+    },
+    {
+     "name": "nothing was sent to the AI before approval",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save report writes a plain-text incident report",
+     "ok": true,
+     "evidence": "DVSynq Insight | Safe diagnosis\nSnapshot \u00b7 ALPHA-gw \u00b7 2026-12-24T21:45:03+00:00\nWhy does shop-web crash?\nLOCAL SIGNALS\nConnection refused L2 L4\nCompare the destination port with the listener and ready"
+    }
+   ],
+   "shot": "S12_Safe_diagnosis__local_review__masking__signals_a.png",
+   "seconds": 1.0
+  },
+  {
+   "id": "S13",
+   "title": "Searchable keyboard guide",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "keyboard guide lists Mac shortcuts",
+     "ok": true,
+     "evidence": "Keyboard shortcuts\n\u2715\n\n\u2318 is for DVSynq. \u2303 always goes to the shell, so \u2303C, \u2303R, \u2303W and \u2303A work as in Terminal.\n\n\nFind and replace\n\u2318F\tFind in the current terminal or editor\n\u2325\u2318F\tReplace in an editor or a "
+    }
+   ],
+   "shot": "S13_Searchable_keyboard_guide.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S14",
+   "title": "AI settings: provider list and browser sign-in",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "provider list has 16 providers",
+     "ok": true,
+     "evidence": "16"
+    },
+    {
+     "name": "OpenRouter offers browser sign-in",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S14_AI_settings__provider_list_and_browser_sign_in.png",
+   "seconds": 1.4
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 14,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:45:05",
+ "platform": "darwin",
+ "model_requests": 4
+}

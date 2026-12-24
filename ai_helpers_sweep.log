@@ -1,0 +1,59 @@
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Two real SSH tabs (ALPHA / BRAVO) with pod output
+     -> PASS  ✓ ALPHA-k8s1: real SSH tab connected with sample output; ✓ BRAVO-k8s1: real SSH tab connected with sample output
+[S02] Provider matrix: 16 providers, Test connection + auth headers
+     -> PASS  ✓ openrouter: Test connection OK, correct protocol + auth header; ✓ openai: Test connection OK, correct protocol + auth header; ✓ groq: Test connection OK, correct protocol + auth header; ✓ deepseek: Test connection OK, correct protocol + auth header; ✓ mistral: Test connection OK, correct protocol + auth header; ✓ gemini: Test connection OK, correct protocol + auth header; ✓ xai: Test connection OK, correct protocol + auth header; ✓ together: Test connection OK, correct protocol + auth header; ✓ perplexity: Test connection OK, correct protocol + auth header; ✓ fireworks: Test connection OK, correct protocol + auth header; ✓ cerebras: Test connection OK, correct protocol + auth header; ✓ azure: Test connection OK, correct protocol + auth header; ✓ ollama: Test connection OK, correct protocol + auth header; ✓ lmstudio: Test connection OK, correct protocol + auth header; ✓ anthropic: Test connection OK, correct protocol + auth header; ✓ custom: Test connection OK, correct protocol + auth header; ✓ all 16 providers listed in Settings
+[S03] AI helper ✦🩺 Diagnose tab (OpenRouter, streaming, ask mode)
+     -> PASS  ✓ agent run finished; ✓ tools ran on the real tab (read_terminal + search_tabs); ✓ streaming (SSE) requests used; ✓ tool calls round-tripped to the model; ✓ search_tabs opened the Search results panel; ✓ answer rendered as table + code block with Run/Copy
+[S04] AI helper ✦? Explain selection (OpenAI, JSON mode)
+     -> PASS  ✓ run finished; ✓ selection sent and explained; ✓ non-streaming JSON request (OpenAI)
+[S05] AI helper ✦🔎 Analyse search results (Anthropic)
+     -> PASS  ✓ run finished; ✓ Anthropic Messages protocol used; ✓ search hits sent and analysed
+[S06] AI helpers in Filter lines + Compare tabs (Azure OpenAI)
+     -> PASS  ✓ Filter -> Ask AI finished; ✓ filtered lines analysed; ✓ Azure api-key header; ✓ Compare -> Ask AI finished; ✓ diff explained
+[S07] AI helper # natural language -> command (Ollama, no key)
+     -> PASS  ✓ run finished; ✓ command bar filled with the generated literal command (not executed); ✓ local provider (Ollama) needs no API key
+[S08] Approval modes: readonly / ask (reject + approve) / auto / dangerous
+     -> PASS  ✓ readonly: write command denied, nothing changed; ✓ ask: approval card shows command + reason; ✓ ask + Reject: command not run; ✓ ask + Approve: command ran on the real host; ✓ auto: command waits for approval; ✓ auto: approved command ran; ✓ auto: dangerous command (rm -rf) STILL needs approval + impact warning
+[S09] Attachments (image + log) and text-only model fallback
+     -> PASS  ✓ image + log sent as multimodal parts; ✓ request carried image_url part; ✓ text-only model: auto-retried without the image, still answered
+[S10] Privacy masking on / off
+     -> PASS  ✓ privacy ON: IMSI never leaves the PC (pseudonymised); ✓ privacy OFF: sent as typed
+[S11] Agent drives the UI: find in all tabs, dock panel, reset layout
+     -> PASS  ✓ search_tabs + text_transform tools answer from real tab data; ✓ agent opened Find-all results for the user; ✓ agent docked Search results on the right; ✓ agent reset the window layout
+[S12] Quick chips + new conversation
+     -> PASS  ✓ K8s health chip runs a sweep and renders a table; ✓ New conversation clears the chat
+[S13] Conversation history, export, Stop
+Error handling request from 127.0.0.1
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/web_protocol.py", line 577, in _handle_request
+    resp = await request_handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/web_app.py", line 563, in _handle
+    return await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/DVSyncmac/DVSyncmac/tests/e2e/ai_helpers_sweep.py", line 237, in openai
+    await resp.write(b"data: " + json.dumps({"choices": [{"delta": {"content": w}}]}).encode() + b"\n\n")
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/web_response.py", line 565, in write
+    await self._payload_writer.write(data)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/http_writer.py", line 203, in write
+    self._write_chunked_payload(chunk)
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/http_writer.py", line 123, in _write_chunked_payload
+    self._writelines((chunk_len_pre, chunk, b"\r\n"))
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/aiohttp/http_writer.py", line 114, in _writelines
+    raise ClientConnectionResetError("Cannot write to closing transport")
+aiohttp.client_exceptions.ClientConnectionResetError: Cannot write to closing transport
+     -> PASS  ✓ conversation history lists past chats; ✓ chat saved straight to the Downloads folder; ✓ Stop interrupts streaming
+[S14] AI helper: Tunnel doctor chip (real sshd probe, port conflict)
+Secsh channel 1 open FAILED: open failed: Administratively prohibited
+     -> PASS  ✓ the server checks are shown on a card with their tab before they run; ✓ Tunnel doctor chip: run finished; ✓ agent listed tunnels and ran the Tunnel Doctor on the failing ones; ✓ root cause AllowTcpForwarding found on the hardened sshd (real probe); ✓ port conflict found for the clashing tunnel; ✓ tool chain list_tunnels -> diagnose_tunnel
+[S15] AI helper: apply the Tunnel Doctor fix after approval
+     -> PASS  ✓ fix needs approval and shows what it changes; ✓ run finished; ✓ tunnel moved to a free port and running; ✓ real traffic through the fixed tunnel (sshd banner)
+[S16] AI helper: create a tunnel from a sentence
+     -> PASS  ✓ creating a tunnel asks first (ask mode); ✓ run finished; ✓ agent created + started the tunnel; ✓ real sshd banner through the AI-made tunnel; ✓ Tunnels panel shows it running
+[S17] Custom AI APIs and locally running AI (find, test, use)
+     -> PASS  ✓ Find local AI: GPT4All on port 4891 found with its models; ✓ Use this: the local server is saved and selected as the provider; ✓ shown as a local model server, URL from the custom API; ✓ Test connection works against the local server; ✓ run finished; ✓ Brain answered through the local server; ✓ request went to the local port without any key; ✓ status bar names the local server; ✓ custom API: Test connection with a named key header; ✓ key sent in X-Gateway-Key, extra header X-Tenant, no Bearer; ✓ Save and use: gateway selected; both custom APIs listed with the built-in providers; ✓ key kept in the vault, not in settings.json; ✓ run finished; ✓ Brain answered through the gateway
+[S18] Custom AI API with company browser sign-in (SSO)
+     -> PASS  ✓ Credentials: browser sign-in shows the SSO fields and hides the API key; ✓ Sign in: browser round trip with PKCE on the registered redirect port; ✓ dialog shows the signed-in user; ✓ Company AI selected; key box explains browser sign-in; ✓ run finished; ✓ Brain answered with the signed-in token as Bearer; ✓ tokens kept out of the settings file
+
+AI HELPERS: {'PASS': 18, 'FAIL': 0, 'SKIP': 0}  page errors: 0

@@ -1,0 +1,508 @@
+{
+ "title": "DVSynq 1.1.41: chat while a task runs",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Type and send while an approval is waiting",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "approval open: message box and send button stay usable",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "main button is Send now, second one is Queue, status explains it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the card closes as 'Not run, you sent a new message'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the same task goes on with the new instruction and asks for BRAVO",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "BRAVO ran it, ALPHA never did",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "both messages and the answer are in the chat",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "nothing covers the message box or its buttons",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Type_and_send_while_an_approval_is_waiting.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "S02",
+   "title": "Queue messages, edit and remove them",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "while working: main button is Queue, second is Send now",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "three queued messages are listed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "remove and edit in the queue",
+     "ok": true,
+     "evidence": "['second task, edited', 'fourth task']"
+    },
+    {
+     "name": "they run one after another, in order",
+     "ok": true,
+     "evidence": "['check the cli and status', 'no, check tab 2 only', 'first task', 'second task, edited', 'fourth task']"
+    },
+    {
+     "name": "queue box disappears when empty",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Queue_messages__edit_and_remove_them.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S03",
+   "title": "Send now interrupts and redirects",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u2318Enter: the model is interrupted and answers the new message (0.2s)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Send now on a queued message does the same",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Send_now_interrupts_and_redirects.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "S04",
+   "title": "Stop pauses the queue, Resume continues",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Esc stops the task; the queue pauses instead of firing",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Resume sends it",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Stop_pauses_the_queue__Resume_continues.png",
+   "seconds": 2.0
+  },
+  {
+   "id": "S05",
+   "title": "Reject with a note",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the note reaches the AI and the command did not run",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the note is shown in the chat",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_Reject_with_a_note.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S06",
+   "title": "Approve read-only commands for this task",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "read-only command: card offers approval for the whole task",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the next read-only command ran without asking, marked pre-approved",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a change still asks, without that option",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Alt+N rejects",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_Approve_read_only_commands_for_this_task.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S07",
+   "title": "Every command explained; copy it, save it, save the chat",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "no explanation from the AI: the card says so and offers to ask",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "then the card has What it does, Why it is needed and DVSynq's own step by step",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Running `kubectl -n shop get pods -o wide 2>&1 | grep -vE 'Running|Completed' | head -20` on ALPHA SAFE\n\nWill run in\n1ALPHA 127.0.0.1 CURRENT TAB\n\u29c9 Copy command + summary\n\u29c9 Command only\n\u21e9 Save to Downloads\nWhat it does \u00b7 from the AI\nLists pods of the shop namespace that are not healthy. Reads only.\nWhy it is needed \u00b7 from the AI\nYou asked why the shop is slow; unhealthy pods are"
+    },
+    {
+     "name": "Copy: command, what, why, steps, target and risk in one text",
+     "ok": true,
+     "evidence": "# Command for approval: DVSynq AI\n\n- **Status:** waiting for approval\n- **Time:** 2026-12-24 21:43:14\n- **Target:** ALPHA \u00b7 127.0.0.1 [t3555ce01]\n- **Current tab:** ALPHA\n- **Risk:** read-only\n\n## Command\n\n```bash\nkubectl -n shop get pods -o wide 2>&1 | grep -vE 'Running|Completed' | head -20\n```\n\n## What it does (AI)\n\nLists pods of the shop namespace that are not healthy. Reads only.\n\n## Why it i"
+    },
+    {
+     "name": "Save writes the same text to Downloads",
+     "ok": true,
+     "evidence": "/Users/runner/Downloads/dvsynq_command_20261224_214315.md"
+    },
+    {
+     "name": "the message does not cover the message box",
+     "ok": true,
+     "evidence": "[{'x': 1512.265625, 'y': 881.296875, 'width': 79.734375, 'height': 26.703125}, {'x': 1166, 'y': 132, 'width': 420, 'height': 66}]"
+    },
+    {
+     "name": "Approve and Reject stay in view while the card is read from the top",
+     "ok": true,
+     "evidence": "[{'x': 1169, 'y': 173, 'width': 423, 'height': 545.21875}, {'x': 1486.046875, 'y': 684.21875, 'width': 74.953125, 'height': 28}]"
+    },
+    {
+     "name": "editing the command marks the AI text as outdated",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the edited command is explained again before it runs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save whole chat to Downloads (Markdown)",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "Save all commands + summaries",
+     "ok": true,
+     "evidence": "[]"
+    }
+   ],
+   "shot": "S07_Every_command_explained__copy_it__save_it__save_.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S08",
+   "title": "Brain opens sessions only after approval, several with one card",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "one card lists every session with its address, folder and production label; nothing is open yet",
+     "ok": true,
+     "evidence": "\ud83d\udda5 Open 3 sessions? PRODUCTION\nPRODUCTION by name: live-01\nRuns its saved startup commands or logon steps when it opens: live-01\nweb-01 opsuser@127.0.0.1:2222 \u00b7 Shop/London\nweb-02 opsuser@127.0.0.1:2222 \u00b7 Shop/Oslo\nlive-01 PRODUCTION opsuser@127.0.0.1:2222 \u00b7 Shop/Production\nRuns on opening: echo HELLO_START\nWhy\nYou asked to compare the shop servers.\nReject with a note\u2026\nReject\nOpen 3 sessions"
+    },
+    {
+     "name": "commands that run by themselves on opening are shown",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the button follows the ticks",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "exactly the ticked sessions are open and connected",
+     "ok": true,
+     "evidence": "['web-01', 'web-02']"
+    },
+    {
+     "name": "your view stays on your tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "already open: the card says so",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "rejected: no new tab",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Brain_opens_sessions_only_after_approval__severa.png",
+   "seconds": 2.8
+  },
+  {
+   "id": "S09",
+   "title": "Stay on the current tab, ask before another one",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the current tab is named above the message box",
+     "ok": true,
+     "evidence": "Current tab: ALPHA"
+    },
+    {
+     "name": "both commands ran on ALPHA although BRAVO was in view",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the card lists the tab with its number and 'Other tab'; the tab bar marks it",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Running `echo ON_WHICH` on BRAVO SAFE\n\u2197 Not your current tab. This task belongs to ALPHA; this step wants to use BRAVO.\n\nWill run in\n2BRAVO 127.0.0.1 OTHER TAB\n\u29c9 Copy command + summary\n\u29c9 Command only\n\u21e9 Save to Downloads\nWhat it does \u00b7 from the AI\nPrints a short test text in the terminal. Changes nothing.\nWhy it is needed \u00b7 from the AI\nTo show which terminal answers, as you asked"
+    },
+    {
+     "name": "a read-only command is green and says SAFE",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a command for BRAVO is marked 'Not your current tab' with clear buttons",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Running `echo ON_WHICH` on BRAVO SAFE\n\u2197 Not your current tab. This task belongs to ALPHA; this step wants to use BRAVO.\n\nWill run in\n2BRAVO 127.0.0.1 OTHER TAB\n\u29c9 Copy command + summary\n\u29c9 Command only\n\u21e9 Save to Downloads\nWhat it does \u00b7 from the AI\nPrints a short test text in the terminal. Changes nothing.\nWhy it is needed \u00b7 from the AI\nTo show which terminal answers, as you asked"
+    },
+    {
+     "name": "Alt+Y does not approve another tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the mark goes away once answered",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Use ALPHA instead' reviews and runs it on ALPHA",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "reading another tab's screen asks too",
+     "ok": true,
+     "evidence": "\u2197 Use another tab?: Reading the screen of BRAVO\n\u2197 Not your current tab. This task belongs to ALPHA; this step wants to use BRAVO.\nWill use\n2BRAVO 127.0.0.1 OTHER TAB\nStay on ALPHA\nAllow BRAVO for this task"
+    },
+    {
+     "name": "after Allow it is read",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S09_Stay_on_the_current_tab__ask_before_another_one.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "S10",
+   "title": "Colour code: safe, check first, not safe",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "each suggested command has its own colour: green, amber, red",
+     "ok": true,
+     "evidence": "['rk safe', 'rk', 'rk check', 'rk danger']"
+    },
+    {
+     "name": "the block says NOT SAFE in words",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "other code is not coloured",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the text for copy and run is unchanged",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "command bar: 'uptime' shows SAFE",
+     "ok": true,
+     "evidence": "SAFE"
+    },
+    {
+     "name": "command bar: 'systemctl restart nginx' shows NOT SAFE",
+     "ok": true,
+     "evidence": "NOT SAFE"
+    },
+    {
+     "name": "command bar: 'some-unknown-tool --x' shows CHECK FIRST",
+     "ok": true,
+     "evidence": "CHECK FIRST"
+    },
+    {
+     "name": "approval card for 'rm -rf /srv/x' is danger",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "approval card for 'touch /tmp/x' is check",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S10_Colour_code__safe__check_first__not_safe.png",
+   "seconds": 4.9
+  },
+  {
+   "id": "S11",
+   "title": "Edit any message, keep every version",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "an earlier message can be edited; the chat continues from there",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "version switch 2/2 appears",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2039 brings the old branch back completely",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u203a returns to the new one",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2191 in an empty box edits the last message, Esc cancels",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_Edit_any_message__keep_every_version.png",
+   "seconds": 2.5
+  },
+  {
+   "id": "S12",
+   "title": "Reload the window in the middle of a task",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "after a reload: chat, waiting approval, queue and draft are all back",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the restored card works, then the queue continues",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Reload_the_window_in_the_middle_of_a_task.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S13",
+   "title": "Two windows stay in step",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "approved in one window: the card closes in the other",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_Two_windows_stay_in_step.png",
+   "seconds": 3.4
+  },
+  {
+   "id": "S14",
+   "title": "Conversations: rename, star, search, open; model picker",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "rename and star",
+     "ok": true,
+     "evidence": "\u2605 \u25b6 Pinned check\t12/24/2026, 9:43:36 PM\tOpen Rename \ud83d\uddd1"
+    },
+    {
+     "name": "search",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "open brings the conversation back",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "model picker changes the model",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S14_Conversations__rename__star__search__open__model.png",
+   "seconds": 2.6
+  },
+  {
+   "id": "S15",
+   "title": "Lost connection and small window",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "engine not reachable: the text stays in the box",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "small window: Stop, Send now and Queue are all visible",
+     "ok": true,
+     "evidence": "[{'x': 897.265625, 'y': 581.296875, 'width': 46.234375, 'height': 26.703125}, {'x': 949.5, 'y': 581.296875, 'width': 77.421875, 'height': 26.703125}, {'x': 1032.921875, 'y': 581.296875, 'width': 59.078125, 'height': 26.703125}]"
+    }
+   ],
+   "shot": "S15_Lost_connection_and_small_window.png",
+   "seconds": 2.6
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 15,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:43:41",
+ "platform": "darwin"
+}

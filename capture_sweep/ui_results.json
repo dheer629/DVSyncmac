@@ -1,0 +1,246 @@
+{
+ "version": "1.1.41",
+ "started": "2026-12-24 21:43:42",
+ "title": "DVSynq 1.1.41: screenshots and chat export",
+ "platform": "darwin",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Screenshot of the current terminal",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u21e7\u2318J takes the current terminal and opens the gallery",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the picture has the terminal's text, name and address",
+     "ok": true,
+     "evidence": "alphaopsuser@127.o.o.112/24/2o26,9:43:49pm484955528545558966684556786971734116781798olondonserverreadyaddress1o.2o.3o.4ouserops@london-webopsuser@mac:~$"
+    },
+    {
+     "name": "only the visible part: line 5 scrolled away",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Screenshot_of_the_current_terminal.png",
+   "seconds": 6.6
+  },
+  {
+   "id": "S02",
+   "title": "Hide addresses, black out a part",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "IP address and user@host are gone, the rest stays",
+     "ok": true,
+     "evidence": "alpha12/24/2o26,9:43:56pm484955528545558966628456786971734116781798olondonserverreadyaddressuser"
+    },
+    {
+     "name": "blacked-out part is really black in the file",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Hide_addresses__black_out_a_part.png",
+   "seconds": 4.7
+  },
+  {
+   "id": "S03",
+   "title": "Screenshots of all tabs: PNG, PDF, attach",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "camera menu: this terminal, earlier output, all tabs, window",
+     "ok": true,
+     "evidence": "This terminal\n\u21e7\u2318J\nThis terminal with earlier output\nAll tabs (2)\nThe whole DVSynq window"
+    },
+    {
+     "name": "one picture per tab, without switching tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "both are saved",
+     "ok": true,
+     "evidence": "['Saved 2 pictures to Downloads Show in Finder', [PosixPath('/Users/runner/Downloads/dvsynq_screen_ALPHA_20261224_214401.png'), PosixPath('/Users/runner/Downloads/dvsynq_screen_BRAVO_20261224_214401.png')]]"
+    },
+    {
+     "name": "the background tab's own text is in its picture",
+     "ok": true,
+     "evidence": "{'ALPHA': 'alphaopsuser@127.o.o.112/24/2o26,9:44:o1pm484955528545558966684556786971734116781798olondonserverreadyaddress1o.2o.3o.4ouserops@london-webopsuser@mac:~$', 'BRAVO': 'bravoopsuser@127.o.o.112/24/2o26,9:44:o1pmredalertosloserverreadyopsuser@mac:~$'}"
+    },
+    {
+     "name": "terminal colours are kept (red background)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "one PDF with a page per tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Attach to Brain puts them in the message box, not sent",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Screenshots_of_all_tabs__PNG__PDF__attach.png",
+   "seconds": 9.8
+  },
+  {
+   "id": "S04",
+   "title": "Terminal with earlier output, copy",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "earlier output is in the picture (80 lines and more)",
+     "ok": true,
+     "evidence": "1461"
+    },
+    {
+     "name": "Copy puts a picture on the clipboard",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Terminal_with_earlier_output__copy.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "S05",
+   "title": "Export all chats, chosen sections, ZIP",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the window offers this chat, chosen chats and all chats",
+     "ok": true,
+     "evidence": "Which chats\nThis chat\nChosen chats\nAll chats (2)\nSections\nQuestions and answers\nWhat you asked and what Brain answered\nCommands\nExactly as proposed, with terminal, risk, time and outcome\nSummaries\nWhat each command does, why it was needed, and its impact\nStep by step\nDVSynq's own reading of each command, without AI\nResults\nWhat the terminal returned\nEverything\nCommands + summaries\nOnly the convers"
+    },
+    {
+     "name": "all chats, only commands and summaries",
+     "ok": true,
+     "evidence": "dvsynq_commands_20261224_214414.html"
+    },
+    {
+     "name": "the chosen sections are remembered",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "one file per chat in a ZIP",
+     "ok": true,
+     "evidence": "['2026-12-24_Other_chat.md', '2026-12-24_First_question.md']"
+    }
+   ],
+   "shot": "S05_Export_all_chats__chosen_sections__ZIP.png",
+   "seconds": 4.6
+  },
+  {
+   "id": "S06",
+   "title": "Export chosen chats and a single question",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "from Conversations: only the chosen chat",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u21e9 on a message offers only this question",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_Export_chosen_chats_and_a_single_question.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S07",
+   "title": "Terminal output: one file, separate files",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "every open terminal is listed and chosen",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all terminals in one .log, each with a heading",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "earlier output is included (line 1 of 80)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "separate files ask for a folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "one file per terminal, each with its own output",
+     "ok": true,
+     "evidence": "['BRAVO', 'ALPHA']"
+    },
+    {
+     "name": "addresses hidden",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_Terminal_output__one_file__separate_files.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S08",
+   "title": "Add to a log file, choose a file, copy",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "added to the end of a log file, only the current terminal, only the last lines",
+     "ok": true,
+     "evidence": "08:00 shift started\n==============================================================================\nALPHA \u00b7 opsuser@127.0.0.1 \u00b7 2026-12-24 21:44:18\n==============================================================================\nCMD_THREE\n__DT3END_0_\nopsuser@mac:~$\n"
+    },
+    {
+     "name": "the last log file is offered again",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the chat follows as plain text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a file of my choice, replaced after a question, format from its name",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "whole chat on the clipboard",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "output of all terminals on the clipboard",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Add_to_a_log_file__choose_a_file__copy.png",
+   "seconds": 2.7
+  }
+ ],
+ "counts": {
+  "PASS": 8,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "page_errors": []
+}

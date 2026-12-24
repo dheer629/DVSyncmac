@@ -1,0 +1,500 @@
+{
+ "title": "DVSynq 1.1.41: Notepad++ files + images (local OCR)",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Upload 26 Notepad++ files at once (KB panel)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "upload picker accepts any file (hosts, *.bak, *.log.1 have no/odd extensions)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "all 22 Notepad++ files indexed (22/22)",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "summary toast instead of 26 toasts",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Upload_26_Notepad___files_at_once__KB_panel_.png",
+   "seconds": 7.4
+  },
+  {
+   "id": "S02",
+   "title": "Every Notepad++ encoding: UTF-8, UTF-8-BOM, ANSI, UCS-2 LE/BE BOM, UTF-16 without BOM",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "npp_utf8.txt: found by search and decoded correctly ('\u20ac1200')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_utf8.txt', 'text': 'npp utf8 user\\nnpp utf8 \u00b7 user:npp_utf8.txt:1\\npinguin-utf8\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCo"
+    },
+    {
+     "name": "npp_utf8_bom.txt: found by search and decoded correctly ('\u201capproval\u201d')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_utf8_bom.txt', 'text': 'npp utf8 bom user\\nnpp utf8 bom \u00b7 user:npp_utf8_bom.txt:1\\npinguin-utf8bom\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-31 rollout restart de"
+    },
+    {
+     "name": "npp_ansi_cp1252.txt: found by search and decoded correctly ('\u20ac1200 \u2014 owner\u2019s \u201capproval\u201d')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_ansi_cp1252.txt', 'text': 'npp ansi cp1252 user\\nnpp ansi cp1252 \u00b7 user:npp_ansi_cp1252.txt:1\\npinguin-ansi\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-31 rollout r"
+    },
+    {
+     "name": "npp_ucs2_le_bom.txt: found by search and decoded correctly ('\u20ac1200')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_ucs2_le_bom.txt', 'text': 'npp ucs2 le bom user\\nnpp ucs2 le bom \u00b7 user:npp_ucs2_le_bom.txt:1\\npinguin-ucs2le\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-31 rollout"
+    },
+    {
+     "name": "npp_ucs2_be_bom.txt: found by search and decoded correctly ('\u20ac1200')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_ucs2_be_bom.txt', 'text': 'npp ucs2 be bom user\\nnpp ucs2 be bom \u00b7 user:npp_ucs2_be_bom.txt:1\\npinguin-ucs2be\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-31 rollout"
+    },
+    {
+     "name": "npp_utf16le_nobom.txt: found by search and decoded correctly ('\u20ac1200')",
+     "ok": true,
+     "evidence": "([{'doc': 'user:npp_utf16le_nobom.txt', 'text': 'npp utf16le nobom user\\nnpp utf16le nobom \u00b7 user:npp_utf16le_nobom.txt:1\\npinguin-u16nobom\\nALPHA k8s1 handover - shift notes\\nRestart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required'}], 'don-cluster1 -n london-shop-"
+    },
+    {
+     "name": "ANSI file shows \u20ac \u2014 \u2019 \u201c \u201d correctly in the viewer",
+     "ok": true,
+     "evidence": "Restart shop-login only after draining sessions: kubectl --context london-cluster1 -n london-shop-31 rollout restart deploy/shop-login\n4Cost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\n5 \nDelete"
+    }
+   ],
+   "shot": "S02_Every_Notepad___encoding__UTF_8__UTF_8_BOM__ANSI.png",
+   "seconds": 9.4
+  },
+  {
+   "id": "S03",
+   "title": "Every EOL: Windows CR LF, Unix LF, Macintosh CR, mixed",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "eol_windows_crlf.txt: searchable, split into 4 lines",
+     "ok": true,
+     "evidence": "['pinguin-crlf', 'ALPHA k8s1 handover - shift notes']"
+    },
+    {
+     "name": "eol_unix_lf.txt: searchable, split into 4 lines",
+     "ok": true,
+     "evidence": "['pinguin-lf', 'ALPHA k8s1 handover - shift notes']"
+    },
+    {
+     "name": "eol_old_mac_cr.txt: searchable, split into 4 lines",
+     "ok": true,
+     "evidence": "['pinguin-cr', 'ALPHA k8s1 handover - shift notes']"
+    },
+    {
+     "name": "eol_mixed.txt: searchable, split into 4 lines",
+     "ok": true,
+     "evidence": "['pinguin-mixed', 'ALPHA k8s1 handover - shift notes']"
+    },
+    {
+     "name": "old-Mac CR-only file shows as separate numbered lines",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Every_EOL__Windows_CR_LF__Unix_LF__Macintosh_CR_.png",
+   "seconds": 4.9
+  },
+  {
+   "id": "S04",
+   "title": "Odd / no extensions: .bak .cfg .conf .log.1 .out .nfo .text .config hosts",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "sshd_config.bak: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "hosts: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "server.cfg: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "nginx.conf: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "app.log.1: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "job.out: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "readme.nfo: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "notes.text: indexed and found",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "kube.config: indexed and found",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Odd___no_extensions___bak__cfg__conf__log_1__out.png",
+   "seconds": 10.4
+  },
+  {
+   "id": "S05",
+   "title": "Content corner cases: Hindi/emoji, tabs, 5 MB single line",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Hindi + emoji text searchable",
+     "ok": true,
+     "evidence": "[{'doc': 'user:unicode_hindi_emoji.txt', 'text': 'unicode hindi emoji user\\nunicode hindi emoji \u00b7 user:unicode_hindi_emoji.txt:2\\npinguin-hindi\\n\u092a\u0941\u0928\u0903 \u0906\u0930\u0902\u092d: \u0938\u0924\u094d\u0930 \u0938\u092e\u093e\u092a\u094d\u0924 \u0915\u0930\u0947\u0902 \ud83d\ude80 shop-login'}]"
+    },
+    {
+     "name": "tab-separated file indexed",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "5 MB single-line minified JSON: needle found in 8 ms, cited as line 1",
+     "ok": true,
+     "evidence": "[{'doc': 'user:minified_one_line.json', 'title': 'minified one line', 'heading': 'minified one line', 'source': 'user', 'ocr': False, 'line': 1, 'excerpt_line': 2550, 'page': None, 'score': 37.24, 'excerpt': '\u21aa xxxxxxxxxxxxx\"},{\"name\":\"svc-45674\",\"port\":53674,\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"name\":\"svc-45675\",\"port\":53675,\"note\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"nam"
+    }
+   ],
+   "shot": "S05_Content_corner_cases__Hindi_emoji__tabs__5_MB_si.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "S06",
+   "title": "Edge files: empty, whitespace, renamed binary, NUL bytes, duplicate upload",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "empty file flagged 'empty file' (not a silent 0-passage doc)",
+     "ok": true,
+     "evidence": "{'doc': 'user:empty.txt', 'title': 'empty.txt', 'source': 'user', 'sections': 0, 'error': 'empty file'}"
+    },
+    {
+     "name": "whitespace-only file flagged",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "renamed binary (.exe as .txt) rejected, not indexed as garbage",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "upload API explains the rejection",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "log with NUL bytes indexed (NULs stripped)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "uploading the same file again replaces it (no duplicate)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_Edge_files__empty__whitespace__renamed_binary__N.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "S07",
+   "title": "Drop a Notepad++ file (UTF-16, no extension) into the KB folder",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "UTF-16 file without extension dropped into the KB folder is picked up live",
+     "ok": true,
+     "evidence": "[{'doc': 'user:dropped_hosts', 'text': 'dropped hosts user\\ndropped hosts \u00b7 user:dropped_hosts:1\\n10.20.30.40 london-bastion  # quokka-dropped'}]"
+    }
+   ],
+   "shot": "S07_Drop_a_Notepad___file__UTF_16__no_extension__int.png",
+   "seconds": 9.2
+  },
+  {
+   "id": "S08",
+   "title": "Upload images and scans: PNG, JPG photo, thin-font photo, GIF, BMP, WEBP, TIFF, tiny, huge, transparent, EXIF, blank, corrupt, scanned PDF",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "13 images / scanned docs uploaded and OCR'd in 87.5 s",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "terminal_screenshot.png: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'opsuser@london-dir:~$ kubectl -n london-shop-31 get pods\\nshop-files-0  0/1  CrashLoopBackOff  14  2h\\nwalrus screenshot marker: scale statefulset shop-files', 'top_hit': [{'doc': 'user:terminal_screenshot.png', 'title': 'terminal screenshot', 'heading': 'terminal screenshot', 'source': 'user', 'ocr': True, 'line': 3, 'excerpt_line': 1, 'page': None, 'score': 61.7, 'excerpt': 'opsuse"
+    },
+    {
+     "name": "whiteboard_photo.jpg: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'CHANGEFREEZE20-24DEC\\nkangaroowhiteboard:CAB approval needed for BRAVO', 'top_hit': [{'doc': 'user:whiteboard_photo.jpg', 'title': 'whiteboard photo', 'heading': 'whiteboard photo', 'source': 'user', 'ocr': True, 'line': 2, 'excerpt_line': 1, 'page': None, 'score': 41.43, 'excerpt': 'CHANGEFREEZE20-24DEC\\nkangaroowhiteboard:CAB approval needed for BRAVO', 'cite': 'user:whiteboard_pho"
+    },
+    {
+     "name": "network_diagram.gif: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'platypus  gif:  bastion  10.20.30.40  port  2222', 'top_hit': [{'doc': 'user:network_diagram.gif', 'title': 'network diagram', 'heading': 'network diagram', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 40.77, 'excerpt': 'platypus  gif:  bastion  10.20.30.40  port  2222', 'cite': 'user:network_diagram.gif:1 [OCR]'}]}"
+    },
+    {
+     "name": "legacy_capture.bmp: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'narwhal  bmp:  shopdb  failover  drill', 'top_hit': [{'doc': 'user:legacy_capture.bmp', 'title': 'legacy capture', 'heading': 'legacy capture', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 41.86, 'excerpt': 'narwhal  bmp:  shopdb  failover  drill', 'cite': 'user:legacy_capture.bmp:1 [OCR]'}]}"
+    },
+    {
+     "name": "teams_paste.webp: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'axolotl  webp:  rollback helm  release  41', 'top_hit': [{'doc': 'user:teams_paste.webp', 'title': 'teams paste', 'heading': 'teams paste', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 41.64, 'excerpt': 'axolotl  webp:  rollback helm  release  41', 'cite': 'user:teams_paste.webp:1 [OCR]'}]}"
+    },
+    {
+     "name": "scanned_mop_2pages.tiff: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': '--- page 1 ---\\nSCANNED  MOP  PAGE  1\\npelican tiff  page  one\uff1a  pre-checks\\n--- page 2 ---\\nSCANNED  MoP  PAGE  2\\nflamingo  tiff  page  two:verification', 'top_hit': [{'doc': 'user:scanned_mop_2pages.tiff', 'title': 'scanned mop 2pages', 'heading': 'scanned mop 2pages (page 2)', 'source': 'user', 'ocr': True, 'line': 6, 'excerpt_line': 4, 'page': 2, 'score': 79.4, 'excerpt': '--- p"
+    },
+    {
+     "name": "tiny_crop.png: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'lemur  tiny', 'top_hit': [{'doc': 'user:tiny_crop.png', 'title': 'tiny crop', 'heading': 'tiny crop', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 50.54, 'excerpt': 'lemur  tiny', 'cite': 'user:tiny_crop.png:1 [OCR]'}]}"
+    },
+    {
+     "name": "huge_phone_photo.jpg: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'gorilla huge photo: node-3 disk ful', 'top_hit': [{'doc': 'user:huge_phone_photo.jpg', 'title': 'huge phone photo', 'heading': 'huge phone photo', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 72.75, 'excerpt': 'gorilla huge photo: node-3 disk ful', 'cite': 'user:huge_phone_photo.jpg:1 [OCR]'}]}"
+    },
+    {
+     "name": "transparent_overlay.png: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'otter  transparent:  ingress  cert  renew', 'top_hit': [{'doc': 'user:transparent_overlay.png', 'title': 'transparent overlay', 'heading': 'transparent overlay', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 50.0, 'excerpt': 'otter  transparent:  ingress  cert  renew', 'cite': 'user:transparent_overlay.png:1 [OCR]'}]}"
+    },
+    {
+     "name": "rotated_exif.jpg: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': 'badger  exif:  rotated  phone  picture', 'top_hit': [{'doc': 'user:rotated_exif.jpg', 'title': 'rotated exif', 'heading': 'rotated exif', 'source': 'user', 'ocr': True, 'line': 1, 'excerpt_line': 1, 'page': None, 'score': 50.0, 'excerpt': 'badger  exif:  rotated  phone  picture', 'cite': 'user:rotated_exif.jpg:1 [OCR]'}]}"
+    },
+    {
+     "name": "blank_image.png: flagged with a clear reason",
+     "ok": true,
+     "evidence": "{'doc': 'user:blank_image.png', 'title': 'blank_image.png', 'source': 'user', 'sections': 0, 'error': 'no readable text found (OCR found nothing)'}"
+    },
+    {
+     "name": "corrupt.png: flagged with a clear reason",
+     "ok": true,
+     "evidence": "{'doc': 'user:corrupt.png', 'title': 'corrupt.png', 'source': 'user', 'sections': 0, 'error': 'cannot read image (corrupt, truncated or unsupported format): image file is truncated'}"
+    },
+    {
+     "name": "scanned_handover.pdf: OCR text found by search (rank 1)",
+     "ok": true,
+     "evidence": "{'ocr_text': '--- page 1 ---\\nSCANNED  HANDOVER\\nheron scanned pdf: DELTA flows stay stopped', 'top_hit': [{'doc': 'user:scanned_handover.pdf', 'title': 'scanned handover', 'heading': 'scanned handover (page 1)', 'source': 'user', 'ocr': True, 'line': 3, 'excerpt_line': 1, 'page': 1, 'score': 61.61, 'excerpt': '--- page 1 ---\\nSCANNED  HANDOVER\\nheron scanned pdf: DELTA flows stay stopped', 'cite'"
+    }
+   ],
+   "shot": "S08_Upload_images_and_scans__PNG__JPG_photo__thin_fo.png",
+   "seconds": 140.2
+  },
+  {
+   "id": "S09",
+   "title": "Image search results, image viewer with OCR text, scanned PDF and TIFF pages",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "whiteboard photo found, marked OCR",
+     "ok": true,
+     "evidence": "{'hits': [{'doc': 'user:whiteboard_photo.jpg', 'text': 'whiteboard photo user OCR\\nwhiteboard photo \u00b7 user:whiteboard_photo.jpg:2 [OCR]\\nCHANGEFREEZE20-24DEC\\nkangaroowhiteboard:CAB approval needed for BRAVO'}], 'ocr_text': 'CHANGEFREEZE20-24DEC\\nkangaroowhiteboard:CAB approval needed for BRAVO'}"
+    },
+    {
+     "name": "viewer shows the image and its OCR text",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "scanned PDF (image only) OCR'd and cited with its page",
+     "ok": true,
+     "evidence": "[{'doc': 'user:scanned_handover.pdf', 'text': 'scanned handover (page 1) user OCR\\nscanned handover \u00b7 user:scanned_handover.pdf:3 (page 1) [OCR]\\n--- page 1 ---\\nSCANNED  HANDOVER\\nheron scanned pdf: DELTA flows stay stopped'}]"
+    },
+    {
+     "name": "multi-page TIFF: page 2 cited",
+     "ok": true,
+     "evidence": "[{'doc': 'user:scanned_mop_2pages.tiff', 'text': 'scanned mop 2pages (page 2) user OCR\\nscanned mop 2pages \u00b7 user:scanned_mop_2pages.tiff:6 (page 2) [OCR]\\n--- page 2 ---\\nSCANNED  MoP  PAGE  2\\nflamingo  tiff  page  two:verification'}]"
+    }
+   ],
+   "shot": "S09_Image_search_results__image_viewer_with_OCR_text.png",
+   "seconds": 4.0
+  },
+  {
+   "id": "S10",
+   "title": "AI: screenshot to a text-only model (OCR), RAG answer from a whiteboard photo",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "text-only model: screenshot answered from local OCR text",
+     "ok": true,
+     "evidence": "SCREENSHOT-OCR-OK (media parts: 0): shop-files-0 0/1 CrashLoopBackOff 14 2h | walrus screenshot marker: scale statefulset shop-files\ntest/model-noimg:free \u00b7 0.02s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "agent RAG answer quotes the whiteboard photo and cites it [OCR]",
+     "ok": true,
+     "evidence": "From your runbook: kangaroowhiteboard:CAB approval needed for BRAVO [user:whiteboard_photo.jpg:2 [OCR]] (KB-RAG-OK)\ntest/model-vision \u00b7 0.03s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S10_AI__screenshot_to_a_text_only_model__OCR___RAG_a.png",
+   "seconds": 7.5
+  },
+  {
+   "id": "S11",
+   "title": "Text workbench: open Notepad++ files (encoding + EOL detection), save as UTF-8-BOM / CRLF",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "open npp_utf8.txt: status 'UTF-8 \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_utf8.txt \u00b7 UTF-8 \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open npp_utf8_bom.txt: status 'UTF-8-BOM \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_utf8_bom.txt \u00b7 UTF-8-BOM \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open npp_ansi_cp1252.txt: status 'ANSI (Windows-1252) \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_ansi_cp1252.txt \u00b7 ANSI (Windows-1252) \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "ANSI text decoded (\u20ac \u2014 \u2019 \u201c \u201d)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "open npp_ucs2_le_bom.txt: status 'UTF-16 LE BOM \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_ucs2_le_bom.txt \u00b7 UTF-16 LE BOM \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open npp_ucs2_be_bom.txt: status 'UTF-16 BE BOM \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_ucs2_be_bom.txt \u00b7 UTF-16 BE BOM \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open npp_utf16le_nobom.txt: status 'UTF-16 LE \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('npp_utf16le_nobom.txt \u00b7 UTF-16 LE \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open eol_windows_crlf.txt: status 'UTF-8 \u00b7 Mixed EOL: Windows (CR LF) + Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('eol_windows_crlf.txt \u00b7 UTF-8 \u00b7 Mixed EOL: Windows (CR LF) + Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open eol_unix_lf.txt: status 'UTF-8 \u00b7 Unix (LF) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('eol_unix_lf.txt \u00b7 UTF-8 \u00b7 Unix (LF) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open eol_old_mac_cr.txt: status 'UTF-8 \u00b7 Macintosh (CR) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('eol_old_mac_cr.txt \u00b7 UTF-8 \u00b7 Macintosh (CR) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "open eol_mixed.txt: status 'UTF-8 \u00b7 Mixed EOL: Windows (CR LF) + Unix (LF) + Macintosh (CR) \u00b7 4 lines'",
+     "ok": true,
+     "evidence": "('eol_mixed.txt \u00b7 UTF-8 \u00b7 Mixed EOL: Windows (CR LF) + Unix (LF) + Macintosh (CR) \u00b7 4 lines', 'estart deploy/shop-login\\nCost centre budget \u20ac1200 \u2014 owner\u2019s \u201capproval\u201d required\\n')"
+    },
+    {
+     "name": "binary file refused with a message",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save as UTF-8-BOM + Windows CR LF: BOM present, only CRLF line ends",
+     "ok": true,
+     "evidence": "b'\\xef\\xbb\\xbfpinguin-lf\\r\\nALPHA k8s1 handover - shi'"
+    },
+    {
+     "name": "saved file keeps the original name",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_Text_workbench__open_Notepad___files__encoding__.png",
+   "seconds": 4.9
+  },
+  {
+   "id": "S12",
+   "title": "MOP .txt export opens cleanly in Notepad++ (UTF-8-BOM, CR LF)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "MOP .txt starts with UTF-8 BOM (Notepad++ shows UTF-8-BOM)",
+     "ok": true,
+     "evidence": "b'\\xef\\xbb\\xbf================='"
+    },
+    {
+     "name": "MOP .txt uses Windows CR LF only",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "typographic dash/quotes folded to ASCII (copy-paste safe into a shell), command literal",
+     "ok": true,
+     "evidence": "['                                     RESTART SHOP-LOGIN - ALPHA                                     ']"
+    },
+    {
+     "name": "same bytes from the MOP generator",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_MOP__txt_export_opens_cleanly_in_Notepad____UTF_.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S13",
+   "title": "Restart: OCR results cached (no re-OCR), everything still searchable",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "re-index after restart 1.84 s (13 images would take ~15 s to OCR again)",
+     "ok": true,
+     "evidence": "1.8382551670074463"
+    },
+    {
+     "name": "image + Notepad++ needles still found",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S13_evidence.png",
+   "seconds": 1.84
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 13,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:52:44",
+ "platform": "darwin"
+}

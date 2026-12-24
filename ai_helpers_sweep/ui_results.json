@@ -1,0 +1,656 @@
+{
+ "title": "DVSynq 1.1.41: AI helper validation (all providers, modes, helpers)",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Two real SSH tabs (ALPHA / BRAVO) with pod output",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ALPHA-k8s1: real SSH tab connected with sample output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "BRAVO-k8s1: real SSH tab connected with sample output",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Two_real_SSH_tabs__ALPHA___BRAVO__with_pod_outpu.png",
+   "seconds": 7.7
+  },
+  {
+   "id": "S02",
+   "title": "Provider matrix: 16 providers, Test connection + auth headers",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "openrouter: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.02}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "openai: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.09}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "groq: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "deepseek: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "mistral: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "gemini: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "xai: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "together: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "perplexity: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "fireworks: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "cerebras: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['authorization']}"
+    },
+    {
+     "name": "azure: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': ['api-key']}"
+    },
+    {
+     "name": "ollama: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': []}"
+    },
+    {
+     "name": "lmstudio: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': []}"
+    },
+    {
+     "name": "anthropic: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/messages', 'auth_keys': ['x-api-key']}"
+    },
+    {
+     "name": "custom: Test connection OK, correct protocol + auth header",
+     "ok": true,
+     "evidence": "{'reply': {'ok': True, 'model': 'test/model-vision', 'reply': 'DVSynq OK', 'reasoning': False, 'seconds': 0.01}, 'path': '/v1/chat/completions', 'auth_keys': []}"
+    },
+    {
+     "name": "all 16 providers listed in Settings",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Provider_matrix__16_providers__Test_connection__.png",
+   "seconds": 1.8
+  },
+  {
+   "id": "S03",
+   "title": "AI helper \u2726\ud83e\ude7a Diagnose tab (OpenRouter, streaming, ask mode)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "agent run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tools ran on the real tab (read_terminal + search_tabs)",
+     "ok": true,
+     "evidence": "Diagnosis\n\ncopy TSV\nsave CSV\nPod\tStatus\tEvidence\nshop-web-7d9f8b6c5d-x2k4q\tCrashLoopBackOff\tseen in read_terminal + search_tabs\n\nRoot cause: the container keeps exiting - check kubectl logs --previous.\n\n\u25b6 run\nwrap\nsave\ncopy\nSAFE\nkubectl --context london-cluster1 -n london-shop-31 logs shop-web-7d9f8"
+    },
+    {
+     "name": "streaming (SSE) requests used",
+     "ok": true,
+     "evidence": "2"
+    },
+    {
+     "name": "tool calls round-tripped to the model",
+     "ok": true,
+     "evidence": "['read_terminal', 'search_tabs']"
+    },
+    {
+     "name": "search_tabs opened the Search results panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "answer rendered as table + code block with Run/Copy",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_AI_helper____Diagnose_tab__OpenRouter__streaming.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S04",
+   "title": "AI helper \u2726? Explain selection (OpenAI, JSON mode)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "selection sent and explained",
+     "ok": true,
+     "evidence": "This output shows a pod in CrashLoopBackOff and a refused connection to 10.20.30.40:8443 (EXPLAIN-OK).\ntest/model-vision \u00b7 0.01s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "non-streaming JSON request (OpenAI)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_AI_helper____Explain_selection__OpenAI__JSON_mod.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S05",
+   "title": "AI helper \u2726\ud83d\udd0e Analyse search results (Anthropic)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Anthropic Messages protocol used",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "search hits sent and analysed",
+     "ok": true,
+     "evidence": "Analysed 5 search hits (SEARCH-AI-OK): one root cause - pod CrashLoopBackOff on ALPHA only.\nclaude-test \u00b7 0.01s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S05_AI_helper____Analyse_search_results__Anthropic_.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S06",
+   "title": "AI helpers in Filter lines + Compare tabs (Azure OpenAI)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Filter -> Ask AI finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "filtered lines analysed",
+     "ok": true,
+     "evidence": "Filtered lines reviewed (FILTER-AI-OK): CrashLoopBackOff present.\ntest/model-vision \u00b7 0.01s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "Azure api-key header",
+     "ok": true,
+     "evidence": "1"
+    },
+    {
+     "name": "Compare -> Ask AI finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "diff explained",
+     "ok": true,
+     "evidence": "Diff explained (DIFF-AI-OK): ALPHA pod is 0/1 CrashLoopBackOff while BRAVO is 1/1 Running.\ntest/model-vision \u00b7 0.01s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S06_AI_helpers_in_Filter_lines___Compare_tabs__Azure.png",
+   "seconds": 2.7
+  },
+  {
+   "id": "S07",
+   "title": "AI helper # natural language -> command (Ollama, no key)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "command bar filled with the generated literal command (not executed)",
+     "ok": true,
+     "evidence": "kubectl --context london-cluster1 get pods -A --field-selector=status.phase!=Running"
+    },
+    {
+     "name": "local provider (Ollama) needs no API key",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_AI_helper___natural_language____command__Ollama_.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S08",
+   "title": "Approval modes: readonly / ask (reject + approve) / auto / dangerous",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "readonly: write command denied, nothing changed",
+     "ok": true,
+     "evidence": "Result: not created - {\"error\": \"denied by policy: mode=readonly, risk=normal. Ask the user to switch mode or run it manually.\"}\ntest/model-vision \u00b7 0.03s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "ask: approval card shows command + reason",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ask + Reject: command not run",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ask + Approve: command ran on the real host",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "auto: command waits for approval",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "auto: approved command ran",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "auto: dangerous command (rm -rf) STILL needs approval + impact warning",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Approval_modes__readonly___ask__reject___approve.png",
+   "seconds": 6.8
+  },
+  {
+   "id": "S09",
+   "title": "Attachments (image + log) and text-only model fallback",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "image + log sent as multimodal parts",
+     "ok": true,
+     "evidence": "I received 1 media part(s) (MEDIA-OK). The log mentions CrashLoopBackOff.\ntest/model-vision \u00b7 0.03s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "request carried image_url part",
+     "ok": true,
+     "evidence": "['text', 'image_url']"
+    },
+    {
+     "name": "text-only model: auto-retried without the image, still answered",
+     "ok": true,
+     "evidence": "I received 0 media part(s) (MEDIA-OK).\ntest/model-noimg:free \u00b7 0.01s\n\u29c9\n\u21bb"
+    }
+   ],
+   "shot": "S09_Attachments__image___log__and_text_only_model_fa.png",
+   "seconds": 9.2
+  },
+  {
+   "id": "S10",
+   "title": "Privacy masking on / off",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "privacy ON: IMSI never leaves the PC (pseudonymised)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "privacy OFF: sent as typed",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S10_Privacy_masking_on___off.png",
+   "seconds": 2.9
+  },
+  {
+   "id": "S11",
+   "title": "Agent drives the UI: find in all tabs, dock panel, reset layout",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "search_tabs + text_transform tools answer from real tab data",
+     "ok": true,
+     "evidence": "Crash-looping pods (FINDALL-AI-OK): shop-web-7d9f8b6c5d-x2k4q\ntest/model-vision \u00b7 0.03s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "agent opened Find-all results for the user",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent docked Search results on the right",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent reset the window layout",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_Agent_drives_the_UI__find_in_all_tabs__dock_pane.png",
+   "seconds": 4.8
+  },
+  {
+   "id": "S12",
+   "title": "Quick chips + new conversation",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "K8s health chip runs a sweep and renders a table",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "New conversation clears the chat",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Quick_chips___new_conversation.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S13",
+   "title": "Conversation history, export, Stop",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "conversation history lists past chats",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "chat saved straight to the Downloads folder",
+     "ok": true,
+     "evidence": "/Users/runner/Downloads/dvsynq_chat_20261224_214228.md"
+    },
+    {
+     "name": "Stop interrupts streaming",
+     "ok": true,
+     "evidence": "25"
+    }
+   ],
+   "shot": "S13_Conversation_history__export__Stop.png",
+   "seconds": 4.1
+  },
+  {
+   "id": "S14",
+   "title": "AI helper: Tunnel doctor chip (real sshd probe, port conflict)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the server checks are shown on a card with their tab before they run",
+     "ok": true,
+     "evidence": "[\"\u26a0 Approval needed: Running `echo '== 1'; { (sshd -T 2>/dev/null || sudo -n sshd -T 2>/dev/null) | grep -Ei '^(allowtcp` on CHARLIE-hardened CHECK FIRST\\nEdits SSH server configuration.\\nRuns with elevated privileges.\\n\\nWill run in\\n3CHARLIE-hardened 127.0.0.1 CURRENT TAB\\n\u29c9 Copy command + summary\\n\u29c9 Command only\\n\u21e9 Save to Downloads\\nWhat it does \u00b7 from the AI\\nReads the SSH server's forwarding"
+    },
+    {
+     "name": "Tunnel doctor chip: run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent listed tunnels and ran the Tunnel Doctor on the failing ones",
+     "ok": true,
+     "evidence": "Tunnel doctor (TUNNEL-AI-OK): root causes found: AllowTcpForwarding, already in use, in use by\ntest/model-vision \u00b7 0.04s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "root cause AllowTcpForwarding found on the hardened sshd (real probe)",
+     "ok": true,
+     "evidence": "Tunnel doctor (TUNNEL-AI-OK): root causes found: AllowTcpForwarding, already in use, in use by\ntest/model-vision \u00b7 0.04s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "port conflict found for the clashing tunnel",
+     "ok": true,
+     "evidence": "Tunnel doctor (TUNNEL-AI-OK): root causes found: AllowTcpForwarding, already in use, in use by\ntest/model-vision \u00b7 0.04s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "tool chain list_tunnels -> diagnose_tunnel",
+     "ok": true,
+     "evidence": "['read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'read_terminal', 'search_tabs', 'run_command', 'read_terminal', 'search_tabs', 'run_command', 'read_terminal', 'search_tabs', 'run_command', 'run_command', 'read_terminal', 'search_tabs', 'run_command', 'run"
+    }
+   ],
+   "shot": "S14_AI_helper__Tunnel_doctor_chip__real_sshd_probe__.png",
+   "seconds": 3.6
+  },
+  {
+   "id": "S15",
+   "title": "AI helper: apply the Tunnel Doctor fix after approval",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "fix needs approval and shows what it changes",
+     "ok": true,
+     "evidence": "\u26a0 Approval needed: Applying fix use-free-local-portCHECK FIRST\nRestarts this tunnel (open connections through it drop).\n{\n \"fix_id\": \"use-free-local-port\",\n \"id\": \"e3114af3\"\n}\nWill use\nThe tunnel's own connection to ALPHA-k8s1 127.0.0.1\n\u29c9 Copy command + summary\n\u21e9 Save to Downloads\nWhat it does \u00b7 fro"
+    },
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tunnel moved to a free port and running",
+     "ok": true,
+     "evidence": "{'name': 'alpha-db-clash', 'type': 'L', 'session': '13f8bdafc518', 'listen_host': '127.0.0.1', 'listen_port': 49302, 'dest_host': '127.0.0.1', 'dest_port': 2222, 'id': 'e3114af3', 'running': True, 'error': '', 'connections': 0, 'owner': ''}"
+    },
+    {
+     "name": "real traffic through the fixed tunnel (sshd banner)",
+     "ok": true,
+     "evidence": "SSH-2.0-OpenSSH_9.9\r\n"
+    }
+   ],
+   "shot": "S15_AI_helper__apply_the_Tunnel_Doctor_fix_after_app.png",
+   "seconds": 9.2
+  },
+  {
+   "id": "S16",
+   "title": "AI helper: create a tunnel from a sentence",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "creating a tunnel asks first (ask mode)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent created + started the tunnel",
+     "ok": true,
+     "evidence": "Tunnel started (CREATE-TUNNEL-OK)\ntest/model-vision \u00b7 0.04s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "real sshd banner through the AI-made tunnel",
+     "ok": true,
+     "evidence": "SSH-2.0-OpenSSH_9.9\r\n"
+    },
+    {
+     "name": "Tunnels panel shows it running",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S16_AI_helper__create_a_tunnel_from_a_sentence.png",
+   "seconds": 2.1
+  },
+  {
+   "id": "S17",
+   "title": "Custom AI APIs and locally running AI (find, test, use)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Find local AI: GPT4All on port 4891 found with its models",
+     "ok": true,
+     "evidence": "GPT4All\nhttp://127.0.0.1:4891/v1\n2 model(s)\nUse this\nEdit first\u2026"
+    },
+    {
+     "name": "Use this: the local server is saved and selected as the provider",
+     "ok": true,
+     "evidence": "custom:gpt4all-this-mac-4891"
+    },
+    {
+     "name": "shown as a local model server, URL from the custom API",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Test connection works against the local server",
+     "ok": true,
+     "evidence": "Connected \u00b7 test/model-vision \u00b7 0.01s \u00b7 Save to apply"
+    },
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain answered through the local server",
+     "ok": true,
+     "evidence": "LOCAL-AI-OK model=test/model-vision\ntest/model-vision \u00b7 0.01s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "request went to the local port without any key",
+     "ok": true,
+     "evidence": "127.0.0.1:4891"
+    },
+    {
+     "name": "status bar names the local server",
+     "ok": true,
+     "evidence": "AI: \ud83d\udda5 GPT4All (this Mac:4891)/model-vision \u00b7 ask"
+    },
+    {
+     "name": "custom API: Test connection with a named key header",
+     "ok": true,
+     "evidence": "Connected \u00b7 test/model-vision \u00b7 0.01s"
+    },
+    {
+     "name": "key sent in X-Gateway-Key, extra header X-Tenant, no Bearer",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Save and use: gateway selected; both custom APIs listed with the built-in providers",
+     "ok": true,
+     "evidence": "['openrouter', 'openai', 'groq', 'deepseek', 'mistral', 'gemini', 'xai', 'together', 'perplexity', 'fireworks', 'cerebras', 'azure', 'ollama', 'lmstudio', 'anthropic', 'custom', '\ud83d\udda5 GPT4All (this Mac:4891) (local)', '\ud83d\udda5 Company AI gateway (local)']"
+    },
+    {
+     "name": "key kept in the vault, not in settings.json",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain answered through the gateway",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S17_Custom_AI_APIs_and_locally_running_AI__find__tes.png",
+   "seconds": 5.9
+  },
+  {
+   "id": "S18",
+   "title": "Custom AI API with company browser sign-in (SSO)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Credentials: browser sign-in shows the SSO fields and hides the API key",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Sign in: browser round trip with PKCE on the registered redirect port",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dialog shows the signed-in user",
+     "ok": true,
+     "evidence": "Signed in as ops.engineer@example.com \u00b7 renews automatically"
+    },
+    {
+     "name": "Company AI selected; key box explains browser sign-in",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "run finished",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain answered with the signed-in token as Bearer",
+     "ok": true,
+     "evidence": "Bearer eyJhbGciOiAib"
+    },
+    {
+     "name": "tokens kept out of the settings file",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S18_Custom_AI_API_with_company_browser_sign_in__SSO_.png",
+   "seconds": 4.8
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 18,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:42:57",
+ "platform": "darwin",
+ "model_requests": 46
+}
