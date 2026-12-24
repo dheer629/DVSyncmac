@@ -1,0 +1,12 @@
+2026-12-24 21:46:20 pid 10818 start DVSynq AI 1.1.41 exe=/Library/Frameworks/Python.framework/Versions/3.12/bin/python argv=['--out', 'e2e_out/native'] frozen=False
+2026-12-24 21:46:21 pid 10818 server up on 127.0.0.1:49817
+2026-12-24 21:46:21 pid 10818 opening WKWebView window (pywebview ?)
+2026-12-24 21:46:26 pid 10818 page loaded and connected after 8.8s from launch
+2026-12-24 21:49:41 pid 16224 start DVSynq AI 1.1.41 exe=/Applications/DVSynq.app/Contents/MacOS/DVSynq argv=[] frozen=True
+2026-12-24 21:49:42 pid 16224 server up on 127.0.0.1:49875
+2026-12-24 21:49:42 pid 16224 opening WKWebView window (pywebview ?)
+2026-12-24 21:49:44 pid 16224 page loaded and connected after 2.9s from launch
+2026-12-24 21:50:10 pid 17072 start DVSynq AI 1.1.41 exe=/Applications/DVSynq.app/Contents/MacOS/DVSynq argv=[] frozen=True
+2026-12-24 21:50:11 pid 17072 server up on 127.0.0.1:49896
+2026-12-24 21:50:11 pid 17072 opening WKWebView window (pywebview ?)
+2026-12-24 21:50:13 pid 17072 page loaded and connected after 2.6s from launch

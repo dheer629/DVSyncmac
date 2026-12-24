@@ -1,0 +1,16 @@
+ok    DMG mounts with the app and an Applications shortcut
+ok    code signature is intact
+ok    version command
+ok    installation checks (--smoke)
+ok    self-test: SSH, SFTP, tunnel, agent (--selftest)
+ok    window opened from Finder in 3 s
+ok    data folder is in ~/Library/Application Support/DVSynq
+ok    commands find Homebrew tools although Finder starts apps with a bare PATH
+ok    dvsynq connect opens the session in the running window
+ok    SSH session in the installed app runs typed commands
+ok    opening it again keeps one copy
+ok    password saved encrypted, key in the Keychain
+ok    Command+Q asks, then quits
+ok    second start in 3 s
+ok    saved password still works after a restart (Keychain read)
+APP E2E: 15/15 checks passed on macOS 15.8.3 x86_64
