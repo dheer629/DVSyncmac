@@ -1,0 +1,607 @@
+{
+ "suite": "Native macOS window",
+ "version": "1.1.41",
+ "macos": "15.8.3",
+ "arch": "arm64",
+ "steps": [
+  {
+   "id": "M01",
+   "title": "Start: native window and menu bar",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "running on macOS",
+     "ok": true,
+     "evidence": "macOS-15.8.3-arm64-arm-64bit"
+    },
+    {
+     "name": "page runs in the native WKWebView window",
+     "ok": true,
+     "evidence": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+    },
+    {
+     "name": "status bar shows the version",
+     "ok": true,
+     "evidence": "No tab\nAI: openrouter/auto · ask\nDVSynq AI\nv1.1.41\n"
+    },
+    {
+     "name": "system font and Menlo terminal font",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "open-file limit raised for many sessions",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "macOS menu bar in the usual order",
+     "ok": true,
+     "evidence": "['', 'File', 'Edit', 'View', 'Session', 'Tools', 'AI', 'Window', 'Help']"
+    }
+   ],
+   "shot": "M01-start.png",
+   "seconds": 0.9
+  },
+  {
+   "id": "M02",
+   "title": "Import SuperPuTTY sessions",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "7 sessions imported from SuperPuTTY XML",
+     "ok": true,
+     "evidence": "7"
+    },
+    {
+     "name": "folders kept",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "M02-import-superputty-sessions.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "M03",
+   "title": "SSH login typed on the keyboard",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "password asked inside the terminal, like PuTTY",
+     "ok": true,
+     "evidence": "opsuser@127.0.0.1's password: "
+    },
+    {
+     "name": "logged in to real OpenSSH with a typed password",
+     "ok": true,
+     "evidence": "opsuser@127.0.0.1's password: \nopsuser@mac:~$ "
+    },
+    {
+     "name": "typed command ran on the host as opsuser",
+     "ok": true,
+     "evidence": "opsuser@127.0.0.1's password: \nopsuser@mac:~$ sw_vers; whoami\nProductName:\t\tmacOS\nProductVersion:\t\t15.8.3\nBuildVersion:\t\t24H241\nopsuser\nopsuser@mac:~$ "
+    }
+   ],
+   "shot": "M03-ssh-login-typed-on-the-keyboard.png",
+   "seconds": 4.8
+  },
+  {
+   "id": "M04",
+   "title": "Copy, paste and Control keys",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Unicode typed and shown",
+     "ok": true,
+     "evidence": ":\t\tmacOS\nProductVersion:\t\t15.8.3\nBuildVersion:\t\t24H241\nopsuser\nopsuser@mac:~$ echo Größe-日本-✓\nGröße-日本-✓\nopsuser@mac:~$ "
+    },
+    {
+     "name": "Command+C puts the selection on the Mac pasteboard",
+     "ok": true,
+     "evidence": "Größe-日本-✓"
+    },
+    {
+     "name": "Command+V pastes once, UTF-8 intact",
+     "ok": true,
+     "evidence": "_vers; whoami\nProductName:\t\tmacOS\nProductVersion:\t\t15.8.3\nBuildVersion:\t\t24H241\nopsuser\nopsuser@mac:~$ echo Größe-日本-✓\nGröße-日本-✓\nopsuser@mac:~$ echo pasted-ünï-$((40+2))\npasted-ünï-42\nopsuser@mac:~$ "
+    },
+    {
+     "name": "Control+C goes to the shell and interrupts it",
+     "ok": true,
+     "evidence": "sion:\t\t24H241\nopsuser\nopsuser@mac:~$ echo Größe-日本-✓\nGröße-日本-✓\nopsuser@mac:~$ echo pasted-ünï-$((40+2))\npasted-ünï-42\nopsuser@mac:~$ sleep 60\n^C\nopsuser@mac:~$ echo after-$?\nafter-130\nopsuser@mac:~$ "
+    },
+    {
+     "name": "Control+A moves to the start of the line (not Select All)",
+     "ok": true,
+     "evidence": "on:         15.8.3\nBuildVersion:           24H241\nopsuser\nopsuser@mac:~$ echo Größe-日本-✓\nGröße-日本-✓\nopsuser@mac:~$ echo pasted-ünï-$((40+2))\npasted-ünï-42\nopsuser@mac:~$ sleep 60\n^C\nopsuser@mac:~$ echo after-$?\nafter-130\nopsuser@mac:~$ #echo one two three\nopsuser@mac:~$ \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    }
+   ],
+   "shot": "M04-copy-paste-and-control-keys.png",
+   "seconds": 10.9
+  },
+  {
+   "id": "M05",
+   "title": "Find in a real macOS log",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Command+F opens Find",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a match is selected in the terminal",
+     "ok": true,
+     "evidence": "SoftwareUpdateNotificationManager"
+    }
+   ],
+   "shot": "M05-find-in-a-real-macos-log.png",
+   "seconds": 6.6
+  },
+  {
+   "id": "M06",
+   "title": "Mac keyboard shortcuts",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Option+Command+F opens Find and Replace",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Command + and Command 0 zoom and restore",
+     "ok": true,
+     "evidence": "[14, 16]"
+    },
+    {
+     "name": "Command+K clears scrollback",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Command+/ opens the shortcut guide with Mac keys",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "M06-shortcuts.png",
+   "seconds": 4.9
+  },
+  {
+   "id": "M07",
+   "title": "Local shell on this Mac",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "local tab connected",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "login shell with UTF-8 and colours",
+     "ok": true,
+     "evidence": "d20-gt1022-af9aa0bb-ba29-4aed-87b8-d76177437fe8-9ABC199A2D13:DVSyncmac runner$ echo sh=$0 lang=$LANG term=$TERM_PROGRAM; tput colors; command -v brew\nsh=/bin/bash lang=en_US.UTF-8 term=DVSynq\n256\n/opt/homebrew/bin/brew\niad20-gt1022-af9aa0bb-ba29-4aed-87b8-d76177437fe8-9ABC199A2D13:DVSyncmac runner$ "
+    },
+    {
+     "name": "Homebrew is on PATH",
+     "ok": true,
+     "evidence": " term=$TERM_PROGRAM; tput colors; command -v brew\nsh=/bin/bash lang=en_US.UTF-8 term=DVSynq\n256\n/opt/homebrew/bin/brew\niad20-gt1022-af9aa0bb-ba29-4aed-87b8-d76177437fe8-9ABC199A2D13:DVSyncmac runner$ "
+    }
+   ],
+   "shot": "M07-local-shell-on-this-mac.png",
+   "seconds": 9.7
+  },
+  {
+   "id": "M08",
+   "title": "Four sites in a grid, passwords from the Keychain vault",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "four site tabs logged in with passwords from the vault",
+     "ok": true,
+     "evidence": "['t00528459', 't539e60c9', 'tc7af2dfb', 'te62c0473']"
+    },
+    {
+     "name": "each tab shows its own site",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "saved passwords are encrypted, never plain or base64",
+     "ok": true,
+     "evidence": "{\n  \"pw:637956a821ca\": \"keychain:zXq8gvY92CFZbJgyqda25LNs6tVwBLnXzjmTIcjrGHOflYS1XTvEHug=\",\n  \"pw:3eaea07deecd\": \"keycha"
+    },
+    {
+     "name": "the vault key is in the login Keychain",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "secrets file readable only by the user",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "M08-four-sites-grid.png",
+   "seconds": 10.0
+  },
+  {
+   "id": "M09",
+   "title": "Multi-run on four hosts",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "one command on four hosts; the site that differs stands out",
+     "ok": true,
+     "evidence": "{\"command\": \"grep tls_min_version prod/app.conf\", \"risk\": \"safe\", \"ts\": 1798148508.144285, \"results\": [{\"id\": \"t00528459\", \"title\": \"alpha9\", \"host\": \"127.0.0.1\", \"color\": \"#2EE59D\", \"exit_code\": 0, \"stdout\": \"tls_min_version=1.3\", \"stderr\": \"\", \"timed_out\": false, \"via\": \"terminal\", \"seconds\": 0.01}, {\"id\": \"t539e60c9\", \"title\": \"bravo9\", \"host\": \"127.0.0.1\", \"color\": \"#FFB020\", \"exit_code\": 0, \""
+    }
+   ],
+   "shot": "M09-multi-run-on-four-hosts.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "M10",
+   "title": "Transfer: SFTP upload, SCP fallback",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "remote folder listed over SFTP",
+     "ok": true,
+     "evidence": "6"
+    },
+    {
+     "name": "6 MB upload over SFTP is identical on the host",
+     "ok": true,
+     "evidence": "[{'job': 'xbbb1d3f0', 'direction': 'upload', 'files': 1, 'folders': 0, 'bytes': 6000000, 'seconds': 0.06, 'via': 'sftp'}, 'd5030c28810cf5b3969541166c5e87182a049114d1c78336c9c8210c21484a5e  /home/opsuser/payload ü.bin\\n']"
+    },
+    {
+     "name": "a server without SFTP: DVSynq does not switch to SCP by itself, it says so",
+     "ok": true,
+     "evidence": "{'refused': '{\"error\": \"ValueError: This host has no SFTP. Choose SCP: it types its folder commands into the terminal.\"}'}"
+    },
+    {
+     "name": "download over SCP, chosen by the user, is identical",
+     "ok": true,
+     "evidence": "{'job': 'xde6c1246', 'direction': 'download', 'files': 1, 'folders': 0, 'bytes': 6000000, 'seconds': 0.05, 'via': 'scp'}"
+    }
+   ],
+   "shot": "M10-transfer.png",
+   "seconds": 5.7
+  },
+  {
+   "id": "M11",
+   "title": "Save files from the native window",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Command+S saves the tab's output to Downloads",
+     "ok": true,
+     "evidence": "/Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/native/Downloads/ops-host_2026-12-24-21-41-55.txt"
+    },
+    {
+     "name": "Save scrollback writes a file",
+     "ok": true,
+     "evidence": "/Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/native/Downloads/ops-host_20261224_214156.txt"
+    },
+    {
+     "name": "a toast offers Show in Finder",
+     "ok": true,
+     "evidence": "Saved to ~/work/DVSyncmac/DVSyncmac/e2e_out/native/Downloads/ops-host_2026-12-24-21-41-55.txt Show in Finder\nSaved to ~/work/DVSyncmac/DVSyncmac/e2e_out/native/Downloads/ops-host_20261224_214156.txt Show in Finder"
+    }
+   ],
+   "shot": "M11-save-output.png",
+   "seconds": 1.9
+  },
+  {
+   "id": "M12",
+   "title": "Tunnels with real traffic, busy port detection",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "HTTP through a local forward (-L)",
+     "ok": true,
+     "evidence": "b'hello through the tunnel'"
+    },
+    {
+     "name": "HTTP through a SOCKS forward (-D)",
+     "ok": true,
+     "evidence": "CompletedProcess(args=['curl', '-s', '--noproxy', '', '--max-time', '10', '--socks5-hostname', '127.0.0.1:49826', 'http://127.0.0.1:49824/'], returncode=0, stdout=b'hello through the tunnel', stderr=b'')"
+    },
+    {
+     "name": "a port another program holds on all interfaces is reported busy",
+     "ok": true,
+     "evidence": "49834"
+    },
+    {
+     "name": "the program holding it is named (lsof)",
+     "ok": true,
+     "evidence": "[{'pid': '3932', 'process': 'Python', 'local': '*:49834'}]"
+    },
+    {
+     "name": "the reason is in plain words",
+     "ok": true,
+     "evidence": "port 49834 is already in use by Python (pid 3932)"
+    }
+   ],
+   "shot": "M12-tunnels.png",
+   "seconds": 2.3
+  },
+  {
+   "id": "M13",
+   "title": "Pulse monitoring of Mac hosts",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "load, CPU count, memory, disk and uptime read from a Mac host",
+     "ok": true,
+     "evidence": "{'id': 'tb76e95f6', 'title': 'ops-host', 'host': '127.0.0.1', 'protocol': 'ssh', 'status': 'connected', 'latency_ms': None, 'load1': 6.23, 'load5': 11.44, 'load15': 6.47, 'cpus': 3, 'mem_total_mb': 7168, 'mem_used_mb': 4141, 'mem_pct': 57.8, 'disks': {'/': 20, '/System/Volumes/Data': 86}, 'disk_pct': 86, 'uptime_s': 265, 'failed_units': [], 'hostname': 'iad20-gt1022-af9aa0bb-ba29-4aed-87b8-d76177437fe8-9ABC199A2D13.local', 'load_per_cpu': 2.08, 'level': 'crit', 'issues': ['load 6.23 on 3 CPU', '"
+    },
+    {
+     "name": "memory total matches the machine",
+     "ok": true,
+     "evidence": "[7168, 7168]"
+    }
+   ],
+   "shot": "M13-pulse.png",
+   "seconds": 3.1
+  },
+  {
+   "id": "M14",
+   "title": "Local OCR reads a screenshot",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "text read from a screenshot, offline",
+     "ok": true,
+     "evidence": "Error  4711:  disk full  on  ALPHA"
+    }
+   ],
+   "shot": "M14-ocr.png",
+   "seconds": 3.9
+  },
+  {
+   "id": "M15",
+   "title": "Light, dark and brand themes",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "light theme applied",
+     "ok": true,
+     "evidence": "theme-windows-light is-light"
+    },
+    {
+     "name": "dark theme applied",
+     "ok": true,
+     "evidence": "theme-windows-dark"
+    },
+    {
+     "name": "brand theme applied",
+     "ok": true,
+     "evidence": "theme-dvsynq"
+    }
+   ],
+   "shot": "M15-themes.png",
+   "seconds": 3.7
+  },
+  {
+   "id": "M16",
+   "title": "Native prompt: rename a tab",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "text prompts work as native dialogs",
+     "ok": true,
+     "evidence": "renamed-on-mac"
+    }
+   ],
+   "shot": "M16-rename.png",
+   "seconds": 4.0
+  },
+  {
+   "id": "M17",
+   "title": "Dialogs from the macOS menu bar",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "menu bar action opens settings",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "settings: no Windows-only wording",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "settings: fits without sideways scrolling",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "settings: expected text",
+     "ok": true,
+     "evidence": "⚙ Settings\n✕\nGeneral\nTerminal\nHighlighting\nAI agent\nApp theme\nDVSynq (brand default) – midnight black, cyan, violet\nSystem (follow macOS light/dark)\nLight – white, system colours\nDark – system colours"
+    },
+    {
+     "name": "menu bar action opens vault",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "vault: no Windows-only wording",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "vault: fits without sideways scrolling",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "vault: expected text",
+     "ok": true,
+     "evidence": "🔑 Credential vault\n✕\nName\tUser\tAuth\tKey\tPw\t\nAdd / update\n\nName\n\nUsername\n\nAuth\n\nKey file\nImport key…\nPassword\n\nSave identity\n"
+    },
+    {
+     "name": "menu bar action opens network-tools",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "network-tools: no Windows-only wording",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "network-tools: fits without sideways scrolling",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "menu bar action opens about",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "about: no Windows-only wording",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "about: fits without sideways scrolling",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "about: expected text",
+     "ok": true,
+     "evidence": "About DVSynq AI\n✕\n\nDVSynq AI v1.1.41\nTHINK. CONNECT. COMMAND.\nmacOS-native, local-first, AI-enabled\nDeveloper\nDheeraj Vishwakarma\nConnect on LinkedIn\nPRODUCT ECOSYSTEM (CLICK A ROW TO OPEN IT)\nModule\t"
+    }
+   ],
+   "shot": "M17-menus.png",
+   "seconds": 5.5
+  },
+  {
+   "id": "M18",
+   "title": "Data survives a restart",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "saved password decrypts after reopening the data folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sessions persist",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "M18-persistence.png",
+   "seconds": 0.6
+  },
+  {
+   "id": "M19",
+   "title": "Screenshots: own window, terminal, pasteboard, PDF",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "DVSynq takes a picture of its own window",
+     "ok": true,
+     "evidence": "iVBORw0KGgoAAAANSUhEUgAABdwAAAN8CAYAAABC+WiwAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAF3KADAAQAAAABAAADfAAAAAB4Kz66AABAAElEQVR4AexdCYBO1Rc/3wxjX8pS"
+    },
+    {
+     "name": "the picture shows the page at full size",
+     "ok": true,
+     "evidence": "(1500, 892)"
+    },
+    {
+     "name": "Tools > Screenshot of this terminal opens the gallery",
+     "ok": true,
+     "evidence": "📷 Screenshots\n✕\n+ This terminal\n+ All tabs\n+ Window\nShow name and time\nHide IP addresses and user@host\nRemove all\n\n renamed-on-mac\n✕\nClick a picture to enlarge it and black out parts. Pictures sent to Brain go to your AI provider, and text in pictures is not masked automatically.\n\nAttach to Brain\nCopy\nSave as PDF\nSave to Downloads\n"
+    },
+    {
+     "name": "Copy puts the picture on the Mac pasteboard as PNG and TIFF",
+     "ok": true,
+     "evidence": "«class PNGf», 288050, TIFF picture, 8260022, «class 8BPS», 1486852, GIF picture, 127247, «class jp2 », 417030, JPEG picture, 325741, «class BMP », 8256266, «class TPIC», 668045\n"
+    },
+    {
+     "name": "Save as PDF writes a PDF to Downloads",
+     "ok": true,
+     "evidence": "/Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/native/Downloads/dvsynq_screens_20261224_214222.pdf"
+    }
+   ],
+   "shot": "M19-screenshots.png",
+   "seconds": 1.8
+  },
+  {
+   "id": "M20",
+   "title": "Export terminal output to a file chosen in the macOS panel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Choose… opens the macOS save panel",
+     "ok": true,
+     "evidence": "['<objective-c class NSKVONotifying_WindowHost at 0x60000388d680>', '<objective-c class NSKVONotifying_TUINSWindow at 0x6000038943c0>', '<objective-c class NSKVONotifying_NSSavePanel at 0x6000038c8240>']"
+    },
+    {
+     "name": "the chosen path comes back into the window",
+     "ok": true,
+     "evidence": "/Users/runner/Documents/renamed-on-mac.log"
+    },
+    {
+     "name": "the terminal output is written there, with Mac line ends",
+     "ok": true,
+     "evidence": "/Users/runner/Documents/renamed-on-mac.log"
+    }
+   ],
+   "shot": "M20-export-panel.png",
+   "seconds": 3.6
+  },
+  {
+   "id": "M21",
+   "title": "DVSynq Brain: approve a command (local test model)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the command waits for approval",
+     "ok": true,
+     "evidence": "OS name. Read-only.\nStep by step · read by DVSynq from the command, without AI\nsw_vers\nRuns the program or script 'sw_vers'. DVSynq does not know it: check it before you approve\nAt least one step changes something, or is not on DVSynq's list of read-only commands.\nReject with a note…\nReject\nApprove\n"
+    },
+    {
+     "name": "Option+Y approves, as the button's hint says",
+     "ok": true,
+     "evidence": "queue the next message, or send it now to change course.\nWhich operating system does this host run?\n✎\n⇩\n⧉\n✓ Worked for 0.9s · 1 action\nThis host runs macOS (checked with sw_vers).\nlocal-test · 0s\n⧉\n↻\n"
+    },
+    {
+     "name": "after approval it ran in the visible terminal and the answer uses its output",
+     "ok": true,
+     "evidence": "val. I work on your current tab and ask before I use another one. You can keep typing while I work: queue the next message, or send it now to change course.\nWhich operating system does this host run?\n✎\n⇩\n⧉\n✓ Worked for 0.9s · 1 action\nThis host runs macOS (checked with sw_vers).\nlocal-test · 0s\n⧉\n↻\n"
+    }
+   ],
+   "shot": "M21-ai-brain.png",
+   "seconds": 2.7
+  },
+  {
+   "id": "M22",
+   "title": "No page errors",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "no JavaScript errors in the whole run",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "app memory stays reasonable with 7 sessions",
+     "ok": true,
+     "evidence": "872 MB"
+    }
+   ],
+   "shot": "M22-final.png",
+   "seconds": 0.6
+  }
+ ],
+ "checks": 80
+}

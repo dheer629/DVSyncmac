@@ -1,0 +1,9 @@
+{"time": 1798148599.1688929, "version": "1.1.41", "platform": "Darwin", "rss_mb": 84.0, "threads": 509, "event": "connected", "sessions": 100, "startup_s": 1.05}
+{"time": 1798148599.331292, "version": "1.1.41", "platform": "Darwin", "rss_mb": 84.5, "threads": 509, "event": "sample", "cycle": 1, "sessions": 100, "elapsed_s": 0.16, "p95_ms": 128.4, "max_ms": 150.8}
+{"time": 1798148609.561451, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.1, "threads": 509, "event": "sample", "cycle": 2, "sessions": 100, "elapsed_s": 10.39, "p95_ms": 201.9, "max_ms": 214.5}
+{"time": 1798148619.789362, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.2, "threads": 509, "event": "sample", "cycle": 3, "sessions": 100, "elapsed_s": 20.62, "p95_ms": 197.0, "max_ms": 223.7}
+{"time": 1798148629.977013, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.2, "threads": 509, "event": "sample", "cycle": 4, "sessions": 100, "elapsed_s": 30.81, "p95_ms": 179.8, "max_ms": 181.6}
+{"time": 1798148640.181448, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.3, "threads": 509, "event": "sample", "cycle": 5, "sessions": 100, "elapsed_s": 41.01, "p95_ms": 154.2, "max_ms": 171.7}
+{"time": 1798148650.387226, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.3, "threads": 509, "event": "sample", "cycle": 6, "sessions": 100, "elapsed_s": 51.22, "p95_ms": 197.8, "max_ms": 199.2}
+{"time": 1798148659.403539, "version": "1.1.41", "platform": "Darwin", "rss_mb": 85.4, "threads": 509, "event": "sample", "cycle": 7, "sessions": 100, "elapsed_s": 60.23, "p95_ms": 199.2, "max_ms": 213.9}
+{"time": 1798148659.7131908, "version": "1.1.41", "platform": "Darwin", "rss_mb": 70.4, "threads": 8, "event": "completed", "probes": 700, "sessions": 100, "duration_s": 60.23}
