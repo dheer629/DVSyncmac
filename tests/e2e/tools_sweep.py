@@ -59,7 +59,7 @@ async def run(out: Path):
     answers: list[str] = []
     asked: list[str] = []
     async with async_playwright() as p:
-        b = await (p.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else p.chromium.launch())
+        b = await (p.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--auto-accept-this-tab-capture", "--use-fake-ui-for-media-stream"]) if chrome else p.chromium.launch())
         ctx = await b.new_context(viewport={"width": 1600, "height": 940}, accept_downloads=True)
         await ctx.grant_permissions(["clipboard-read", "clipboard-write"])
         pg = await ctx.new_page()
@@ -379,7 +379,7 @@ async def run(out: Path):
             S(r, "DNS lookup", "127.0.0.1" in json.loads(await n("dns", "localhost"))["addresses"])
             S(r, "DNS lookup of a name that does not exist", "error" in json.loads(await n("dns", "nope.invalid")))
             got = json.loads(await n("ping", "127.0.0.1"))
-            S(r, "ping", got["ok"], got["output"][-200:])
+            S(r, "ping runs in a terminal you can see", got["exit_code"] == 0 and any(got["command"] in W.lines(i) for i in core.tabs.tabs), got)
             got = json.loads(await n("who_uses_port", port=core_port))
             S(r, "which process uses a local port: DVSynq finds itself", str(os.getpid()) in json.dumps(got) or "python" in json.dumps(got).lower(), got)
             got = json.loads(await n("find_free_port", port=20000))["free_port"]
@@ -461,7 +461,7 @@ async def run(out: Path):
 
         # ===================================================================== every menu entry
         async def s_menus(r):
-            skip = ("Close all tabs", "Releases and updates", "Open data", "Open text file", "Close tab", "Save as session", "Rename tab", "Send Ctrl+C", "Install the dvsynq command")
+            skip = ("Screenshot of the DVSynq window", "Close all tabs", "Releases and updates", "Open data", "Open text file", "Close tab", "Save as session", "Rename tab", "Send Ctrl+C", "Install the dvsynq command")
             seen = 0
             for m in await W.js("Object.keys(MENUS)"):
                 bad = []

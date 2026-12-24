@@ -612,9 +612,9 @@ class SSHTransport(Transport):
             if not data:
                 break
             self.on_data(data)
-        self.chan.status_event.wait(1.5)                 # the exit status can arrive just after the end of the output
-        if self.chan.exit_status_ready():
-            self._fire_close(f"remote shell exited ({self.chan.recv_exit_status()})")
+        self.chan.status_event.wait(3)                  # the server may send the exit code a moment after the end of the output
+        code = self.chan.exit_status if self.chan.status_event.is_set() else -1
+        self._fire_close(f"remote shell exited ({code})" if code >= 0 else "connection closed without an exit code")
 
     def write(self, data: bytes) -> None:
         if not self.closed:
@@ -626,47 +626,6 @@ class SSHTransport(Transport):
             self.chan.resize_pty(width=cols, height=rows)
         except Exception:
             pass
-
-    def exec(self, command: str, timeout: float = 60, max_bytes: int = 4_000_000,
-             stdin: bytes | None = None) -> tuple[int | None, bytes, bytes, bool]:
-        """Run a command on a separate channel. Returns (exit, stdout, stderr, timed_out)."""
-        tr = self.client.get_transport()
-        if not tr or not tr.is_active():
-            raise TransportError("SSH transport is not active")
-        ch = tr.open_session(timeout=15)
-        ch.settimeout(0.5)
-        ch.exec_command(command)
-        if stdin:
-            ch.sendall(stdin)
-            ch.shutdown_write()
-        out, err = bytearray(), bytearray()
-        t0 = time.time()
-        timed_out = False
-        while True:
-            got = False
-            try:
-                if ch.recv_ready():
-                    b = ch.recv(65536)
-                    if len(out) < max_bytes:
-                        out += b
-                    got = True
-                if ch.recv_stderr_ready():
-                    b = ch.recv_stderr(65536)
-                    if len(err) < max_bytes:
-                        err += b
-                    got = True
-            except socket.timeout:
-                pass
-            if ch.exit_status_ready() and not ch.recv_ready() and not ch.recv_stderr_ready():
-                break
-            if time.time() - t0 > timeout:
-                timed_out = True
-                break
-            if not got:
-                time.sleep(0.02)
-        code = ch.recv_exit_status() if not timed_out else None
-        ch.close()
-        return code, bytes(out), bytes(err), timed_out
 
     def sftp(self):
         with self._sftp_lock:
@@ -1063,10 +1022,6 @@ class LocalTransport(Transport):
                 self.proc.setwinsize(rows, cols)
         except Exception:
             pass
-
-    def exec(self, command: str, timeout: float = 60, max_bytes: int = 4_000_000,
-             stdin: bytes | None = None) -> tuple[int | None, bytes, bytes, bool]:
-        return run_local(command, timeout, max_bytes, stdin)
 
     def close(self) -> None:
         super().close()

@@ -16,7 +16,7 @@ from dvsynq.history import History  # noqa: E402
 
 
 def test_brand_identity():
-    assert APP_NAME == "DVSynq AI" and __version__ == "1.1.37"
+    assert APP_NAME == "DVSynq AI" and __version__ == "1.1.41"
     assert brand.TAGLINE == "Think. Connect. Command." and brand.DEVELOPER == "Dheeraj Vishwakarma"
     assert brand.LINKEDIN == "https://www.linkedin.com/in/dheeraj-vishwakarma-61350918"
     names = [m[2] for m in brand.MODULES]
@@ -38,12 +38,12 @@ def test_migration_from_dheerterm(tmp_path):
     old, new = tmp_path / "DheerTerm", tmp_path / "DVSynq"
     (old / "kb").mkdir(parents=True)
     (old / "settings.json").write_text(json.dumps({"theme": "midnight", "font_size": 16}))
-    (old / "sessions.json").write_text(json.dumps({"folders": [], "sessions": [{"name": "ALPHA9", "host": "10.0.0.9"}]}))
+    (old / "sessions.json").write_text(json.dumps({"folders": [], "sessions": [{"name": "LONDON", "host": "10.0.0.9"}]}))
     (old / "kb" / "x.md").write_text("# x")
     assert migrate_legacy(new, old) is True
     assert migrate_legacy(new, old) is False                # only once
     st = Store(new)
-    assert st.find_session("ALPHA9")["host"] == "10.0.0.9"
+    assert st.find_session("LONDON")["host"] == "10.0.0.9"
     assert st.settings["theme"] == "dvsynq" and st.settings["font_size"] == 16
     assert (new / "dvsynq.yaml").exists() and (new / "kb" / "x.md").exists() and (old / "settings.json").exists()
 
@@ -62,14 +62,14 @@ def test_yaml_config_roundtrip_and_recovery(tmp_path):
 
 def test_history_db(tmp_path):
     h = History(tmp_path / "dvsynq.db")
-    h.add("kubectl get pods -A", "cmdbar", "ALPHA9", "10.0.0.9", 0, 0.4)
-    h.add("df -h", "flow", "BRAVO9", "10.0.0.8")
-    h.add("kubectl get pods -A", "agent", "ALPHA9", "10.0.0.9", 0)
+    h.add("kubectl get pods -A", "cmdbar", "LONDON", "10.0.0.9", 0, 0.4)
+    h.add("df -h", "flow", "OSLO", "10.0.0.8")
+    h.add("kubectl get pods -A", "agent", "LONDON", "10.0.0.9", 0)
     h.add("   ", "cmdbar")                                       # blank ignored
     assert h.stats()["count"] == 3
     assert [r["command"] for r in h.search("kubectl")] == ["kubectl get pods -A"] * 2
     assert len(h.search("kubectl", unique=True)) == 1
-    assert h.search("", source="flow")[0]["session"] == "BRAVO9"
+    assert h.search("", source="flow")[0]["session"] == "OSLO"
     assert h.search("100%_literal") == []                        # LIKE wildcards escaped
     h.clear()
     assert h.stats()["count"] == 0
@@ -78,8 +78,8 @@ def test_history_db(tmp_path):
 def test_kube_commands_literal_and_safe():
     assert kube.command("pods", "prod-demo") == "kubectl get pods -n prod-demo -o wide"
     assert kube.command("pods") == "kubectl get pods -A -o wide"
-    assert kube.command("previous", "alpha9-prod-app-1131", "alpha9-11-k8s1-oidc", pod="app-x-7d9f") == \
-        "kubectl --context alpha9-11-k8s1-oidc -n alpha9-prod-app-1131 logs app-x-7d9f --all-containers --timestamps --previous --tail=300"
+    assert kube.command("previous", "london-shop-31", "london-cluster1", pod="shop-x-7d9f") == \
+        "kubectl --context london-cluster1 -n london-shop-31 logs shop-x-7d9f --all-containers --timestamps --previous --tail=300"
     assert kube.command("rollout_restart", "ns1", deploy="web") == "kubectl -n ns1 rollout restart deployment web"
     for bad in ("x; rm -rf /", "$(id)", "a b", "`id`", "ns|cat"):
         with pytest.raises(ValueError):
@@ -94,8 +94,8 @@ def test_kube_commands_literal_and_safe():
 
 
 def test_pulse_parse_and_grade():
-    ok = pulse.parse("0.20 0.30 0.40 1/100 5\n@\n8\n@\n16000 4000 12000\n@\n/ 40%\n/var 55%\n@\n3600.5 10\n@\n\n@\nalpha9-dir\n")
-    assert ok["level"] == "ok" and ok["cpus"] == 8 and ok["mem_pct"] == 25.0 and ok["disk_pct"] == 55 and ok["hostname"] == "alpha9-dir"
+    ok = pulse.parse("0.20 0.30 0.40 1/100 5\n@\n8\n@\n16000 4000 12000\n@\n/ 40%\n/var 55%\n@\n3600.5 10\n@\n\n@\nlondon-dir\n")
+    assert ok["level"] == "ok" and ok["cpus"] == 8 and ok["mem_pct"] == 25.0 and ok["disk_pct"] == 55 and ok["hostname"] == "london-dir"
     w = pulse.parse("9 9 9 1/1 1\n@\n8\n@\n100 90 10\n@\n/ 10%\n@\n10 1\n@\n\n@\nh\n")
     assert w["level"] == "warn" and any("memory 90.0%" in i for i in w["issues"])
     c = pulse.parse("1 1 1 1/1 1\n@\n2\n@\n100 10 90\n@\n/var 99%\n@\n10 1\n@\nrke2-server.service\n@\nh\n")
@@ -105,13 +105,13 @@ def test_pulse_parse_and_grade():
 
 def test_cli_offline_commands(tmp_path):
     st = Store(tmp_path)
-    st.upsert_session({"name": "ALPHA9", "folder": "PROD/ALPHA", "host": "10.20.30.40", "port": 22, "username": "opsuser"})
+    st.upsert_session({"name": "LONDON", "folder": "PROD/ALPHA", "host": "10.20.30.40", "port": 22, "username": "opsuser"})
     env = dict(os.environ, PYTHONPATH=str(ROOT), NO_COLOR="1")
     run = lambda *a: subprocess.run([sys.executable, "-m", "dvsynq", "--data-dir", str(tmp_path), *a], capture_output=True, text=True, env=env, timeout=60)  # noqa: E731
     r = run("version")
     assert r.returncode == 0 and r.stdout.strip() == f"DVSynq AI {__version__}"
     r = run("sessions", "--json")
-    assert json.loads(r.stdout)[0]["name"] == "ALPHA9"
+    assert json.loads(r.stdout)[0]["name"] == "LONDON"
     r = run("sessions")
     assert "PROD/ALPHA/" in r.stdout and "opsuser@10.20.30.40:22" in r.stdout
     r = run("config", "--path")
@@ -149,7 +149,7 @@ def test_new_conversation_does_not_see_old_attachments(tmp_path):
 def test_policy_quote_aware():
     """Found by the multi-tab sweep: '|' inside a quoted grep pattern was treated as a pipe -> needless approvals."""
     from dvsynq.ai.policy import classify
-    cases = {"grep -E 'role|file_mediation' ~/prod/app.conf": "safe",
+    cases = {"grep -E 'role|order_sync' ~/prod/app.conf": "safe",
              'kubectl get pods -A | grep -vE "Running|Completed"': "safe",
              "awk '{print $1; print $2}' /etc/hosts": "safe",
              "grep -E 'a|b' f; rm -rf /tmp/x": "dangerous",
@@ -271,13 +271,13 @@ def test_putty_proxy_settings_imported_and_merged():
     from dvsynq import importers
     reg = (r'''Windows Registry Editor Version 5.00
 
-[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\GATEWAY%20gateway]
+[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\Jump%20gateway]
 "HostName"="gw.example.net"
 "PortForwardings"="D1080,L8443=192.0.2.141:8443"
 
-[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\CHARLIE%20GitOps]
+[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\SiteA%20GitOps]
 "HostName"="192.0.2.38"
-"UserName"="opsuser"
+"UserName"="netops"
 "ProxyMethod"=dword:00000002
 "ProxyHost"="localhost"
 "ProxyPort"=dword:00000438
@@ -290,13 +290,13 @@ def test_putty_proxy_settings_imported_and_merged():
 "ProxyUsername"="jumper"
 ''')
     ps = {p["name"]: p for p in importers.import_putty_reg(reg)}
-    px = ps["CHARLIE GitOps"]["proxy"]
+    px = ps["SiteA GitOps"]["proxy"]
     assert px["type"] == "socks5" and px["host"] == "localhost" and px["port"] == 1080
     assert ps["Via bastion"]["jump"] == {"host": "bastion.example.net", "port": 22, "username": "jumper"}
-    assert {"type": "D", "listen_host": "127.0.0.1", "listen_port": 1080} in ps["GATEWAY gateway"]["tunnels"]
-    sp = importers.import_superputty_xml('<ArrayOfSessionData><SessionData SessionId="PROD/CHARLIE" SessionName="CHARLIE" '
-                                         'Host="192.0.2.38" Port="22" Proto="SSH" PuttySession="CHARLIE GitOps" Username="" /></ArrayOfSessionData>')[0]
-    assert importers.merge_putty_into(sp, ps["CHARLIE GitOps"]) and sp["proxy"]["port"] == 1080 and sp["username"] == "opsuser"
+    assert {"type": "D", "listen_host": "127.0.0.1", "listen_port": 1080} in ps["Jump gateway"]["tunnels"]
+    sp = importers.import_superputty_xml('<ArrayOfSessionData><SessionData SessionId="PROD/SiteA" SessionName="SiteA" '
+                                         'Host="192.0.2.38" Port="22" Proto="SSH" PuttySession="SiteA GitOps" Username="" /></ArrayOfSessionData>')[0]
+    assert importers.merge_putty_into(sp, ps["SiteA GitOps"]) and sp["proxy"]["port"] == 1080 and sp["username"] == "netops"
 
 
 def test_putty_dynamic_forward_with_empty_value_is_imported():
@@ -306,12 +306,12 @@ def test_putty_dynamic_forward_with_empty_value_is_imported():
 
 
 def test_superputty_user_at_host_is_split(tmp_path):
-    """SuperPuTTY Host="opsuser@192.0.2.62" (PuTTY splits it): user and host are separated, old saved sessions too."""
+    """SuperPuTTY Host="netops@192.0.2.62" (PuTTY splits it): user and host are separated, old saved sessions too."""
     from dvsynq.config import Store
     st = Store(tmp_path)
-    s = st.upsert_session({"name": "PROD--Tunnel-Model1-EM-GUI", "host": "opsuser@192.0.2.62", "port": 22})
-    assert (s["host"], s["username"]) == ("192.0.2.62", "opsuser")
-    s = st.upsert_session({"name": "Localhost-tunnelled", "host": "opsuser@localhost", "port": 3333, "username": "other"})
+    s = st.upsert_session({"name": "Site--Tunnel-GUI", "host": "netops@192.0.2.62", "port": 22})
+    assert (s["host"], s["username"]) == ("192.0.2.62", "netops")
+    s = st.upsert_session({"name": "Localhost-tunnelled", "host": "netops@localhost", "port": 3333, "username": "other"})
     assert (s["host"], s["username"]) == ("localhost", "other")
 
 

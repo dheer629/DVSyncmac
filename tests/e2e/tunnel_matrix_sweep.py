@@ -216,7 +216,7 @@ async def run(out: Path):
     P = {k: free() for k in ("gw_d", "gw_l", "site_l", "R", "busy", "free_l", "jump_l", "ec2_l", "ec2_d", "ec2_r", "http_l", "live_l", "v6")}
 
     # ------------------------------------------------------------------ -L / -D / -R basics + integrity + parallel
-    gw = save("GATEWAY", tunnels=[
+    gw = save("Jump gateway", tunnels=[
         {"type": "D", "listen_port": P["gw_d"]},
         {"type": "L", "listen_port": P["gw_l"], "dest_host": "127.0.0.1", "dest_port": web},
         {"type": "R", "listen_port": P["R"], "dest_host": "127.0.0.1", "dest_port": web}])
@@ -255,7 +255,7 @@ async def run(out: Path):
     await M.step("Data integrity (32 MB) and 30 parallel connections", t_integrity)
 
     # ------------------------------------------------------------------ interdependent sessions (gateway + site)
-    site = save("CHARLIE GitOps UI - GDS", port=2224, proxy={"type": "socks5", "host": "127.0.0.1", "port": P["gw_d"], "localhost": True},
+    site = save("Site A GitOps UI", port=2224, proxy={"type": "socks5", "host": "127.0.0.1", "port": P["gw_d"], "localhost": True},
                 connect_first=gw["id"], tunnels=[{"type": "L", "listen_port": P["site_l"], "dest_host": "127.0.0.1", "dest_port": web}])
 
     async def t_dependent(r):
@@ -279,7 +279,7 @@ async def run(out: Path):
         S(r, "the site's own -L works through the chain (PC -> SOCKS -> gateway -> site -> web)", TOKEN.encode() in body)
         chk = await on_core(core.tabs.check_tunnels(tab))
         S(r, "Check tunnels: proxy reachable and provided by the gateway session",
-          chk["proxy"] and chk["proxy"]["ok"] and "GATEWAY" in chk["proxy"]["detail"], chk["proxy"])
+          chk["proxy"] and chk["proxy"]["ok"] and "Jump gateway" in chk["proxy"]["detail"], chk["proxy"])
         S(r, "Check tunnels: the site's -L reaches its destination", chk["tunnels"] and all(t["ok"] for t in chk["tunnels"]), chk["tunnels"])
         T["site"], T["gw"] = tab, gw_tab
     await M.step("Session behind another session's SOCKS tunnel (gateway opened first automatically)", t_dependent)

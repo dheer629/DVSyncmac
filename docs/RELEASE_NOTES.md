@@ -2,21 +2,24 @@ DVSynq AI for the Mac: SSH tabs, SFTP/SCP, tunnels, Kubernetes, monitoring and a
 
 | Your Mac | Download |
 |---|---|
-| Apple silicon (M1 and later) | `DVSynq-1.1.37-AppleSilicon.dmg` |
-| Intel | `DVSynq-1.1.37-Intel.dmg` |
+| Apple silicon (M1 and later) | `DVSynq-1.1.41-AppleSilicon.dmg` |
+| Intel | `DVSynq-1.1.41-Intel.dmg` |
 
-macOS 14 or later. Compare the file with `SHA256SUMS.txt`: `shasum -a 256 DVSynq-1.1.37-AppleSilicon.dmg`
+macOS 14 or later. Compare the file with `SHA256SUMS.txt`: `shasum -a 256 DVSynq-1.1.41-AppleSilicon.dmg`
 
 **First start.** This build is not notarised by Apple, so macOS blocks it the first time. Drag DVSynq to Applications, open it once, then choose **System Settings → Privacy & Security → Open Anyway**.
 
+**Read this first:** proxy passwords of sessions were stored readable in `sessions.json`. This version encrypts them at the first start. Old copies of your data folder can still contain them.
+
 **New in this version**
 
-- **Security: a remote forward (`-R`) without a listen address** opened its port on the server's network. It now listens on `localhost` only.
-- **PuTTY settings that did nothing now work**: proxy for Telnet and Raw, proxy test, keepalive, local echo, window size while connecting, character set, close on clean exit, X11 cookie, serial flow control.
-- **PuTTY import** brings over about 20 more settings.
-- Servers that accept only keys (Amazon EC2, for example) say what to change.
-- Text tools: 64-bit numbers in JSON stay exact, sorting no longer adds an empty line, and **Copy grep command** works in `grep -E`.
+- **No hidden commands.** Kube, Pulse, Collect, Tunnel Doctor and scripts run in a terminal where you see them.
+- **Every suggested command has a colour**: safe, check first, not safe. Approval cards say what it does, why, and on which tabs.
+- **Brain opens sessions only after you approve them**, and you can queue messages while it works.
+- **Screenshots** of terminals and the window (**⇧⌘J**), with addresses hidden or parts blacked out.
+- **Export** chats and terminal output to Downloads, a file you choose or the end of a log file.
+- Many fixes, such as **Save as session** replacing the original and connections left open. See the [changelog](https://github.com/dheer629/DVSyncmac/blob/main/CHANGELOG.md).
 
-Same features, sessions and export format as DVSynq 1.1.37 for Windows. Move your setup with **File → Export configuration** on the PC and **File → Import** on the Mac.
+Same features, sessions and export format as DVSynq 1.1.41 for Windows. Move your setup with **File → Export configuration** on the PC and **File → Import** on the Mac.
 
-[User guide](https://github.com/dheer629/DVSyncmac/blob/main/docs/USER_GUIDE.md) · [Feature gallery](https://github.com/dheer629/DVSyncmac/blob/main/docs/GALLERY.md) · [Test report](https://github.com/dheer629/DVSyncmac/blob/main/docs/validation/1.1.37/README.md)
+[Documentation](https://github.com/dheer629/DVSyncmac/blob/main/docs/README.md) · [Test report](https://github.com/dheer629/DVSyncmac/blob/main/docs/test-report/README.md)

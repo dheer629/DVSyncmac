@@ -8,9 +8,9 @@ if (IS_MAC) document.documentElement.classList.add("mac");
 
 const MAC_KEYS = [
   [/Send Ctrl\+C/g, "Send ⌃C"], [/Ctrl\+Shift\+Tab/g, "⌃⇧Tab"], [/Ctrl\+Tab/g, "⌃Tab"], [/Ctrl\+F1\b/g, "⌥⌘T"],
-  [/Ctrl\+Shift\+([CV])\b/g, "⌘$1"], [/Ctrl\+H\b/g, "⌥⌘F"], [/Ctrl\+G\b/g, "⌘L"], [/Alt\+(\d)/g, "⌘$1"], [/Shift\+F3\b/g, "⇧F3"], [/(^|\s)F3\b/g, "$1⌘G"], [/(^|\s)F1\b/g, "$1⌘?"],
+  [/Ctrl\+Shift\+([CV])\b/g, "⌘$1"], [/Ctrl\+H\b/g, "⌥⌘F"], [/Ctrl\+G\b/g, "⌘L"], [/Alt\+(\d)/g, "⌘$1"], [/Shift\+F3\b/g, "⇧F3"], [/(^|\s)F3\b/g, "$1⌘G"], [/(^|\s)F1\b/g, "$1⌘?"], [/\bAlt\+(?=[A-Z]\b)/g, "⌥"],
   [/Ctrl\+Shift\+/g, "⇧⌘"], [/Ctrl\+/g, "⌘"], [/Ctrl ([+−-])/g, "⌘$1"], [/Ctrl\/Shift/g, "⌘/⇧"], [/\bShift\+(?=F\d)/g, "⇧"],
-  [/\bWindows Explorer\b|\bExplorer\b/g, "Finder"], [/\b[Tt]his PC\b/g, m => m[0] + "his Mac"], [/DPAPI encrypted/g, "encrypted, key in the macOS Keychain"],
+  [/\bWindows Explorer\b|\bExplorer\b/g, "Finder"], [/\b[Tt]his PC\b/g, m => m[0] + "his Mac"], [/\banother PC\b/g, "another computer"], [/DPAPI encrypted/g, "encrypted, key in the macOS Keychain"],
 ];
 const macText = s => IS_MAC && s ? MAC_KEYS.reduce((t, [rx, to]) => t.replace(rx, to), String(s)) : s;
 
@@ -24,7 +24,7 @@ function macLabels(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const n = w.currentNode;
-    if (/Ctrl|Alt\+|Explorer|DPAPI|his PC/.test(n.data) && !n.parentElement.closest("pre,textarea,code,script,style,.out,.mono,.xterm,.msg,article,table")) {
+    if (/Ctrl|Alt\+|Explorer|DPAPI|his PC|another PC/.test(n.data) && !n.parentElement.closest("pre,textarea,code,script,style,.out,.mono,.xterm,.msg,article,table")) {
       const t = macText(n.data);
       if (t !== n.data) n.data = t;
     }
@@ -33,7 +33,7 @@ function macLabels(root) {
 if (IS_MAC) {
   const fix = (el, a) => { const v = el.getAttribute(a), n = macText(v); if (v && n !== v) el.setAttribute(a, n); };
   document.addEventListener("mouseover", e => { const el = e.target.closest?.("[title]"); if (el) fix(el, "title"); }, true);
-  document.addEventListener("DOMContentLoaded", () => { document.querySelectorAll("[placeholder]").forEach(el => fix(el, "placeholder")); macLabels(document.body); });
+  document.addEventListener("DOMContentLoaded", () => { document.querySelectorAll("[placeholder]").forEach(el => fix(el, "placeholder")); macLabels(document.body); document.querySelectorAll("#menubar [title]").forEach(b => b.removeAttribute("title")); });      // no Alt+letter menus on a Mac
   document.addEventListener("focusin", e => { if (e.target.placeholder) fix(e.target, "placeholder"); });
 }
 

@@ -26,7 +26,7 @@ def test_texttools_ops():
     assert texttools.apply("unique", t).split("\n")[:2] == ["b", "a"]
     assert texttools.apply("count_dupes", "x\ny\nx").splitlines()[0].split() == ["2", "x"]
     assert "" not in texttools.apply("remove_blank", t).split("\n")
-    assert texttools.apply("b64decode", texttools.apply("b64encode", "alpha9-k8s1 ✓")) == "alpha9-k8s1 ✓"
+    assert texttools.apply("b64decode", texttools.apply("b64encode", "london-k8s1 ✓")) == "london-k8s1 ✓"
     assert texttools.apply("urldecode", texttools.apply("urlencode", "a b/c?d")) == "a b/c?d"
     assert json.loads(texttools.apply("json_pretty", '{"a":[1,2]}')) == {"a": [1, 2]}
     jwt = "eyJhbGciOiJIUzI1NiJ9." + texttools.apply("b64encode", '{"sub":"opsuser","exp":1000}').rstrip("=") + ".sig"
@@ -34,7 +34,7 @@ def test_texttools_ops():
     assert d["payload"]["sub"] == "opsuser" and d["payload"]["expired"] is True
     assert "2025-12-16" in texttools.apply("epoch_to_date", "1765862590")
     assert texttools.apply("extract_ips", "a 10.1.2.3:8443 b 999.1.1.1 10.1.2.3:8443") == "10.1.2.3:8443"
-    assert texttools.apply("extract_pods", "app-gen-7d9f8b6c5d-x2k4q 0/1") == "app-gen-7d9f8b6c5d-x2k4q"
+    assert texttools.apply("extract_pods", "shop-web-7d9f8b6c5d-x2k4q 0/1") == "shop-web-7d9f8b6c5d-x2k4q"
     assert texttools.apply("extract_errors", "ok\nERROR x\nwarn y") == "ERROR x\nwarn y"
     assert texttools.apply("column", "a b c\nd e f", "2") == "b\ne"
     assert texttools.apply("grep_v", "a\nb\nab", "a") == "b"
@@ -62,7 +62,7 @@ def test_agent_search_compare_transform(store):
         await core.tabs.wait_for(a, "DONE_A", 5, since=sa)
         await core.tabs.wait_for(b, "DONE_B", 5, since=sb)
         script = [
-            {"tool_calls": [{"name": "search_tabs", "arguments": {"pattern": "CrashLoop|Error"}},
+            {"tool_calls": [{"name": "search_tabs", "arguments": {"pattern": "CrashLoop|Error", "tabs": [a.id, b.id]}},
                             {"name": "compare_tabs", "arguments": {"tab_a": a.id, "tab_b": b.id}},
                             {"name": "text_transform", "arguments": {"op": "extract_errors", "tab": a.id}},
                             {"name": "ui_action", "arguments": {"action": "dock_panel", "value": "search:bottom"}},
@@ -72,7 +72,7 @@ def test_agent_search_compare_transform(store):
         mock, runner, url = await start_mock(script)
         store.update_settings({"ai": {"provider": "openrouter", "base_url": url, "model": "m", "mode": "ask", "stream": False}})
         (store.root / "ui_layout.json").write_text('{"v":2}')
-        core.agent.ask("which site has a failing pod?", {}, [])
+        core.agent.ask("which site has a failing pod? check all tabs", {}, [])
         await asyncio.wait_for(core.agent.task, 30)
         res = [json.loads(m["content"]) for m in mock.requests[1]["messages"] if m["role"] == "tool"]
         s = res[0]

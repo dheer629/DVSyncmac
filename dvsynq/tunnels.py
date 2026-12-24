@@ -17,10 +17,11 @@ class _Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, addr, handler):
+    def __init__(self, addr, handler, **k):
+        addr = ((addr[0] or "").strip("[]"), addr[1])
         if ":" in addr[0]:                                   # -L / -D on an IPv6 address, such as ::1
             self.address_family = socket.AF_INET6
-        super().__init__(addr, handler)
+        super().__init__(addr, handler, **k)
 
     def server_bind(self):
         from .nettools import IS_MAC, port_answers

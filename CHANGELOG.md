@@ -1,5 +1,48 @@
 # Changelog
 
+## DVSynq AI 1.1.41 · Mac edition
+
+Brings the Mac to the level of DVSynq 1.1.41 for Windows (its versions 1.1.38 to 1.1.41), tested on Apple silicon and Intel.
+
+**Security**
+
+- **Proxy passwords of sessions were stored readable** in `sessions.json`. They are encrypted now with the key in your Keychain, and
+  existing ones are converted at the first start. **Old copies of the data folder can still contain them.** Exports never did.
+- **No hidden commands.** Kube, Collect, Pulse, Tunnel Doctor, scripts, ping and the folder commands of SCP all run in a terminal
+  where you see them. Pulse runs only when you choose **Probe now**. Tunnel Doctor no longer signs in to a server by itself.
+- Brain asks before it opens sessions, uses another tab, reads or copies files on a host, starts a tunnel or looks at your screen.
+  It cannot change its own masking, risk rules, provider or model.
+- Commands that print secrets always ask. Several commands that change a system were labelled read-only. Your own "dangerous"
+  patterns count everywhere, also in the command bar.
+
+**Added**
+
+- **Colours for every suggested command**: green *SAFE*, amber *CHECK FIRST*, red *NOT SAFE*, decided by DVSynq's own rules.
+- **Approval cards** say what a command does, why it is needed, each step, and on which tabs it runs. Reject with a note, or approve
+  read-only commands for one task. Production tabs carry a red label.
+- **Type while Brain works**: queue a message, or send it now (**⌘Enter**). Edit earlier messages and keep both versions. Search,
+  rename and star conversations. Everything survives a reload.
+- **Screenshots** (**⇧⌘J**) of a terminal, all tabs or the window. Hide addresses or black out parts, then save, copy, make a PDF or
+  attach them to Brain.
+- **Export** chats (HTML, Markdown, text, JSON) and terminal output, to Downloads, to a file you choose or to the end of a log.
+- Quick connect accepts a whole command, such as `ssh -p 2222 user@host`.
+- New documentation with pictures from a Mac, and a [test report](docs/test-report/README.md) with every feature and test case.
+
+**Fixed**
+
+- **Save as session** replaced the original session. Closing a tab while it was connecting left the connection open.
+- A command on several tabs waited up to two minutes when one of the tabs was closed.
+- DVSynq's end marker appeared in the output of commands wider than the terminal.
+- `dvsynq ask --attach` failed. Two windows in one browser locked each other out. A `::` in a command, such as an IPv6 address,
+  cut the steps of a procedure. MobaXterm imports skipped sessions with a space after `=`.
+
+**Made for the Mac**
+
+- A picture of the DVSynq window needs no Screen Recording permission. Copied pictures go to the pasteboard as PNG and TIFF.
+- **⌘Enter** sends at once, and **⌥Y** / **⌥N** approve or reject.
+- Files are chosen in the macOS save panel, and text files get Mac line ends. "Which process uses this port" uses `lsof`.
+- SCP folder lists work in the visible terminal of Mac and BSD hosts too.
+
 ## DVSynq AI 1.1.37 · Mac edition
 
 Every PuTTY setting and every tool was tested against real servers. These faults were found and fixed.

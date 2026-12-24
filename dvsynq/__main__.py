@@ -2,7 +2,7 @@
 
   DVSynq.app / DVSynq.exe    native window (WKWebView on macOS, Edge WebView2 on Windows)
   dvsynq <command> ...       command line (connect, sessions, kube, monitor, sftp, ai, ask, history, config, login) - see cli.py
-  DVSynq.exe --open ALPHA9     open the window with a session tab
+  DVSynq.exe --open web-01     open the window with a session tab
   DVSynq.exe --browser       open in Edge/Chrome app window instead
   DVSynq.exe --port 8822     fixed port (default random)
   DVSynq.exe --smoke         installation checks (exit code 0 = all pass)
@@ -206,6 +206,20 @@ def _attach_console() -> bool:
     return False
 
 
+def file_dialog(win, kind: str, name: str) -> str:
+    """The system's own file dialog. Returns "" when the user cancels."""
+    import webview
+    D = getattr(webview, "FileDialog", None)
+    typ = {"save": D.SAVE, "open": D.OPEN, "folder": D.FOLDER}[kind] if D else {"save": webview.SAVE_DIALOG, "open": webview.OPEN_DIALOG, "folder": webview.FOLDER_DIALOG}[kind]
+    kw = {} if kind == "folder" else {"file_types": ("Log and text files (*.log;*.txt;*.md)", "All files (*.*)")}
+    if kind == "save":
+        kw["save_filename"] = name or "dvsynq.log"
+        if name.endswith((".html", ".json", ".zip")):
+            kw["file_types"] = (f"{name.rsplit('.', 1)[1].upper()} (*.{name.rsplit('.', 1)[1]})", "All files (*.*)")
+    r = win.create_file_dialog(typ, **kw)
+    return (r if isinstance(r, str) else r[0]) if r else ""
+
+
 def main(argv=None) -> int:
     argv = [a for a in (sys.argv[1:] if argv is None else argv) if not a.startswith("-psn_")]     # added by old Finder versions
     if IS_MAC:
@@ -308,6 +322,7 @@ def main(argv=None) -> int:
                 opts["menu"] = mac.native_menu(win.evaluate_js)
                 win.events.loaded += lambda *a: mac.tidy_menu_bar()
                 core.activity = mac.keep_awake_in_background()
+            core.on_pick = lambda kind, name: file_dialog(win, kind, name)
             _stage(f"opening {'WKWebView' if IS_MAC else 'WebView2'} window (pywebview {getattr(webview, '__version__', '?')})")
             _window_watchdog(core, url, float(os.environ.get("DVSYNQ_WINDOW_WAIT") or 40))
             webview.start(private_mode=False, storage_path=os.path.join(core.store.root, "webview"), **opts)

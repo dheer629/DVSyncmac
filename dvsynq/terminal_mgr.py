@@ -3,13 +3,14 @@ transport reader threads hand bytes over with call_soon_threadsafe.
 
 Features: scrollback text model (for AI + search), keyword highlighting (SecureCRT),
 logon actions expect/send, startup commands, auto-reconnect, timestamped logging,
-macro recording, wait_for(regex), command exec (SSH exec channel / local / marker).
+macro recording, wait_for(regex), command exec (typed into the terminal, never hidden).
 """
 from __future__ import annotations
 
 import asyncio
 import codecs
 import collections
+import contextvars
 import datetime as dt
 import itertools
 import sys
@@ -46,10 +47,27 @@ def strip_ansi(s: str) -> str:
     return ANSI_RE.sub("", s)
 
 
-def _clean_line(line: str) -> str:
+def _typed_echo(body: str, typed: str) -> int:
+    """Where the shell's echo of a typed line ends in raw terminal output (0 = not found). At the right-hand edge of
+    the terminal readline repeats a character and returns ("N\\rN" or " \\rN"), so the text is not simply contained."""
+    tail = typed[-24:]
+    gap = r"(?:\x1b\[[0-9;?]*[A-Za-z])*"
+    rx = "".join(rf"{gap}(?:(?:{re.escape(ch)}| )?\r+\n?{gap})?{re.escape(ch)}" for ch in tail)
+    ends = [m.end() for m in re.finditer(rx + rf"{gap}[ ]?\r*{gap}\r*\n", body)]
+    return ends[-1] if ends else 0        # typed before the prompt was there: the line is echoed twice
+
+
+def _clean_line(line: str, cols: int = 0) -> str:
     if "\r" in line:
-        parts = [p for p in line.split("\r") if p]
-        line = parts[-1] if parts else ""
+        cur = ""
+        for p in line.split("\r"):
+            if not p:
+                continue
+            # At the right-hand edge a shell writes one character into the next row and returns ("x \ry" or "xy\ry"): the
+            # typed line goes on there. Any other return starts the line again.
+            row = len(cur) - 1
+            cur = cur[:-1] + p if cols > 1 and row >= cols and row % cols == 0 and cur[-1] in (" ", p[0]) else p
+        line = cur
     while "\b" in line:
         i = line.index("\b")
         line = line[: max(0, i - 1)] + line[i + 1:]
@@ -179,6 +197,12 @@ class Tab:
         self._model(text)
         self._log(text)
 
+    def note(self, text: str) -> None:
+        """A line from DVSynq itself, shown in the terminal but never sent to the host."""
+        shown = f"\r\n\x1b[2m[DVSynq] {strip_ansi(text)}\x1b[0m\r\n"
+        self._push_replay(shown)
+        self.mgr.emit({"t": "out", "tab": self.id, "d": shown})
+
     def _highlight(self, text: str, hl: Highlighter) -> str:
         text = self.esc_hold + text
         self.esc_hold = ""
@@ -207,7 +231,7 @@ class Tab:
         parts = buf.split("\n")
         self.partial = parts.pop()
         for p in parts:
-            self.lines.append(_clean_line(p))
+            self.lines.append(_clean_line(p, self.cols))
         if self.waiters:
             self._check_waiters()
 
@@ -251,8 +275,28 @@ class Tab:
     def tail_lines(self, n: int = 200) -> list[str]:
         out = list(self.lines)[-n:] if n else list(self.lines)
         if self.partial:
-            out.append(_clean_line(self.partial))
+            out.append(_clean_line(self.partial, self.cols))
         return out
+
+
+#: Set while Brain (the AI agent) works. App.open_session refuses a session that was not approved.
+#: {"open": True} = the sessions of this call were approved on a card.
+BRAIN: contextvars.ContextVar = contextvars.ContextVar("dvsynq_brain", default=None)
+
+
+class VisibleShell:
+    """What the file transfer and similar helpers get instead of an SSH command channel: exec() types the command into the
+    tab's terminal, where the user sees it and its output. Call it from a worker thread."""
+
+    def __init__(self, mgr: "TabManager", tab: Tab):
+        self._mgr, self._tab, self.client = mgr, tab, getattr(tab.transport, "client", None)
+
+    def exec(self, command: str, timeout: float = 60, **_) -> tuple[int | None, bytes, bytes, bool]:
+        r = asyncio.run_coroutine_threadsafe(self._mgr.exec(self._tab, command, timeout), self._mgr.loop).result(timeout + 30)
+        return r["exit_code"], r["stdout"].encode(), b"", r["timed_out"]
+
+    def note(self, text: str) -> None:
+        self._mgr.loop.call_soon_threadsafe(self._tab.note, text)
 
 
 class TabManager:
@@ -305,9 +349,13 @@ class TabManager:
             tabs.append(tab)
         return tabs
 
+    def _changed(self, tab: Tab) -> None:
+        if tab.id in self.tabs:                       # a late event must not bring a closed tab back into the window
+            self.emit({"t": "tab", "tab": tab.info()})
+
     def _status(self, tab: Tab, status: str, reason: str = "") -> None:
         tab.status, tab.reason = status, reason
-        self.emit({"t": "tab", "tab": tab.info()})
+        self._changed(tab)
 
     # --------------------------------------------------------------- open
     async def open(self, session: dict, password: str | None = None, cols: int = 120, rows: int = 32,
@@ -318,6 +366,9 @@ class TabManager:
         tab = reuse or Tab(self, session, title)
         if not reuse and not tab.color:
             tab.color = self.pick_color(session)
+        # PuTTY "Window": a fixed size of the session wins over the size of the pane
+        if int(session.get("cols") or 0) > 0 and int(session.get("rows") or 0) > 0:
+            cols, rows = int(session["cols"]), int(session["rows"])
         tab.cols, tab.rows = cols, rows
         if not reuse:
             self.tabs[tab.id] = tab
@@ -617,7 +668,7 @@ class TabManager:
             before = len(tab.tunnels)
             await self._start_session_tunnels(tab, tab.transport, add)
             started = len(tab.tunnels) - before
-        self.emit({"t": "tab", "tab": tab.info()})
+        self._changed(tab)
         return {"started": started, "stopped": stopped, "errors": tab.tunnel_errors or []}
 
     def _needs_username(self, tab: Tab) -> bool:
@@ -689,10 +740,20 @@ class TabManager:
             tr.preauth = pre                     # try the password on the connection that asked for it
         tab.connection_id = uuid.uuid4().hex
         tab.transport = tr
+
+        def gone() -> bool:                                # closed or reconnected while this connection was being made
+            return tab.id not in self.tabs or tab.transport is not tr
         try:
             await loop.run_in_executor(None, tr.connect)
+            if gone():
+                await loop.run_in_executor(None, tr.close)      # never keep a connection that has no tab
+                return "closed"
             tab.preauth = None
         except NeedPassword as e:
+            if gone():
+                if getattr(e, "client", None) is not None:
+                    await loop.run_in_executor(None, e.client.close)
+                return "closed"
             if getattr(e, "client", None) is not None:
                 self._drop_preauth(tab)
                 tab.preauth = (e.client, e.username)
@@ -703,6 +764,8 @@ class TabManager:
             self.emit({"t": "need_password", "tab": tab.id, "reason": str(e), "session": tab.session.get("name"), "inline": True})
             return "need_password"
         except Exception as e:
+            if gone():
+                return "closed"
             if password and "authentication failed" in str(e).lower():
                 tab.reason = "password required"
                 if "closed the connection" in str(e):
@@ -727,6 +790,8 @@ class TabManager:
             self.start_log(tab)
         tr.start_reader()
         self._status(tab, "connected")
+        if (tr.cols, tr.rows) != (tab.cols, tab.rows):     # the window was resized while the connection was being made
+            self.resize(tab, tab.cols, tab.rows)
         if tab.session.get("protocol") == "ssh" and tab.session.get("tunnels"):
             await self._start_session_tunnels(tab, tr)
         asyncio.ensure_future(self._post_login(tab))
@@ -757,6 +822,9 @@ class TabManager:
                 tn.on_event = lambda m, tab=tab: self.loop.call_soon_threadsafe(
                     self.emit, {"t": "toast", "level": "warn", "msg": f"{tab.title}: {m}"})
                 await self.loop.run_in_executor(None, tn.start)
+                if tab.id not in self.tabs or tab.transport is not tr:      # closed meanwhile: leave no open port behind
+                    await self.loop.run_in_executor(None, tn.stop)
+                    return
                 tab.tunnels.append(tn)
             except Exception as e:
                 failed.append((spec, str(e)))
@@ -784,7 +852,7 @@ class TabManager:
                 msg += ("\x1b[2m   Another program (often PuTTY/SuperPuTTY with the same session open) already has these ports."
                         " Close it, or change the local port in the session's Tunnels tab.\x1b[0m\r\n")
             tab.ingest(msg.encode())
-        self.emit({"t": "tab", "tab": tab.info()})
+        self._changed(tab)
 
     async def _post_login(self, tab: Tab) -> None:
         for act in tab.session.get("logon_actions") or []:
@@ -794,6 +862,8 @@ class TabManager:
                     await self.wait_for(tab, exp, float(act.get("timeout") or 15), since=0)
                 except asyncio.TimeoutError:
                     tab.ingest(f"\r\n[DVSynq] logon action: '{exp}' not seen, stopping actions\r\n".encode())
+                    return
+                except TransportError:                           # the tab was closed meanwhile
                     return
             if send:
                 self.write(tab, _unescape(send))
@@ -805,6 +875,13 @@ class TabManager:
                 self.write(tab, c + "\r")
                 await asyncio.sleep(0.25)
 
+    @staticmethod
+    def _fail_waiters(tab: Tab, why: str, commands_only: bool = False) -> None:
+        """Whoever waits for output of this tab gets an answer now, not after the time limit."""
+        for rx, _, f in tab.waiters:
+            if not f.done() and (not commands_only or rx.pattern.startswith("__DT")):
+                f.set_exception(TransportError(why))
+
     def _on_closed(self, tab: Tab, reason: str) -> None:
         for tn in tab.tunnels:
             tn.stop()
@@ -814,6 +891,7 @@ class TabManager:
         if tab.user_closed:
             return
         self._status(tab, "closed", reason)
+        self._fail_waiters(tab, "The connection closed while the command was running.", commands_only=True)
         tab.ingest(f"\r\n\x1b[33m[DVSynq] session closed: {reason}\x1b[0m\r\n".encode())
         if tab.session.get("auto_reconnect"):
             self._schedule_reconnect(tab)
@@ -858,9 +936,7 @@ class TabManager:
         self.tabs.pop(tab.id, None)
         if tab.id in self.order:
             self.order.remove(tab.id)
-        for _, _, f in tab.waiters:
-            if not f.done():
-                f.cancel()
+        self._fail_waiters(tab, "The tab was closed.")
         self.emit({"t": "tab_closed", "tab": tab.id})
 
     # --------------------------------------------------------------- io
@@ -932,23 +1008,29 @@ class TabManager:
         tab._check_waiters()
         return await asyncio.wait_for(fut, timeout)
 
-    async def exec(self, tab: Tab, command: str, timeout: float = 60, visible: bool = False) -> dict:
-        """Run a command and capture output. SSH/local: separate exec channel (clean output,
-        real exit code). Telnet/serial/raw (or visible=True): typed into the terminal and
-        delimited with an echo marker."""
+    async def _shell_ready(self, tab: Tab) -> None:
+        """Just after signing in the shell still runs its start files. What is typed then can be lost or mix with their
+        output, so wait until the terminal has been quiet for a moment."""
+        t0 = tab.connected_at or 0
+        end, quiet, seen = time.time() + 5, time.time(), tab.stream_end
+        while time.time() - t0 < 3 and time.time() < end and time.time() - quiet < 0.4:
+            await asyncio.sleep(0.05)
+            if tab.stream_end != seen or not tab.stream:
+                quiet, seen = time.time(), tab.stream_end
+
+    async def exec(self, tab: Tab, command: str, timeout: float = 60) -> dict:
+        """Run a command and capture its output. There is one way only: typed into the terminal, where the user sees the
+        command and the output. DVSynq has no hidden command channel. An echoed marker tells where it ends."""
         tr = tab.transport
         if not tr or tab.status != "connected":
             raise TransportError(f"tab {tab.id} is not connected ({tab.status})")
-        if tr.supports_exec and not visible:
-            t0 = time.time()
-            code, out, err, to = await self.loop.run_in_executor(None, lambda: tr.exec(command, timeout))
-            enc = tab.session.get("encoding") or "utf-8"
-            return {"exit_code": code, "stdout": out.decode(enc, "replace"), "stderr": err.decode(enc, "replace"),
-                    "timed_out": to, "seconds": round(time.time() - t0, 2), "via": "exec-channel"}
         async with tab.exec_lock:
+            await self._shell_ready(tab)
             n = next(_counter)
             marker = f"__DT{n}END"
             start = tab.stream_end
+            if tab.id not in self.tabs:
+                raise TransportError("The tab was closed.")
             if tab.transport is not tr or tab.status != "connected":
                 raise TransportError("Connection changed while waiting for terminal")
             shell = str(tab.session.get("shell") or "").lower()
@@ -971,7 +1053,9 @@ class TabManager:
                 body = tab.text_between(start, tab.stream_end)
                 code, to = None, True
             lines = body.replace("\r\n", "\n").replace("\r", "").split("\n")
-            if lines and marker in lines[0]:
+            if "\n" not in command.strip() and (echo := _typed_echo(body, line)):
+                lines = body[echo:].replace("\r\n", "\n").replace("\r", "").split("\n")
+            elif lines and marker in lines[0]:
                 lines = lines[1:]  # drop echoed command
             out = "\n".join(_clean_line(x) for x in lines).rstrip()
             out = re.sub(r"\n?[^\n]*$", "", out) if out.endswith(marker) else out
@@ -986,7 +1070,7 @@ class TabManager:
         path = self.store.root / "logs" / f"{dt.datetime.now():%Y%m%d-%H%M%S}_{safe}.log"
         tab.log_fh = open(path, "a", encoding="utf-8")
         tab.log_line_start = True
-        self.emit({"t": "tab", "tab": tab.info()})
+        self._changed(tab)
         return str(path)
 
     def stop_log(self, tab: Tab) -> None:
@@ -998,7 +1082,7 @@ class TabManager:
     def start_recording(self, tab: Tab) -> None:
         tab.recording = []
         tab.rec_t = time.time()
-        self.emit({"t": "tab", "tab": tab.info()})
+        self._changed(tab)
 
     def stop_recording(self, tab: Tab, name: str) -> dict:
         steps = tab.recording or []
@@ -1007,7 +1091,9 @@ class TabManager:
         if steps:
             self.store.macros[name] = macro
             self.store.save_macros()
-        self.emit({"t": "tab", "tab": tab.info()})
+        else:
+            self.emit({"t": "toast", "level": "warn", "msg": "Nothing was typed while recording, so no macro was saved."})
+        self._changed(tab)
         return macro
 
     async def play_macro(self, tab: Tab, name: str, speed: float = 1.0) -> int:
@@ -1034,7 +1120,7 @@ class TabManager:
                 tab.latency_ms = round(await asyncio.wait_for(self.loop.run_in_executor(None, ping), 8), 1)
             except Exception:
                 tab.latency_ms = None
-            self.emit({"t": "tab", "tab": tab.info()})
+            self._changed(tab)
 
 
 def _unescape(s: str) -> str:

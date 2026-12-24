@@ -1,0 +1,148 @@
+# Terminal
+
+## Tabs and views
+
+| To | Do this |
+|---|---|
+| Switch tabs | **⌃Tab**, or **⌘1** to **⌘9** |
+| Find an open terminal | **⇧⌘Space**, then type a name, host or state |
+| See all terminals | **⇧⌘G** |
+| Duplicate, close | **⇧⌘D**, **⌘W** |
+| Rename, colour, reconnect, record, log | Right-click the tab |
+
+![Three terminals in the grid view](images/grid-view.webp)
+
+Three marks tell you where you are. They are independent of each other.
+
+| Mark | Meaning |
+|---|---|
+| **CURRENT** | The terminal that receives your typing |
+| **NEW** | Output you have not seen yet |
+| Check mark | The tab is selected for commands to several hosts |
+
+![Switch terminal: type part of a name or host](images/switch-terminal.webp)
+
+## Copy and paste
+
+Selecting text copies it, and a right-click pastes, as in PuTTY. **Shift+right-click** opens the menu. **⌘C** copies and **⌘V** pastes. **⌃C** interrupts the running command: ⌃ keys always go to the shell.
+
+## Send one command to several hosts
+
+1. Press **⇧⌘B** and select the tabs. **Site folder** selects every open tab of a folder.
+2. Choose a mode:
+
+   | Mode | What Enter does |
+   |---|---|
+   | **Collect** | Runs the command in all selected terminals at once and shows the results side by side. |
+   | **Type** | Types the command into every selected terminal, for menus and interactive tools |
+
+3. Check the number of targets, type the command and press Enter.
+
+![The same file on three hosts, with the lines that differ highlighted](images/multi-run.webp)
+
+Lines that differ from the first host are highlighted. **Differences only** hides the rest. Read the exit codes first: a missing file is not the same as a stopped service.
+
+![The multi-tab bar in Type mode with three targets](images/multi-tab.webp)
+
+Dangerous commands ask for confirmation. If a connection fails, check each terminal before you repeat a command, because some hosts may already have run it.
+
+To mirror every key you type, see [MultiExec](automation.md#multiexec).
+
+## Find and replace
+
+| To | Press |
+|---|---|
+| Find in this tab | **⌘F**, then **F3** and **⇧F3** |
+| Find in all tabs | **⇧⌘H**, then **F4** and **⇧F4** |
+| Replace in a copy of the output | **⌥⌘F** |
+| Go to a line | **⌘L** |
+| Set or visit a bookmark | **⌘F2**, **F2** |
+
+![Find in one terminal](images/find.webp)
+
+![Search results from all tabs, grouped by terminal](images/find-all-tabs.webp)
+
+Matching can use case, whole words and regular expressions. In a replacement, `$1` stands for the first group.
+
+## Filter lines
+
+**⇧⌘L** shows only the lines that match, with presets for errors, Kubernetes problems, HTTP errors and IP addresses. It can also invert the match and add lines of context.
+
+![Filter lines with the Errors preset](images/filter-lines.webp)
+
+## Compare two terminals
+
+**⇧⌘K** compares the output of two tabs. Select **ignore numbers / ages / timestamps** to compare the same `kubectl` output from two sites.
+
+![Two configuration files compared line by line](images/compare-tabs.webp)
+
+## Text tools
+
+**⇧⌘Y** opens the text workbench. It sorts, removes duplicates, formats JSON and YAML, encodes, converts times, and extracts IP addresses, pod names and errors. It opens and saves files in any common encoding and line ending.
+
+![JSON formatted in the text workbench](images/text-workbench.webp)
+
+**Tools → Regex tester** shows matches and groups while you type, and writes the matching `grep` command.
+
+![The regex tester with two matches](images/regex-tester.webp)
+
+**Tools** also has a JWT decoder and network tools such as ping, port check and DNS lookup. The JWT decoder shows the claims of a token but does not verify its signature.
+
+## Read and format
+
+- **⌘+**, **⌘−** or **⌘** with the mouse wheel changes the text size of all tabs. **⌘0** resets it.
+- The format bar sets font, bold, italic, spacing and colours for earlier and new output. **Format → Save default** keeps them.
+- **Page view** shows the last 5,000 lines, or your selection, as a page with a reading font. It is a snapshot and does not update.
+
+![Terminal output in Page view](images/page-view.webp)
+
+Each tab keeps 100,000 lines. You can raise this to 1,000,000 in **Settings → Terminal**. A full tab of that size can use several hundred MB of memory.
+
+## Screenshots
+
+Press **⇧⌘J**, or choose 📷 above the terminal.
+
+| Choose | You get |
+|---|---|
+| **This terminal** | What the current terminal shows now |
+| **This terminal with earlier output** | As many earlier lines as fit in one tall picture, about 450 at the normal text size |
+| **All tabs** | One picture per terminal, without switching tabs |
+| **Checked tabs** | One picture per checked terminal |
+| **The whole DVSynq window** | The window with its panels. If DVSynq runs in a browser, the browser asks which window to share. |
+
+![Pictures of three terminals in the Screenshots window](images/screenshots.webp)
+
+The Screenshots window collects your pictures until you remove them or close DVSynq. Select the ones you need, then **Save to Downloads**, **Save as PDF**, **Copy** one, or **Attach to Brain**.
+
+**Before you share a picture**
+
+- **Hide IP addresses and user@host** covers them in terminal pictures. Other names stay visible.
+- Click a picture and drag over anything else that must not be seen. It is removed from the picture, not just covered.
+- Pictures you attach to Brain go to your AI provider. Text in pictures is not masked automatically.
+
+## Export terminal output
+
+Choose **⇩** above the terminal, or **File → Export output of terminals**.
+
+![The Export terminal output window](images/export-terminals.webp)
+
+1. Choose the terminals. All open tabs are selected unless you have checked some of them.
+2. Choose how much: everything DVSynq still has, the last lines, or only what is visible.
+3. Choose **All in one file** or **A separate file for each terminal**.
+4. Choose where to save, or choose **Copy to clipboard**.
+
+| Save to | Result |
+|---|---|
+| **New file in Downloads** | A new file each time. Nothing is overwritten. |
+| **A file I choose** | DVSynq asks before it replaces an existing file. For separate files you choose a folder. |
+| **The end of a log file** | The text is added to an existing `.log`, `.txt` or `.md` file. The next export offers the same file. |
+
+**Hide IP addresses and user@host** covers them in the file. Other names stay visible.
+
+An export contains what is still in the terminal's scrollback. To keep everything from the start, use a session log.
+
+## Session logs
+
+Right-click a tab and start logging, or turn it on for a session in **Change Settings → Logging**. **File → Session logs** lists the recordings. They are stored in `~/Library/Application Support/DVSynq/logs`.
+
+Logs can contain passwords that someone typed or printed. Read them before you share them.

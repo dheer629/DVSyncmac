@@ -3,15 +3,16 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 OUT="$1"; shift; mkdir -p "$OUT"; BAD=0
-[ $# -gt 0 ] || set -- ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep putty:putty_settings_sweep tools:tools_sweep matrix:tunnel_matrix_sweep dvsynq:dvsynq_sweep guide:docs_captures
-for s in "$@"; do
-  name=${s%%:*}; py=${s##*:}
+[ $# -gt 0 ] || set -- ui_sweep complete_sweep brain_tools_sweep ai_helpers_sweep chat_sweep capture_sweep features_130_sweep tunnel_import_sweep tunnel_matrix_sweep rag_sweep npp_ocr_sweep putty_settings_sweep tools_sweep dvsynq_sweep
+export DVSYNQ_TRACE="$OUT/trace" PYTHONPATH=tests/e2e/trace
+for name in "$@"; do
+  py=$name
   python - "$OUT" "$name" "$py" <<'P' || BAD=1
 import subprocess, sys
 out, name, py = sys.argv[1:]
 with open(f"{out}/{name}.log", "w") as log:
     try:
-        rc = subprocess.run([sys.executable, f"tests/e2e/{py}.py", "--out", f"{out}/{name}"], stdout=log, stderr=subprocess.STDOUT, timeout=2400).returncode
+        rc = subprocess.run([sys.executable, f"tests/e2e/{py}.py", "--out", f"{out}/{name}"], stdout=log, stderr=subprocess.STDOUT, timeout=1800).returncode
     except subprocess.TimeoutExpired:
         rc = 124
 print(f"== {name} rc={rc}", flush=True)

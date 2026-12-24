@@ -25,6 +25,7 @@ const MENUS = {
     ["Session logs…", () => logsDlg()],
     ["Open text file…   Ctrl+O", () => $("#tw-file",textWorkbench("").el).click()],
     ["Save tab output to file   Ctrl+S", () => saveOutput()],
+    ["Export output of terminals…", () => exportTerminals()],
     ["Open data folder", () => tool("datadir")],
     ...(IS_MAC ? [["Install the dvsynq command…", guard(async () => { const r = await post("/api/native/install_cli"); toast("Installed " + r.installed + " - type dvsynq help in Terminal", "ok"); })]] : []),
     "-",
@@ -66,7 +67,7 @@ const MENUS = {
       ["Reconnect", need(t => tabAction(t.id, "reconnect"))],
       ["Rename tab…", need(t => renameTab(t))],
       ["Tab colour…", need(t => colourPicker(t))],
-      ["Save as session…", need(t => tabAction(t.id, "save_as_session", { name: prompt("Session name", t.info.title) }))],
+      ["Save as session…", need(saveAsSession)],
       "-",
       ["Open file transfer for this session", need(t => { S.sftp.tab = t.id; S.sftp.path = "."; showPanel("sftp"); })],
       [i && i.recording ? "■ Stop macro recording" : "● Record macro", need(t => t.info.recording ? tabAction(t.id, "record_stop", { name: prompt("Macro name", "macro-" + Date.now() % 100000) || "" }) : tabAction(t.id, "record_start"))],
@@ -115,6 +116,9 @@ const MENUS = {
     ["Find in all tabs…   Ctrl+Shift+H", () => { if (!L.hotbar) toggleBar("hotbar"); globalShortcutsExtra.h(); }],
     ["Filter lines (grep output)…   Ctrl+Shift+L", () => filterDlg()],
     ["Compare tabs (diff)…   Ctrl+Shift+K", () => compareDlg()],
+    ["Screenshot of this terminal   Ctrl+Shift+J", () => shoot("tab")],
+    ["Screenshots of all tabs", () => shoot("all")],
+    ["Screenshot of the DVSynq window", () => shoot("window")],
     ["Text workbench…   Ctrl+Shift+Y", () => textWorkbench()],
     ["Regex tester…", () => regexDlg()],
     "-",
@@ -186,7 +190,13 @@ document.addEventListener("keydown", e => {
 }, true);
 new MutationObserver(() => { if ($("#ctxmenu").classList.contains("hidden")) { openMenuName = null; $$("#menubar button").forEach(x => x.classList.remove("open")); } })
   .observe($("#ctxmenu"), { attributes: true, attributeFilter: ["class"] });
-document.addEventListener("keydown", e => { if (e.key === "F1" && !e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); tool("help"); } });
+// captured before the terminal takes it; full-screen programs (mc, htop, vim) and "Pass Ctrl keys to shell" keep their F1
+document.addEventListener("keydown", e => {
+  if (e.key !== "F1" || e.ctrlKey || e.altKey || e.shiftKey) return;
+  const t = e.target.closest?.(".xterm") && curTab();
+  if (t && (shellKeys() || t.term.buffer.active.type === "alternate")) return;
+  e.preventDefault(); e.stopImmediatePropagation(); tool("help");
+}, true);
 
 // called by the macOS menu bar at the top of the screen: run the in-app item whose label starts with `label`
 function runMenuItem(menu, label) {

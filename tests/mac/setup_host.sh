@@ -14,10 +14,11 @@ for u in opsuser alpha bravo charlie delta; do
   mkdir -p "/home/$u/logs" "/home/$u/prod" "/home/$u/uploads" "/home/$u/certs"
   printf 'export LANG=en_US.UTF-8 PS1="\\u@mac:\\W\\$ "\nexport BASH_SILENCE_DEPRECATION_WARNING=1 PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"\n' > "/home/$u/.bash_profile"
   cp "/home/$u/.bash_profile" "/home/$u/.bashrc"
-  printf 'site=%s\nrole=production\ndb_host=%s9-pg-01.prod.local\ntls_min_version=1.3\nmax_sftp_sessions=200\nfile_mediation=running\nretention_days=30\n' "$(echo "$u" | tr a-z A-Z)" "$u" > "/home/$u/prod/app.conf"
+case $u in alpha) db=london;; bravo) db=oslo;; charlie) db=berlin;; delta) db=dublin;; *) db=lab;; esac
+  printf 'site=%s\nrole=production\ndb_host=%s-pg-01.prod.local\ntls_min_version=1.3\nmax_sessions=200\norder_sync=running\nretention_days=30\n' "$(echo "$u" | tr a-z A-Z)" "$db" > "/home/$u/prod/app.conf"
 done
 sed -i '' -e 's/tls_min_version=1.3/tls_min_version=1.2/' -e 's/role=production/role=preprod/' /home/charlie/prod/app.conf
-sed -i '' -e 's/role=production/role=geo-redundant/' -e 's/file_mediation=running/file_mediation=stopped/' -e 's/max_sftp_sessions=200/max_sftp_sessions=50/' /home/delta/prod/app.conf
+sed -i '' -e 's/role=production/role=standby/' -e 's/order_sync=running/order_sync=stopped/' -e 's/max_sessions=200/max_sessions=50/' /home/delta/prod/app.conf
 openssl req -x509 -newkey rsa:2048 -nodes -days 10 -subj "/CN=prod-ingress-alpha.example.net" -keyout /home/opsuser/certs/prod-ingress.key -out /home/opsuser/certs/prod-ingress.crt 2>/dev/null
 openssl req -x509 -newkey rsa:2048 -nodes -days 400 -subj "/CN=grafana-charlie.example.net" -keyout /home/opsuser/certs/grafana.key -out /home/opsuser/certs/grafana.crt 2>/dev/null
 tail -n 4000 /var/log/install.log > /home/opsuser/logs/install.log         # a real macOS log

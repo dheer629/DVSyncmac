@@ -1,7 +1,7 @@
 /* DVSynq multi-tab command mode + tab colours.
    Multi-tab (Ctrl+Shift+B): pick target tabs with colour chips / site folder / All / None / Invert, then
      Type    - Enter types the command into every selected terminal (dangerous commands ask first)
-     Collect - Enter runs it on every selected tab in parallel (exec channel) -> Multi-run panel, side by side, diffs highlighted
+     Collect - Enter runs it on every selected tab in parallel, in its terminal -> Multi-run panel, side by side, diffs highlighted
      #...    - DVSynq Brain writes/runs the command on the selected tabs (run_on_many) and compares the results.  */
 "use strict";
 
@@ -96,7 +96,7 @@ async function confirmDanger(cmd, targets) {
   if (c.risk !== "dangerous") return true;
   return new Promise(res => {
     modal("⚠ Dangerous command on several tabs", `<p>You are about to run on <b>${targets.length}</b> tab(s):</p>
-      <pre class="out">${esc(cmd)}</pre><ul>${(c.impact || []).map(x => `<li class="fail-t">${esc(x)}</li>`).join("")}</ul>
+      <pre class="out" data-risk>${esc(cmd)}</pre><ul>${(c.impact || []).map(x => `<li class="fail-t">${esc(x)}</li>`).join("")}</ul>
       <p>${targets.map(id => `<span class="mt-chip on" style="--tc:${esc(S.tabs.get(id).info.color || "var(--mut)")}">${esc(S.tabs.get(id).info.title)}</span>`).join(" ")}</p>`,
       [["Cancel", "", async () => { res(false); return true; }], ["Run on all of them", "danger", async () => { res(true); return true; }]],
       { onclose: () => res(false) });
@@ -119,8 +119,12 @@ const multiSend = guard(async cmd => {
   showPanel("multirun");
   $("#mr-cmd").textContent = `$ ${cmd}   ·   running on ${ids.length} tab(s)…`;
   $("#mr-grid").innerHTML = ids.map(id => { const i = S.tabs.get(id).info; return `<div class="mr-card" style="--tc:${esc(i.color || "var(--mut)")}"><div class="mr-h"><b>${esc(i.title)}</b><span class="spinner"></span></div></div>`; }).join("");
-  const r = await post("/api/multirun", { tabs: ids, connections, command: cmd, confirmed: true });
-  showMultirun(r);
+  try { showMultirun(await post("/api/multirun", { tabs: ids, connections, command: cmd, confirmed: true })); }
+  catch (e) {
+    $("#mr-cmd").textContent = `$ ${cmd}   ·   did not run: ${e.message}`;
+    $$("#mr-grid .spinner").forEach(x => x.remove());
+    throw e;
+  }
 });
 function multiAsk(q) {
   const ids = selectedTabs().filter(id => S.tabs.get(id).info.status === "connected");

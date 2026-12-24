@@ -13,7 +13,7 @@ DARWIN = sys.platform == "darwin"
 MAC = DARWIN or os.environ.get("E2E_MAC_UI") == "1"
 HOME = "/home/opsuser"
 
-SPECIAL = {"Control+h": "Meta+Alt+KeyF", "Control+H": "Meta+Alt+KeyF", "Control+F1": "Meta+Alt+KeyT", "Alt+2": "Meta+2",
+SPECIAL = {"Control+h": "Meta+Alt+KeyF", "Control+H": "Meta+Alt+KeyF", "Control+F1": "Meta+Alt+KeyT", "Alt+1": "Meta+1", "Alt+2": "Meta+2",
            "Control+g": "Meta+l", "Control+Tab": "Control+Tab", "Control+c": "Control+c"}      # Control+C goes to the shell
 
 
@@ -31,15 +31,34 @@ LABELS = {
 }
 
 
+def entry(s: str) -> str:
+    """A menu entry as the Mac shows it."""
+    return s.replace("Send Ctrl+C", "Send ⌃C") if MAC else s
+
+
+def record_open(fn) -> None:
+    """On a Mac, programs and folders open through one function. The suites record its calls instead of starting programs."""
+    if DARWIN:
+        from dvsynq import mac
+        mac._open = fn
+
+
+def saved_path(toast: str):
+    """The path in a "Saved: ..." message, without the link behind it."""
+    import re
+    from pathlib import Path
+    return Path(re.sub(r"\s+(open|Show in Finder)\s*$", "", toast.split("Saved: ", 1)[1]).strip())
+
+
 def report(s: str) -> str:
     """Step and check names in the Mac report: the keys and names a Mac user sees."""
     if not MAC:
         return s
     import re
-    for a, b in ((r"Ctrl\+Shift\+", "⇧⌘"), (r"Ctrl\+F1", "⌥⌘T"), (r"Ctrl\+H\b", "⌥⌘F"), (r"Ctrl\+F2", "⌘F2"), (r"Ctrl ?\+ ?(?=\w)", "⌘"), (r"Ctrl ([+−])", r"⌘\1"),
+    for a, b in ((r"Ctrl\+Shift\+", "⇧⌘"), (r"Ctrl\+F1", "⌥⌘T"), (r"Ctrl\+H\b", "⌥⌘F"), (r"Ctrl\+F2", "⌘F2"), (r"Ctrl ?\+ ?(?=\w)", "⌘"), (r"Ctrl\+(?=[/+\-,=])", "⌘"), (r"Ctrl ([+−])", r"⌘\1"),
                  (r"Ctrl(?= \+ mouse)", "⌘"), (r"Alt\+(\d)", r"⌘\1"), (r"Alt\+E opens", "The Edit menu opens"), (r"DPAPI", "Keychain"),
                  (r"Windows light", "Light"), (r"Windows dark", "Dark"), (r"Windows-style|Windows (?=search shortcuts|shortcuts)", "Mac " if "shortcuts" in s else "Familiar "),
-                 (r"Windows High Contrast", "High Contrast"), (r"Explorer", "Finder")):
+                 (r"Windows High Contrast", "High Contrast"), (r"(Windows )?Explorer", "Finder")):
         s = re.sub(a, b, s)
     return s.replace("  ", " ")
 

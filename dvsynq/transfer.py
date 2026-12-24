@@ -28,6 +28,8 @@ def places() -> dict:
             if c.is_dir():
                 out[name] = str(c)
                 break
+    if os.environ.get("DVSYNQ_DOWNLOADS"):            # an administrator or a test chose another folder for everything DVSynq saves
+        out["Downloads"] = os.environ["DVSYNQ_DOWNLOADS"]
     return out
 
 

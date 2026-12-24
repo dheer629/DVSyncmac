@@ -69,6 +69,50 @@ def read() -> str:
     raise OSError("no system clipboard available")
 
 
+def write_image(png: bytes) -> None:
+    """Put a picture on the clipboard: as a bitmap (Office, Teams, Paint) and as PNG (browsers, chat apps)."""
+    if IS_MAC:
+        import AppKit
+        import Foundation
+        data = Foundation.NSData.dataWithBytes_length_(png, len(png))
+        rep = AppKit.NSBitmapImageRep.imageRepWithData_(data)
+        if rep is None:
+            raise OSError("this is not a picture")
+        pb = AppKit.NSPasteboard.generalPasteboard()
+        pb.clearContents()
+        if not (pb.setData_forType_(data, AppKit.NSPasteboardTypePNG) and pb.setData_forType_(rep.TIFFRepresentation(), AppKit.NSPasteboardTypeTIFF)):
+            raise OSError("could not set the clipboard")
+        return
+    if IS_WINDOWS:
+        import io
+
+        from PIL import Image
+        out = io.BytesIO()
+        Image.open(io.BytesIO(png)).convert("RGB").save(out, "BMP")
+        ctypes, u32, k32 = _win()
+        u32.RegisterClipboardFormatW.argtypes, u32.RegisterClipboardFormatW.restype = [ctypes.c_wchar_p], ctypes.c_uint
+        items = []
+        for fmt, data in ((8, out.getvalue()[14:]), (u32.RegisterClipboardFormatW("PNG"), png)):      # 8 = CF_DIB: a BMP without its file header
+            h = k32.GlobalAlloc(GMEM_MOVEABLE, len(data))
+            ctypes.memmove(k32.GlobalLock(h), data, len(data))
+            k32.GlobalUnlock(h)
+            items.append((fmt, h))
+        if not _open(u32):
+            raise OSError("the clipboard is busy")
+        try:
+            u32.EmptyClipboard()
+            if not all(u32.SetClipboardData(f, h) for f, h in items):
+                raise OSError("could not set the clipboard")
+        finally:
+            u32.CloseClipboard()
+        return
+    for cmd in (["wl-copy", "-t", "image/png"], ["xclip", "-selection", "clipboard", "-t", "image/png"]):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, input=png, timeout=5)
+            return
+    raise OSError("no system clipboard available")
+
+
 def write(text: str) -> None:
     if IS_MAC:
         subprocess.run(["/usr/bin/pbcopy"], input=(text or "").encode(), timeout=5, env=_mac_env(), check=True)

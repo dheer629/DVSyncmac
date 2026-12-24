@@ -199,3 +199,35 @@ def test_forwards_on_ipv6_loopback():
     assert t.running and nettools.port_answers(t.listen_port, "::1") and not nettools.local_port_free(t.listen_port, "::1")
     t.stop()
     assert nettools.local_port_free(t.listen_port, "::1")
+
+
+def test_a_wrapped_command_keeps_its_start():
+    """bash on macOS returns at the right-hand edge. The text for search and Brain lost everything before it."""
+    from dvsynq.terminal_mgr import _clean_line
+    a, b, c = "$ " + "a" * 18, "b" * 20, "tail"
+    assert _clean_line(a + " \r" + b + " \r" + c, 20) == a + b + c
+    assert _clean_line(a + "b\r" + b, 20) == a + b
+    assert _clean_line("10%\r50%\r100%", 20) == "100%" and _clean_line("x" * 21 + "\rdone", 20) == "done"
+
+
+def test_a_command_waits_until_the_new_shell_is_quiet():
+    import asyncio
+    import time
+    from types import SimpleNamespace as N
+    from dvsynq.terminal_mgr import TabManager
+
+    async def t():
+        tab = N(connected_at=time.time(), stream="", stream_end=0)
+
+        async def login():                                      # the banner arrives in pieces, then the prompt
+            for x in ("Last login\n", "motd\n", "$ "):
+                await asyncio.sleep(0.25)
+                tab.stream += x
+                tab.stream_end += len(x)
+        job, t0 = asyncio.ensure_future(login()), time.time()
+        await TabManager._shell_ready(None, tab)
+        assert job.done() and tab.stream.endswith("$ ") and 0.9 < time.time() - t0 < 2.5
+        tab.connected_at, t0 = time.time() - 60, time.time()
+        await TabManager._shell_ready(None, tab)                # an old connection does not wait
+        assert time.time() - t0 < 0.1
+    asyncio.run(t())
