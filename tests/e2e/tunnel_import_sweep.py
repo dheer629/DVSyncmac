@@ -592,7 +592,7 @@ async def run(out: Path):
                 S(r, f"{n}: opens at once with its key, nothing asked", (await remote(tid, "whoami")).strip() == "opsuser" and "assword:" not in text, text[-200:])
             tid = await open_tab("DELTA key elsewhere", [("password:", PW)])
             text = core.tabs.get(tid).stream
-            S(r, "key file missing on this computer: named in the terminal, password still works", "private key file not found" in text and (await remote(tid, "whoami")).strip() == "opsuser", text[-300:])
+            S(r, "key file missing on this computer: named in the terminal, password still works", "private key file not found" in text and (who := await remote(tid, "whoami")).strip() == "opsuser", [text[-300:], locals().get("who")])
         await W.step("PuTTY key: sessions from a .reg export connect with their .ppk", s_ppk_reg)
         await b.close()
     stop()

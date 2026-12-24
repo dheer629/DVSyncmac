@@ -251,7 +251,7 @@ async def run(out: Path):
             f = await saved()
             t = f.read_bytes().decode("utf-8")
             S(r, "all terminals in one .log, each with a heading", f.suffix == ".log" and all(x in t for x in ("LONDON SERVER READY", "OSLO SERVER READY", "ALPHA · opsuser@127.0.0.1", "BRAVO · opsuser@127.0.0.1")))
-            S(r, "earlier output is included (line 1 of 80)", "\r\n1\r\n2\r\n3\r\n" in t)
+            S(r, "earlier output is included (line 1 of 80)", "\n1\n2\n3\n" in t.replace("\r\n", "\n"))
             f.unlink()
             await W.js("exportTerminals()")
             await pg.check("[name=xs2][value=each]")

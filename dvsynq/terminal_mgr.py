@@ -1008,6 +1008,16 @@ class TabManager:
         tab._check_waiters()
         return await asyncio.wait_for(fut, timeout)
 
+    async def _shell_ready(self, tab: Tab) -> None:
+        """Just after signing in the shell still runs its start files. What is typed then can be lost or mix with their
+        output, so wait until the terminal has been quiet for a moment."""
+        t0 = tab.connected_at or 0
+        end, quiet, seen = time.time() + 5, time.time(), tab.stream_end
+        while time.time() - t0 < 3 and time.time() < end and time.time() - quiet < 0.4:
+            await asyncio.sleep(0.05)
+            if tab.stream_end != seen or not tab.stream:
+                quiet, seen = time.time(), tab.stream_end
+
     async def exec(self, tab: Tab, command: str, timeout: float = 60) -> dict:
         """Run a command and capture its output. There is one way only: typed into the terminal, where the user sees the
         command and the output. DVSynq has no hidden command channel. An echoed marker tells where it ends."""
@@ -1015,9 +1025,12 @@ class TabManager:
         if not tr or tab.status != "connected":
             raise TransportError(f"tab {tab.id} is not connected ({tab.status})")
         async with tab.exec_lock:
+            await self._shell_ready(tab)
             n = next(_counter)
             marker = f"__DT{n}END"
             start = tab.stream_end
+            if tab.id not in self.tabs:
+                raise TransportError("The tab was closed.")
             if tab.transport is not tr or tab.status != "connected":
                 raise TransportError("Connection changed while waiting for terminal")
             shell = str(tab.session.get("shell") or "").lower()

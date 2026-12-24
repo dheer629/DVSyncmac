@@ -723,7 +723,11 @@ async def run(out: Path):
         await W.step("CLI: dvsynq sftp / scp put + get (SHA-256) and SCP fallback", c_transfer)
 
         async def c_kube(r):
-            rc, o = await cli("kube", "LONDON", "-n", "prod-demo")
+            for _ in range(5):                              # the pod really runs for two seconds before each crash
+                rc, o = await cli("kube", "LONDON", "-n", "prod-demo")
+                if rc == 1:
+                    break
+                await asyncio.sleep(4)
             card(r, "dvsynq kube LONDON -n prod-demo", rc, o)
             S(r, "health sweep in the console: crashy found, exit 1 (problem)", rc == 1 and "crashy" in o and "not running" in o, o[-500:])
             rc, o = await cli("kube", "LONDON", "previous", "-n", "prod-demo", "--pod", "crashy")
