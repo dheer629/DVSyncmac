@@ -199,3 +199,12 @@ def test_forwards_on_ipv6_loopback():
     assert t.running and nettools.port_answers(t.listen_port, "::1") and not nettools.local_port_free(t.listen_port, "::1")
     t.stop()
     assert nettools.local_port_free(t.listen_port, "::1")
+
+
+def test_a_wrapped_command_keeps_its_start():
+    """bash on macOS returns at the right-hand edge. The text for search and Brain lost everything before it."""
+    from dvsynq.terminal_mgr import _clean_line
+    a, b, c = "$ " + "a" * 18, "b" * 20, "tail"
+    assert _clean_line(a + " \r" + b + " \r" + c, 20) == a + b + c
+    assert _clean_line(a + "b\r" + b, 20) == a + b
+    assert _clean_line("10%\r50%\r100%", 20) == "100%" and _clean_line("x" * 21 + "\rdone", 20) == "done"

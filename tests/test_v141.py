@@ -154,7 +154,7 @@ def test_every_scenario_has_a_test_case_line():
     for line in (here / "test_cases.txt").read_text("utf-8").splitlines():
         if line and line[0] not in "#[":
             suite, start, steps = line.split("|", 2)
-            src = (here / "e2e" / f"{suite}_sweep.py").read_text("utf-8")
+            src = (here / "mac" / "native_e2e.py" if suite == "native" else here / "e2e" / f"{suite}_sweep.py").read_text("utf-8")
             assert steps and (start in src or start.startswith("Theme gallery")), line
             n += 1
     src = (here / "e2e" / "complete_sweep.py").read_text("utf-8")

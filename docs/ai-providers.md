@@ -19,7 +19,7 @@ Brain needs one AI provider. Open **Settings → AI agent**.
 | Azure OpenAI | Microsoft sign-in or `AZURE_OPENAI_API_KEY`. The model is your deployment name. |
 | Anthropic | `ANTHROPIC_API_KEY` |
 | Groq, DeepSeek, Mistral, xAI, Together, Perplexity, Fireworks, Cerebras | An API key from the provider. **Open API key portal** takes you there. |
-| Ollama, LM Studio | [On your own Mac](#ai-on-your-own-pc) |
+| Ollama, LM Studio | [On your own Mac](#ai-on-your-own-mac) |
 | Custom | [Any compatible API](#custom-and-company-apis) |
 
 Enter a key in Settings, or set the environment variable shown. Keys are encrypted with a key in your macOS login Keychain. Never paste a key into the chat.

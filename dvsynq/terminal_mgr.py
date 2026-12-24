@@ -57,10 +57,17 @@ def _typed_echo(body: str, typed: str) -> int:
     return ends[-1] if ends else 0        # typed before the prompt was there: the line is echoed twice
 
 
-def _clean_line(line: str) -> str:
+def _clean_line(line: str, cols: int = 0) -> str:
     if "\r" in line:
-        parts = [p for p in line.split("\r") if p]
-        line = parts[-1] if parts else ""
+        cur = ""
+        for p in line.split("\r"):
+            if not p:
+                continue
+            # At the right-hand edge a shell writes one character into the next row and returns ("x \ry" or "xy\ry"): the
+            # typed line goes on there. Any other return starts the line again.
+            row = len(cur) - 1
+            cur = cur[:-1] + p if cols > 1 and row >= cols and row % cols == 0 and cur[-1] in (" ", p[0]) else p
+        line = cur
     while "\b" in line:
         i = line.index("\b")
         line = line[: max(0, i - 1)] + line[i + 1:]
@@ -224,7 +231,7 @@ class Tab:
         parts = buf.split("\n")
         self.partial = parts.pop()
         for p in parts:
-            self.lines.append(_clean_line(p))
+            self.lines.append(_clean_line(p, self.cols))
         if self.waiters:
             self._check_waiters()
 
@@ -268,7 +275,7 @@ class Tab:
     def tail_lines(self, n: int = 200) -> list[str]:
         out = list(self.lines)[-n:] if n else list(self.lines)
         if self.partial:
-            out.append(_clean_line(self.partial))
+            out.append(_clean_line(self.partial, self.cols))
         return out
 
 

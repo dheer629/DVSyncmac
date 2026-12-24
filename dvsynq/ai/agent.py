@@ -1624,7 +1624,7 @@ class Agent:
         async def find_logs(directory: str = "/var/log", tab: str = "", name: str = "", newer_than_minutes: int = 1440):
             nm = f"-iname {_q('*' + name + '*')}" if name else r"\( -name '*.log' -o -name '*.log.*' -o -name 'messages*' -o -name '*.out' -o -name 'syslog*' -o -name '*.gz' \)"
             cmd = (f"find {_q(directory)} -xdev -type f {nm} -mmin -{int(newer_than_minutes)} "
-                   f"-printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\\n' 2>/dev/null | sort -r | head -150")
+                   "-ls 2>/dev/null | sort -k8,8Mr -k9,9nr -k10,10r | head -150")          # GNU, macOS and BSD; newest first
             return await self._exec(tab, cmd, 60)
         add("find_logs", "Find recently modified log files under a directory on the tab's host.",
             {"directory": S, "tab": TAB, "name": S, "newer_than_minutes": I}, [], "read", find_logs)

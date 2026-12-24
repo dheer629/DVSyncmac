@@ -19,7 +19,7 @@ Your data is in `~/Library/Application Support/DVSynq`. **File → Open data fol
 
 **Logon actions, startup commands and notes of a session are stored readable** in `sessions.json`. Do not put a password there. Save it in the session or in the credential vault.
 
-The key that protects secrets is in the login Keychain of this Mac. Copying the folder to another Mac does not carry your passwords with it. Use [export and import](sessions.md#back-up-and-move-to-another-pc) with a passphrase instead.
+The key that protects secrets is in the login Keychain of this Mac. Copying the folder to another Mac does not carry your passwords with it. Use [export and import](sessions.md#back-up-and-move-to-another-mac) with a passphrase instead.
 
 Logs, documents and conversations are not encrypted. Restrict access to the folder if several people use the Mac.
 

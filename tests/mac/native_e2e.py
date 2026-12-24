@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -354,9 +355,9 @@ def scenario(R: Run):
         big.write_bytes(os.urandom(6_000_000))
         want = hashlib.sha256(big.read_bytes()).hexdigest()
 
-        def xfer(tab, direction, items, dest):
+        def xfer(tab, direction, items, dest, via="auto"):
             return json.loads(urllib.request.urlopen(urllib.request.Request(R.base + "/api/transfer", method="POST", headers={"X-DT-Token": core.token, "Content-Type": "application/json"},
-                data=json.dumps({"tab": tab, "direction": direction, "items": items, "dest": dest, "overwrite": True}).encode()), timeout=120).read())
+                data=json.dumps({"tab": tab, "direction": direction, "items": items, "dest": dest, "overwrite": True, "via": via}).encode()), timeout=120).read())
         r = xfer(R.ops, "upload", [str(big)], "/home/opsuser")
         got = subprocess.run(["sudo", "shasum", "-a", "256", "/home/opsuser/payload ü.bin"], capture_output=True).stdout.decode()
         ok("6 MB upload over SFTP is identical on the host", want in got, [r, got])
@@ -368,9 +369,14 @@ def scenario(R: Run):
         R.type(PW, enter=True)
         R.wait(lambda: t.status == "connected", 20)
         (R.dl / "back").mkdir(exist_ok=True)
-        r = xfer(t.id, "download", ["/home/opsuser/payload ü.bin"], str(R.dl / "back"))
+        try:
+            r = xfer(t.id, "download", ["/home/opsuser/payload ü.bin"], str(R.dl / "back"))
+        except urllib.error.HTTPError as e:
+            r = {"refused": e.read().decode()}
+        ok("a server without SFTP: DVSynq does not switch to SCP by itself, it says so", "refused" in r and "SCP" in r["refused"], r)
+        r = xfer(t.id, "download", ["/home/opsuser/payload ü.bin"], str(R.dl / "back"), "scp")
         f = R.dl / "back" / "payload ü.bin"
-        ok("download falls back to SCP when the server has no SFTP", r.get("via", "scp") == "scp" and f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() == want, r)
+        ok("download over SCP, chosen by the user, is identical", r.get("via", "scp") == "scp" and f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() == want, r)
         js(f"activate({json.dumps(R.ops)}); S.sftp.tab = S.active; S.sftp.path = '.'; showPanel('sftp'); 0")
         time.sleep(1.5)
     R.step("Transfer: SFTP upload, SCP fallback", s, "transfer")

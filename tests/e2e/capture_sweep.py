@@ -135,10 +135,10 @@ async def run(out: Path):
             await pg.wait_for_selector(".shots figure >> nth=1")
             S(r, "one picture per tab, without switching tabs", await pg.locator(".shots figure").count() == 2 and await W.active() == A.id)
             await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_gallery.png"))
-            before = set(Path.home().glob("**/Downloads/dvsynq_screen_*")) | set(Path.home().glob("dvsynq_screen_*"))
+            before = set((Path.home() / "Downloads").glob("dvsynq_screen_*")) | set(Path.home().glob("dvsynq_screen_*"))
             await pg.click(".mf >> text=Save to Downloads")
             msg = await saved()
-            new = sorted((set(Path.home().glob("**/Downloads/dvsynq_screen_*")) | set(Path.home().glob("dvsynq_screen_*"))) - before)
+            new = sorted((set((Path.home() / "Downloads").glob("dvsynq_screen_*")) | set(Path.home().glob("dvsynq_screen_*"))) - before)
             S(r, "both are saved", len(new) == 2 and "2 pictures" in str(msg), [msg, new])
             t = {f.name.split("_")[2]: read(f) for f in new}
             S(r, "the background tab's own text is in its picture", "osloserverready" in t.get("BRAVO", "") and "londonserverready" in t.get("ALPHA", ""), t)

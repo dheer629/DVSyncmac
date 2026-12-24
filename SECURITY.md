@@ -23,7 +23,7 @@ DVSynq listens only on `127.0.0.1`, and its window needs a random token for each
 Your messages, and the terminal output, files and documents Brain reads for your task. Known secrets are redacted and subscriber identifiers are masked first. **Masking cannot catch everything**, and host names, user names and addresses are sent.
 
 - Free or public models may keep or train on what you send. Read the provider's terms.
-- For customer or confidential systems, use a provider your organisation approved, or a [model on your own Mac](docs/ai-providers.md#ai-on-your-own-pc).
+- For customer or confidential systems, use a provider your organisation approved, or a [model on your own Mac](docs/ai-providers.md#ai-on-your-own-mac).
 - [Safe diagnosis](docs/brain.md#safe-diagnosis) shows the exact lines before anything is sent.
 
 ## How commands are controlled

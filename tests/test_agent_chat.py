@@ -6,7 +6,7 @@ import json
 import pytest
 from aiohttp import web
 
-from dvsynq.config import Store
+from dvsynq.config import THIS_PC, Store
 
 
 class Model:
@@ -760,7 +760,7 @@ def test_tunnel_doctor_uses_the_open_tab_or_says_so(store):
             e.core.store.tunnels = [{"id": "tn1", "type": "L", "session": s["id"], "listen_host": "127.0.0.1", "listen_port": 0, "dest_host": "127.0.0.1", "dest_port": 5432}]
             e.a.ask("why does it fail")
             await e.idle()
-            assert not e.evs("approval") and "Only this PC was checked" in str(e.model.requests[-1]) and "not open in a tab" in str(e.model.requests[-1])
+            assert not e.evs("approval") and f"Only {THIS_PC} was checked" in str(e.model.requests[-1]) and "not open in a tab" in str(e.model.requests[-1])
 
             done = _tabs(e, "ALPHA")
             tab = e.core.tabs.tabs["ALPHA"]

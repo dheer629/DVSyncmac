@@ -426,7 +426,7 @@ async def run(out: Path, only: str = ""):
             await send(t, "echo PID=$$", "PID=")
             first = t.transport
             pids = subprocess.run("pgrep -u opsuser -f 'sshd(-session)?: opsuser@' ", shell=True, capture_output=True, text=True).stdout.split()
-            subprocess.run(["kill", "-9", *pids], check=False)
+            subprocess.run(["sudo", "kill", "-9", *pids], check=False)
             S(r, "the drop is noticed", await until(lambda: t.status != "connected", 10), t.status)
             await shot("a_dropped")
             S(r, "DVSynq connects again by itself", await until(lambda: t.status == "connected" and t.transport is not first, 40), t.status)
@@ -553,7 +553,8 @@ async def run(out: Path, only: str = ""):
                 try:
                     await menu_item("file", "Install the dvsynq command")
                     cli = work / "clibin" / "dvsynq"
-                    S(r, "File > Install the dvsynq command: it runs", await until(cli.exists) and __version__ in subprocess.run([str(cli), "--version"], capture_output=True, text=True, timeout=60).stdout)
+                    if mac_ui.DARWIN:                            # the installer is only there on a real Mac
+                        S(r, "File > Install the dvsynq command: it runs", await until(cli.exists) and __version__ in subprocess.run([str(cli), "--version"], capture_output=True, text=True, timeout=60).stdout)
                 finally:
                     mac.install_cli = real
         await step("Menu File: every entry", m_file)
@@ -1616,10 +1617,10 @@ async def run(out: Path, only: str = ""):
             await until(lambda: js("S.sftp.tab && document.querySelectorAll('#sftp-list tr').length > 0"), 10)
             await pg.fill("#sftp-path", "/home/opsuser/btn/in")
             await pg.press("#sftp-path", "Enter")
-            await until(lambda: js("S.sftp.path === '/home/opsuser/btn/in'"))
+            await until(lambda: js("S.sftp.path.endsWith('/home/opsuser/btn/in')"))
             await pg.wait_for_timeout(500)
             await click("#sftp-up")
-            S(r, "Up goes to the folder above", await until(lambda: js("S.sftp.path === '/home/opsuser/btn'")), await js("S.sftp.path"))
+            S(r, "Up goes to the folder above", await until(lambda: js("S.sftp.path.endsWith('/home/opsuser/btn')")), await js("S.sftp.path"))
             await until(lambda: js("document.querySelector('#sftp-list').innerText.includes('edit.txt')"), 8)
             await js("(() => { const d = new DataTransfer(); d.items.add(new File(['dropped text'], 'dropped.txt')); const l = document.querySelector('#sftp-list'); for (const n of ['dragover', 'drop']) l.dispatchEvent(new DragEvent(n, {dataTransfer: d, bubbles: true, cancelable: true})); })()")
             f = Path("/home/opsuser/btn/dropped.txt")
@@ -1703,7 +1704,7 @@ async def run(out: Path, only: str = ""):
             S(r, "the question goes out with the file", await asked(n) and "pasted.log" in str(model.requests[-1]), None)
             await pg.wait_for_selector("#agent-log .macts [data-c]")
             await pg.locator("#agent-log .macts [data-c]").last.click()
-            S(r, "Copy puts the answer on the clipboard", "First answer" in await js("clipRead()"))
+            S(r, "Copy puts the answer on the clipboard", await until(lambda: js("clipRead().then(x => x.includes('First answer'))"), 5))
             await js("document.querySelector('#agent-log [data-cb=tsv]').click()")
             S(r, "Copy table: ready to paste in Excel", await until(lambda: js("clipRead().then(x => x.includes('shop-web\\t4'))")), await js("clipRead()"))
             async with pg.expect_download() as dl:
@@ -1974,7 +1975,13 @@ async def run(out: Path, only: str = ""):
             S(r, "the link comes back by itself with the terminals", "BACK_6" in W.lines(t.id))
             await js(f"S.tabs.get('{t.id}').term.focus(); activate('{t.id}')")
             d = "(() => { const d = new DataTransfer(); d.setData('text/plain', 'echo EVENT_$((4+4))\\n'); document.querySelector('.termwrap.active textarea, .xterm-helper-textarea:focus')?.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); })()"
-            await js(d)
+            if mac_ui.DARWIN:                                    # WebKit has no made-up paste events: press the keys
+                await js("clipWrite('echo EVENT_$((4+4))')")
+                await pg.wait_for_timeout(500)
+                await pg.keyboard.press("Control+v")
+                await pg.wait_for_timeout(300)
+            else:
+                await js(d)
             await pg.keyboard.press("Enter")
             S(r, "a paste event reaches the shell", await W.wait_text(t.id, "EVENT_8"), W.lines(t.id)[-200:])
             await closeall()

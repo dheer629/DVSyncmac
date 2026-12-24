@@ -23,7 +23,7 @@ RULES = [
     (r"[Ww]indows Downloads folder", "Downloads folder"), (r"\bterminal for Windows\b", "terminal for macOS"),
     (r"\bDVSynq\.exe\b", "dvsynq"), (r"```powershell", "```bash"),
     (r"\ba test PC\b", "a test Mac"), (r"\b[Aa]nother PC\b", lambda m: m[0][:-2] + "Mac"), (r"\bthe other PC\b", "the other Mac"),
-    (r"\bPC's\b", "Mac's"), (r"\b(THIS|This|this|own|Your|your|same|the|a clean) PC\b", r"\1 Mac"),
+    (r"-(own|another)-pc\b", r"-\1-mac"), (r"\bPC's\b", "Mac's"), (r"\b(THIS|This|this|own|Your|your|same|the|a clean) PC\b", r"\1 Mac"),
 ]
 
 

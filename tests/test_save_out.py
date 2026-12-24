@@ -62,8 +62,8 @@ def test_append_keeps_the_file_and_its_encoding(tmp_path):
 def test_terminals_one_or_many():
     items = [{"title": "web-01", "host": "ops@h", "text": "A\nB"}, {"title": "web-01", "host": "", "text": "C"}]
     one, many = O.terminals(items), O.terminals(items, "txt", True, False)
-    assert len(one) == 1 and one[0][2].count(b"web-01") == 2 and b"\r\n" in one[0][2]
-    assert [x[2] for x in many] == [b"A\r\nB\r\n", b"C\r\n"] and {x[1] for x in many} == {"txt"}
+    assert len(one) == 1 and one[0][2].count(b"web-01") == 2 and (b"\r\n" in one[0][2]) != O.IS_MAC
+    assert [x[2].replace(b"\r\n", b"\n") for x in many] == [b"A\nB\n", b"C\n"] and {x[1] for x in many} == {"txt"}
     for bad in (([], "log"), (items, "exe")):
         with pytest.raises(ValueError):
             O.terminals(*bad)
