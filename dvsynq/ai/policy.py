@@ -73,10 +73,55 @@ def _strip_global_flags(seg: str) -> str:
     return " ".join([parts[0]] + parts[i:])
 
 
+_DASH_O_FORMAT = {"kubectl", "oc", "helm", "flux", "crictl", "ps", "journalctl", "grep", "egrep", "zgrep", "find", "lsblk", "findmnt", "df"}
+
+# Commands whose name looks read-only but whose options change something: they need an approval of their own.
+CHANGES = re.compile(
+    r"\bip\b[^|;&\n]*\s(set|add|del|delete|flush|replace|change|append|up|down)\b|\bdate\s+(-s|--set)|\bhostname\s+[^-|;&\s]"
+    r"|\bdmesg\s+(-\w*[cC]|--clear)|\bhistory\s+-[cdaw]|\bss\s+(-\w*K|--kill)|\bfuser\s[^|;&]*-\w*k"
+    r"|\bjournalctl\b[^|;&]*--(vacuum|rotate|flush)|\btimedatectl\s+set-|\bmount\s+(?!-[lt]\b)\S|\bifconfig\s+\S+\s+\S"
+    r"|\bchronyc\b(?!\s+(-n\s+)?(sources|sourcestats|tracking|activity|ntpdata))"
+    r"|\bfind\b[^|;&]*\s-(ok|okdir|fprint\w*|fls)\b|\bxxd\s+-r|\bg?awk\b.*(system\s*\(|\bprintf?\b[^}]*>|\|\s*getline|\|\s*\")"
+    r"|\bsed\b\s+-n\s.*(\bw\s+\S|/e['\"\s])|\bless\s+\+!|\bcurl\b[^|;&]*\s(-O|-F|--form|--remote-name|--json)\b", re.I)
+# Read-only, but the output is a credential: never auto-run, because the output goes to the AI model.
+SENSITIVE = re.compile(r"\b(kubectl|oc)\b[^|;&\n]*\ssecrets?\b|config\s+view\b[^|;&]*--raw|/etc/(g?shadow|sudoers)|\bid_(rsa|dsa|ecdsa|ed25519)\b(?!\.pub)"
+                       r"|\.kube/config|\.(ppk|key|p12|pfx|jks)\b|\.aws/credentials|\.netrc|\bhelm\s+get\s+(values|all)\b", re.I)
+
+
+def _mask_quotes(c: str, keep_double: bool = False) -> str | None:
+    """Replace quoted text by Q, reading left to right as a shell does (keep_double: leave "..." as it is, because the
+    shell still runs $(...) in it). None when a quote is never closed."""
+    out, i = [], 0
+    while i < len(c):
+        ch = c[i]
+        if ch == "\\":
+            out.append("\\Q")
+            i += 2
+        elif ch in "'\"":
+            j = i + 1
+            while j < len(c) and c[j] != ch:
+                j += 2 if ch == '"' and c[j] == "\\" else 1
+            if j >= len(c):
+                return None
+            out.append(c[i:j + 1] if keep_double and ch == '"' else ch + "Q" + ch)
+            i = j + 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+# The user's own patterns (Settings > AI agent > Advanced). Set by the App; used wherever a command is judged: cards, colours,
+# Collect, snippets, typed keys and edited commands.
+own_patterns = lambda: ([], [])  # noqa: E731
+
+
 def classify(cmd: str, extra_danger: list[str] | None = None, extra_safe: list[str] | None = None) -> str:
     c = (cmd or "").strip()
     if not c:
         return "safe"
+    if extra_danger is None and extra_safe is None:
+        extra_danger, extra_safe = own_patterns()
     for rx in DANGER_RX:
         if rx.search(c):
             return "dangerous"
@@ -86,24 +131,34 @@ def classify(cmd: str, extra_danger: list[str] | None = None, extra_safe: list[s
                 return "dangerous"
         except re.error:
             pass
-    if REDIRECT.search(c) or "tee " in c:
+    masked = _mask_quotes(c)
+    if masked is None or REDIRECT.search(masked) or "tee " in c or re.search(r"[<>]\(", masked):
+        return "normal"                                  # unbalanced quotes, file writes, process substitution
+    if re.search(r"\bsudo\b|\bsu\s", c) or SENSITIVE.search(c) or CHANGES.search(c):
         return "normal"
-    if re.search(r"\bsudo\b|\bsu\s", c):
-        return "normal"
-    # expand $(...) and `...` contents as additional segments
-    subs = re.findall(r"\$\(([^)]*)\)|`([^`]*)`", c)
-    # quote-aware: |, ;, && inside '...' or "..." (grep -E 'error|fail', awk '{print $1; ...}') are data, not shell operators
-    masked = re.sub(r"'[^']*'", "'Q'", re.sub(r'"(?:[^"\\$`]|\\.)*"', '"Q"', c))
-    segments = re.split(r"\|\||&&|;|\||\n", re.sub(r"\$\([^)]*\)|`[^`]*`", "X", masked))
-    segments += [a or b for a, b in subs]
+    # $(...) and `...` run commands of their own: each must be safe too; nested ones are not analysed
+    for a, b in re.findall(r"\$\(([^)]*)\)|`([^`]*)`", _mask_quotes(c, keep_double=True) or c):
+        sub = a or b
+        if "$(" in sub or "`" in sub or classify(sub, extra_danger, extra_safe) != "safe":
+            return "normal"
+    # quote-aware: |, ;, && inside quotes (grep -E 'error|fail', awk '{print $1; ...}') are data, not shell operators
+    segments = re.split(r"\|\||&&|;|\||\n|(?<![>&])&(?![>&\d])", re.sub(r"\$\([^)]*\)|`[^`]*`", "X", masked))
     prefixes = SAFE_PREFIXES + list(extra_safe or [])
     for seg in segments:
-        s = seg.strip().lstrip("(").strip()
+        s = seg.strip().lstrip("(").rstrip(")").strip()
         s = re.sub(r"^(\w+=\S+\s+)+", "", s)  # VAR=x cmd
+        while True:                             # timeout 5 CMD / time CMD / env A=b CMD / watch -n 2 CMD: judge CMD
+            inner = re.sub(r"^(?:timeout|time|env|watch|nice|nohup)\s+(?:(?:-\S+|\d[\w.]*|\w+=\S*)\s+)*(?=[A-Za-z/.])", "", s)
+            if inner == s:
+                break
+            s = inner
         s = _strip_global_flags(s)
-        if not s or s in (")", "X"):
+        if not s or s == "X":
             continue
-        if UNSAFE_IN_SAFE.search(" " + s + " "):
+        test = " " + s + " "
+        if s.split()[0] in _DASH_O_FORMAT:      # "-o wide" picks an output format here, it does not write a file
+            test = re.sub(r"\s-o\s", " ", test)
+        if UNSAFE_IN_SAFE.search(test):
             return "normal"
         if not any(s == p.strip() or s.startswith(p if p.endswith((" ", "-")) else p + " ") or s == p for p in prefixes):
             return "normal"

@@ -13,7 +13,7 @@ DARWIN = sys.platform == "darwin"
 MAC = DARWIN or os.environ.get("E2E_MAC_UI") == "1"
 HOME = "/home/opsuser"
 
-SPECIAL = {"Control+h": "Meta+Alt+KeyF", "Control+H": "Meta+Alt+KeyF", "Control+F1": "Meta+Alt+KeyT", "Alt+2": "Meta+2",
+SPECIAL = {"Control+h": "Meta+Alt+KeyF", "Control+H": "Meta+Alt+KeyF", "Control+F1": "Meta+Alt+KeyT", "Alt+1": "Meta+1", "Alt+2": "Meta+2",
            "Control+g": "Meta+l", "Control+Tab": "Control+Tab", "Control+c": "Control+c"}      # Control+C goes to the shell
 
 
@@ -29,6 +29,25 @@ LABELS = {
     "Windows dark": "Dark – system colours",
     "System (follow Windows light/dark)": "System (follow macOS light/dark)",
 }
+
+
+def entry(s: str) -> str:
+    """A menu entry as the Mac shows it."""
+    return s.replace("Send Ctrl+C", "Send ⌃C") if MAC else s
+
+
+def record_open(fn) -> None:
+    """On a Mac, programs and folders open through one function. The suites record its calls instead of starting programs."""
+    if DARWIN:
+        from dvsynq import mac
+        mac._open = fn
+
+
+def saved_path(toast: str):
+    """The path in a "Saved: ..." message, without the link behind it."""
+    import re
+    from pathlib import Path
+    return Path(re.sub(r"\s+(open|Show in Finder)\s*$", "", toast.split("Saved: ", 1)[1]).strip())
 
 
 def report(s: str) -> str:

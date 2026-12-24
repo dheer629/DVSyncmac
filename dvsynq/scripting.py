@@ -2,7 +2,7 @@
 
 Scripts live in <data>/scripts/*.py and get a ready `dt` object:
 
-    tab = dt.open("alpha9-director")          # open saved session -> tab id
+    tab = dt.open("web-01")          # open saved session -> tab id
     dt.send(tab, "kubectl get nodes\\r")
     dt.wait_for(tab, r"\\$ $", timeout=20)
     r = dt.run(tab, "uptime")               # {'exit_code', 'stdout', ...}
@@ -30,6 +30,7 @@ class ScriptAPI:
         self._loop = app.loop
         self._run_id = run_id
         self.cancelled = False
+        self.lines: list[str] = []
 
     def _call(self, coro, timeout: float | None = None):
         fut = asyncio.run_coroutine_threadsafe(coro, self._loop)
@@ -41,6 +42,7 @@ class ScriptAPI:
 
     def log(self, *a: Any) -> None:
         msg = " ".join(str(x) for x in a)
+        self.lines.append(msg)
         self._loop.call_soon_threadsafe(self._app.emit, {"t": "script_log", "run": self._run_id, "msg": msg})
 
     def tabs(self) -> list[dict]:
@@ -48,6 +50,16 @@ class ScriptAPI:
 
     def open(self, session: str, password: str | None = None) -> str:
         self._check()
+        if self.review:                                    # started by Brain: every session it opens has its own question
+            res = self._call(self._app.agent._call_tool(
+                {"id": self._run_id, "name": "open_session", "arguments": {
+                    "session": session, "reason": "The approved script opens this session.", **({"password": password} if password else {})}},
+                self._app.masker()))
+            if res.get("error"):
+                raise RuntimeError(res["error"])
+            if res.get("status") != "connected":
+                raise RuntimeError(f"connect failed: {res.get('status')} {res.get('reason') or ''}")
+            return res["id"]
 
         async def go():
             s = self._app.store.find_session(session)
@@ -177,6 +189,7 @@ class ScriptRunner:
                 rec["status"] = "error"
                 buf.write(traceback.format_exc())
             rec["output"] = buf.getvalue()[-20000:]
+            rec["log"] = "\n".join(api.lines)[-20000:]        # dt.log(): shown live in the window, and returned to Brain
             done.set()
             self.app.loop.call_soon_threadsafe(self.app.emit, {"t": "script_done", "run": run_id,
                                                                "status": rec["status"], "output": rec["output"]})

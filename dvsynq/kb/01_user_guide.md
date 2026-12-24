@@ -1,6 +1,6 @@
 # DVSynq AI User Guide
 
-DVSynq AI ("Think. Connect. Command.", by Dheeraj Vishwakarma) is an intelligent terminal for macOS (SuperPuTTY-style)
+DVSynq AI ("Think. Connect. Command.") is an intelligent terminal for macOS (SuperPuTTY-style)
 with MobaXterm/SecureCRT features and a built-in AI brain. Modules: DVSynq Connect (sessions), Transfer (SFTP/SCP),
 Kube (Kubernetes), Flow (snippets, macros, scripts), Pulse (monitoring), Insight (AI root cause), Vault (credentials),
 Memory (local RAG + command history), Brain (natural language to CLI) and Agents (approval-gated operations).
@@ -18,21 +18,21 @@ Dangerous commands ask for confirmation with their impact. Start with # to let D
 ## DVSynq Kube
 Open with the Kube toolbar button. Fill context (optional) and namespace (empty = all), then: Health sweep, Nodes, Pods,
 Not running, Restarting, Warnings, Top pods, Deployments, Services, PVCs, Logs / Prev. logs / Describe (pod name; double-click
-a pod in the output to pick it). Commands run on the active tab's SSH exec channel and are shown literally.
+a pod in the output to pick it). Commands run in the active tab's terminal and are shown literally.
 Rollout restart / Delete pod / Scale are only typed into the terminal - review and press Enter yourself.
-CLI: `dvsynq kube ALPHA9 -n <namespace>` and `dvsynq kube ALPHA9 previous -n <namespace> --pod <pod>`.
+CLI: `dvsynq kube web-01 -n <namespace>` and `dvsynq kube web-01 previous -n <namespace> --pod <pod>`.
 
 ## DVSynq Pulse
 Pulse shows every open host: load per CPU, memory, disk (/ and /var), uptime, failed systemd units and latency, plus
-tunnel state. Warn at load 1.0/CPU, 85% memory or disk; critical at 2.0/CPU or 95%. Auto refresh every 30 s while visible.
-"Insight" asks DVSynq Brain for the root cause of anything not OK. CLI: `dvsynq monitor ALPHA9 BRAVO9 --watch 30`.
+tunnel state. Warn at load 1.0/CPU, 85% memory or disk; critical at 2.0/CPU or 95%. It runs only when you choose Probe now, visibly in each terminal.
+"Insight" asks DVSynq Brain for the root cause of anything not OK. CLI: `dvsynq monitor web-01 web-02 --watch 30`.
 
 ## DVSynq Transfer (SFTP and SCP) - WinSCP style
 Two panes: Local (this Mac) and Remote (the tab's host). Drag files/folders between them (recursive), drop files from Finder onto either
 pane. ⌘/⇧ multi-select, Upload -> / <- Download buttons, F5, double-click to open a folder or
 transfer a file. Wide view docks Transfer full-width. Existing files are never overwritten without asking.
-Protocol selector: Auto (SFTP, falling back to SCP when the server has no SFTP subsystem), SFTP, or SCP.
-CLI: `dvsynq sftp ALPHA9 ls|get|put ...`, `dvsynq scp ...` forces SCP.
+Protocol selector: Auto (SFTP; asks before it uses SCP when the server has no SFTP subsystem), SFTP, or SCP.
+CLI: `dvsynq sftp web-01 ls|get|put ...`, `dvsynq scp ...` forces SCP.
 
 ## DVSynq Memory - command history
 Memory panel -> Command history: every command sent from the command bar, Flow snippets, Brain/Agents, Kube, Transfer
@@ -40,8 +40,8 @@ and the CLI, with session, host and exit code (stored in dvsynq.db). Click to re
 CLI: `dvsynq history <words> [--source agent|cmdbar|kube|transfer|cli|flow] [--unique]`.
 
 ## Command line (dvsynq)
-`dvsynq` opens the window; `dvsynq connect ALPHA9` opens a tab in the running window; `dvsynq sessions`;
-`dvsynq ask "Why are my Kubernetes pods restarting?" --session ALPHA9`; `dvsynq ai` for a console chat;
+`dvsynq` opens the window; `dvsynq connect web-01` opens a tab in the running window; `dvsynq sessions`;
+`dvsynq ask "Why are my Kubernetes pods restarting?" --session web-01`; `dvsynq ai` for a console chat;
 `dvsynq config` shows dvsynq.yaml. AI shell commands require interactive approval even with `--yes`. That flag covers eligible non-terminal steps only.
 
 ## Configuration
@@ -56,11 +56,11 @@ Secrets are never written there (they stay encrypted in secrets.json).
 - Footer status bar: connection status, latency (SSH keepalive RTT), bytes, log/recording indicators.
 
 ## Quick connect
-Type `user@host:port` in the quick connect box and press Enter. Prefix with `telnet://`, `raw://`, `serial://COM3@115200` or `local://` for other protocols. Tick "save" to store it as a session.
+Type `user@host:port` or `ssh -p 2222 user@host` in the quick connect box and press Enter. Prefix with `telnet://`, `raw://`, `serial://COM3@115200` or `local://` for other protocols. Tick "save" to store it as a session.
 
 ## Sessions and folders
-- New session: sidebar "+" button or ⌘N. Fields: name, folder (use `/` for nesting, e.g. `PROD/ALPHA`), protocol, host, port, username, authentication (auto, password, key, agent), key file (.pem/.key/OpenSSH; convert .ppk with PuTTYgen), identity (credential vault), jump host (another saved SSH session used as bastion).
-- Advanced: startup commands (one per line, sent after login), logon actions (SecureCRT expect/send pairs), SSH tunnels started with the session, X11 forwarding (needs VcXsrv/Xming on the PC, display `localhost:0`), agent forwarding, auto-reconnect, session logging, keyword highlighting, tab color, environment variables, terminal type, encoding.
+- New session: sidebar "+" button or ⌘N. Fields: name, folder (use `/` for nesting, e.g. `PROD/ALPHA`), protocol, host, port, username, authentication (auto, password, key, agent), key file (PuTTY .ppk, OpenSSH or .pem, no conversion needed), identity (credential vault), jump host (another saved SSH session used as bastion).
+- Advanced: startup commands (one per line, sent after login), logon actions (SecureCRT expect/send pairs), SSH tunnels started with the session, X11 forwarding (needs VcXsrv/Xming on the Mac, display `localhost:0`), agent forwarding, auto-reconnect, session logging, keyword highlighting, tab color, environment variables, terminal type, encoding.
 - Right-click a session: Connect, Connect in new window, Edit, Duplicate, Delete, Move to folder, Open in Terminal / SFTP app, Copy as ssh command.
 - Drag & drop sessions between folders.
 - Passwords are stored only if "save password" is ticked; they are encrypted (AES-256) with a key kept in your macOS login Keychain. macOS may ask once to let DVSynq use it: choose Always Allow.
@@ -100,7 +100,7 @@ Tools → Import:
 
 ## Snippets, command builder and button bar
 - Snippets panel: saved commands in folders. Click to send to the active tab, Shift+click to send to selected tabs.
-- Placeholders: `{{namespace}}`, `{{pod}}`, `{{context:alpha9-11-k8s2-oidc|alpha9-11-k8s1-oidc|charlie9-11-k8s1-oidc}}` open a form before sending (choices after `:` separated by `|`).
+- Placeholders: `{{namespace}}`, `{{pod}}`, `{{context:prod-cluster|test-cluster}}` open a form before sending (choices after `:` separated by `|`).
 - Pin a snippet to the button bar (star icon) for one-click access.
 
 ## Macros
@@ -112,7 +112,7 @@ Tools → Scripts. Python scripts with the `dt` object:
 Scripts are stored in `~/Library/Application Support/DVSynq/scripts`.
 
 ## SFTP browser
-Opens automatically for SSH tabs (setting "SFTP side panel on connect"). Navigate, upload (button or drag files in), download, rename, delete, mkdir, chmod, open a file in the built-in editor (⌘S saves back), "Tail in terminal", "Analyze with AI".
+Open it with ⇧⌘S, or let it open with every SSH tab (Settings). Navigate, upload (button or drag files in), download, rename, delete, mkdir, chmod, open a file in the built-in editor (⌘S saves back), "Tail in terminal", "Analyze with AI".
 
 ## Tunnels (MobaSSHTunnel)
 Sidebar → Tunnels. Types: Local (-L), Remote (-R), Dynamic SOCKS5 (-D). Start/stop, autostart at launch, Diagnose (Tunnel Doctor). Tunnels can also be attached to a session (start with the tab).
@@ -157,7 +157,7 @@ Use − and + to zoom all open and future tabs, including previous output. ⌘0 
 | ⌘F | Find in scrollback |
 | ⌥⌘F | Replace in an editable copy of terminal output |
 | ⇧⌘H | Find across all terminal tabs |
-| F3 / Shift+F3 | Next / previous match |
+| F3 / ⇧F3 | Next / previous match |
 | ⌘/ | Search keyboard shortcuts |
 | ⇧⌘M | MultiExec on/off |
 | ⇧⌘A | AI agent panel |
@@ -171,7 +171,7 @@ Use − and + to zoom all open and future tabs, including previous output. ⌘0 
 - Open **KB** (toolbar) and press ⤒ to upload your runbooks and MOPs: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Markdown, text, logs, YAML/JSON, scripts. Several files at once are fine.
 - You can also copy files into the KB folder (hover the counter next to "Knowledge base" to see it); they are indexed automatically.
 - Extraction, indexing and search run locally. AI features can send retrieved passages to your selected provider. Review sensitive documents before using them with AI.
-- Search shows passages with highlighted words and a citation such as `user:ALPHA_runbook.pdf:43 (page 2)`. Click it to open the document at that line; "Open original" opens the PDF or Office file.
+- Search shows passages with highlighted words and a citation such as `user:runbook.pdf:43 (page 2)`. Click it to open the document at that line; "Open original" opens the PDF or Office file.
 - **Ask the agent about …** answers from your documents and cites the passage. Check each citation against the original document before acting.
 - Scanned PDFs and images (PNG/JPG/GIF/BMP/WEBP/TIFF screenshots, whiteboard photos) are read with **local OCR**, offline, and get an OCR badge. Recognition can contain small errors (0/O, l/1).
 - Any Notepad++ text file works: UTF-8, UTF-8-BOM, ANSI, UCS-2/UTF-16, any line ending, any extension (hosts, .bak, .log.1, .cfg ...).
@@ -191,3 +191,48 @@ A custom API's **Credentials** can be an API key, **Browser sign-in (company SSO
 issuer URL, client ID, scopes and the registered redirect URI such as http://localhost:8400/callback; Save and use opens
 the company login, tokens renew automatically - or a **token printed by a command** (a company CLI; plain text or a JSON
 field). Console: `dvsynq login "<name>"`, `--status`, `--logout`.
+
+## Private keys: PuTTY .ppk and AWS EC2 .pem
+
+DVSynq reads PuTTY .ppk keys (PuTTYgen v3 and v2; RSA, Ed25519, ECDSA; with or without a passphrase), OpenSSH keys and
+the .pem of an AWS EC2 key pair - no conversion. Session -> Connection -> SSH -> Auth -> **Import key…** copies a key to
+~/Library/Application Support/DVSynq/keys and fills the path. For EC2 set the user (ec2-user for Amazon Linux/RHEL, ubuntu, admin for Debian).
+A server that accepts only keys gets a clear message instead of a password prompt.
+
+## Chat with Brain while it works
+
+Every command card says What it does and Why it is needed (from the AI) and Step by step (read by DVSynq without AI). Copy command + summary, or
+Save to Downloads, to have it checked elsewhere. Missing explanation: Ask AI to explain first (nothing runs). The save menu at the top of the Brain
+panel writes the whole chat, or all commands + summaries, to the Downloads folder.
+The message box stays open during a task and while an approval waits. While Brain works, Enter = Queue (runs after the task) and ⌘Return = Send now
+(Brain reads it at once). While an approval card waits, Enter = Send now: the card is declined and Brain follows your message. Queue: edit, move up,
+remove, send now; it pauses after Stop or an error, press Resume. Esc in an empty box = Stop. ⌥Y / ⌥N = approve / reject. Approval cards also
+offer "Reject with a note" and, for read-only commands, "Approve read-only for this task" (same terminal, until the task ends).
+Edit any earlier message with the pencil; versions are kept (1/2). Conversations (clock icon): search, rename, star. Click the model name to change it.
+
+Current tab first: a task works on the tab that was current when the message was sent (named above the message box), even if the view changes. Brain asks
+before it uses another tab: "Run on X" / "Use <current> instead" for commands, "Allow X for this task" / "Stay on <current>" for reading. Tabs named in the
+message ("tab 2", "all tabs", a tab title) may be read without that question; their commands still ask.
+
+## Screenshots
+
+⇧⌘J or the camera button above the terminal: this terminal, this terminal with earlier output, all tabs, checked tabs, or the whole DVSynq
+window. The Screenshots window keeps the pictures: Save to Downloads (PNG), Save as PDF, Copy, Attach to Brain. "Hide IP addresses and user@host"
+covers them in terminal pictures; click a picture to black out other parts before sharing.
+
+## Export chats
+
+Brain panel -> save menu -> Export: this chat, chosen chats or all chats; sections: questions and answers, commands, summaries (what and why),
+step by step, results; HTML, Markdown, text or JSON; one file or a ZIP with one file per chat. The arrow on a message exports only that question.
+Save to Downloads, to a file you choose, or to the end of a log file (.log, .txt, .md). "Copy whole chat to the clipboard" is in the same menu.
+
+## Export terminal output
+
+The arrow button above the terminal, File -> Export output of terminals, or the tab menu: one, chosen or all tabs; a separate file for each terminal
+or all in one file; everything still in the scrollback, the last lines, or only what is visible; to Downloads, a file or folder you choose, the end of
+a log file, or the clipboard. "Hide IP addresses and user@host" covers them.
+
+## Colours and hidden commands
+Every suggested command has a colour from DVSynq's own rules: green SAFE (only reads), amber CHECK FIRST (changes something, can show
+secrets, or is unknown), red NOT SAFE (can delete, stop or restart something). DVSynq has no hidden commands: Kube, Collect, Pulse, Tunnel
+Doctor and Brain all run in a terminal you can see. Brain opens sessions only after you approve them.

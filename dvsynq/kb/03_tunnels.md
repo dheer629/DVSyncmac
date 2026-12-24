@@ -2,7 +2,7 @@
 
 ## Types
 - Local (-L): listen on this Mac `listen_host:listen_port`, traffic goes through SSH to `dest_host:dest_port` as seen FROM THE SSH SERVER. Example: kube-apiserver on a director host: L 16443 -> 127.0.0.1:6443.
-- Remote (-R): listen on the SSH server `listen_port`, traffic comes back to `dest_host:dest_port` as seen FROM THIS PC.
+- Remote (-R): listen on the SSH server `listen_port`, traffic comes back to `dest_host:dest_port` as seen FROM THIS Mac.
 - Dynamic (-D): SOCKS5/SOCKS4a proxy on this Mac; configure the browser or tools to use `127.0.0.1:port`.
 
 ## Tunnel port already in use
@@ -10,7 +10,7 @@ Symptom: "Address already in use" / bind error on start. Cause: another program 
 
 ## Tunnel starts but connections fail immediately
 Usually the destination is not reachable FROM THE SSH SERVER:
-- dest_host is resolved on the server, not on your PC. Use a name the server can resolve or an IP.
+- dest_host is resolved on the server, not on your Mac. Use a name the server can resolve or an IP.
 - Service listens only on 127.0.0.1 of the server → use dest_host 127.0.0.1.
 - Wrong port: Tunnel Doctor lists the ports that are listening on the server.
 - Firewall / security group / Kubernetes NetworkPolicy between server and destination.
@@ -29,7 +29,7 @@ Need root on Linux for remote listeners. Use a high port (e.g. 10000 + port).
 Bind listen_host to 0.0.0.0 and allow incoming connections for DVSynq in System Settings → Network → Firewall if the firewall is on.
 
 ## Kubernetes API through a tunnel
-- Tunnel: L 127.0.0.1:16443 -> 127.0.0.1:6443 via the director host.
+- Tunnel: L 127.0.0.1:16443 -> 127.0.0.1:6443 via the SSH gateway.
 - kubeconfig: `server: https://127.0.0.1:16443`. The API certificate is not issued for 127.0.0.1, so add `tls-server-name: <original api host name>` to the cluster entry instead of disabling TLS verification.
 
 ## Common service ports

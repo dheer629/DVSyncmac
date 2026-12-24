@@ -11,6 +11,7 @@ Screenshots are of the actual window (screencapture -l <window id>).
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import http.server
 import json
@@ -503,6 +504,52 @@ def scenario(R: Run):
         ok("sessions persist", len(again.sessions) == len(core.store.sessions))
     R.step("Data survives a restart", s, "persistence")
 
+    def s(ok):
+        import io
+        from PIL import Image
+        js(f"activate({json.dumps(R.ops)}); 0")
+        js("window.__shot = null; fetch('/api/screenshot/window', {method: 'POST'}).then(async r => { const b = new Uint8Array(await r.arrayBuffer()); let t = ''; "
+           "for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); __shot = r.ok ? btoa(t) : 'error ' + t; }); 0")
+        raw = R.wait(lambda: js("window.__shot"), 25) or ""
+        ok("DVSynq takes a picture of its own window", raw and not raw.startswith("error"), raw[:200])
+        im = Image.open(io.BytesIO(base64.b64decode(raw))).convert("RGB")
+        im.save(R.shots / "own-window.png")
+        ok("the picture shows the page at full size", im.width >= js("innerWidth") and im.height >= js("innerHeight") and len(set(im.resize((160, 100)).getdata())) > 20, im.size)
+        subprocess.run(["pbcopy"], input=b"no picture")
+        js("SHOTS.length = 0; shoot('tab'); 0")
+        ok("Tools > Screenshot of this terminal opens the gallery", R.wait(lambda: js("$$('.shot-grid figure').length") == 1, 10), js("document.querySelector('.modal')?.innerText"))
+        R.shot("screenshots")
+        js("[...$$('.mf button')].find(b => b.textContent.trim() === 'Copy').click(); 0")
+        types = R.wait(lambda: (lambda t: "png" in t.lower() and t)(subprocess.run(["osascript", "-e", "clipboard info"], capture_output=True, text=True).stdout), 10)
+        ok("Copy puts the picture on the Mac pasteboard as PNG and TIFF", types and "TIFF" in types, types)
+        n0 = set(R.dl.iterdir())
+        js("[...$$('.mf button')].find(b => b.textContent.trim() === 'Save as PDF').click(); 0")
+        f = R.wait(lambda: next((x for x in set(R.dl.iterdir()) - n0 if x.suffix == ".pdf"), None), 10)
+        ok("Save as PDF writes a PDF to Downloads", f and f.read_bytes()[:5] == b"%PDF-", f)
+    R.step("Screenshots: own window, terminal, pasteboard, PDF", s, "screenshots")
+    R.close_dialogs()
+
+    def s(ok):
+        js("exportTerminals('this'); 0")
+        time.sleep(0.6)
+        js("(() => { const x = $('[name=xw][value=file]'); x.checked = true; x.dispatchEvent(new Event('change', {bubbles: true})); $('#xw-pick').click(); })(); 0")
+        import AppKit
+        panel = R.wait(lambda: next((w for w in AppKit.NSApp.windows() if w.isVisible() and isinstance(w, AppKit.NSSavePanel)), None), 15)
+        ok("Choose… opens the macOS save panel", panel is not None, [str(type(w)) for w in AppKit.NSApp.windows()])
+        R.shot("save-panel", screen=True)
+        mac.activate()
+        time.sleep(0.5)
+        R.key("return")
+        path = R.wait(lambda: js("$('#xw-path')?.value"), 10)
+        ok("the chosen path comes back into the window", path and path.startswith("/"), path)
+        js("[...$$('.mf button')].find(b => b.textContent.trim() === 'Save').click(); 0")
+        f = Path(path or "/nope")
+        ok("the terminal output is written there, with Mac line ends", R.wait(lambda: f.is_file() and "opsuser" in f.read_text(errors="replace"), 10) and b"\r\n" not in f.read_bytes(), f)
+        if f.is_file():
+            f.unlink()
+    R.step("Export terminal output to a file chosen in the macOS panel", s, "export-panel")
+    R.close_dialogs()
+
     class Model(http.server.BaseHTTPRequestHandler):
         """A stand-in for the cloud model that speaks its protocol. Its answer is built from the tool result it receives,
         so the check proves the command really ran on the host after approval."""
@@ -539,7 +586,11 @@ def scenario(R: Run):
         R.later("askAgent('Which operating system does this host run?')")
         ok("the command waits for approval", R.wait(lambda: js("$('.approval')?.innerText.includes('sw_vers') || $('.approval textarea')?.value.includes('sw_vers')"), 30), js("$('#agent-log').innerText")[-300:])
         R.shot("ai-approval")
-        js("$('.approval [data-ok=\"1\"]').click(); 0")
+        mac.activate()
+        js("$('#agent-input').focus(); 0")
+        time.sleep(0.4)
+        R.key("y", "opt")
+        ok("Option+Y approves, as the button's hint says", R.wait(lambda: js("$$('.approval [data-ok]').length") == 0, 6), js("$('#agent-log').innerText")[-200:])
         ok("after approval it ran in the visible terminal and the answer uses its output",
            R.wait(lambda: re.search(r"This host runs (macOS|Darwin)", js("$('#agent-log').innerText")), 40), js("$('#agent-log').innerText")[-300:])
     R.step("DVSynq Brain: approve a command (local test model)", s, "ai-brain")

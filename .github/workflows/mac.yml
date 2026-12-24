@@ -29,7 +29,7 @@ jobs:
         run: python -m pyflakes dvsynq tests tools
       - name: Unit and integration tests
         timeout-minutes: 12
-        run: python -m pytest -v -rs --timeout=60 --durations=12 tests
+        run: set -o pipefail; mkdir -p e2e_out; python -m pytest -v -rs --timeout=60 --durations=12 tests | tee e2e_out/unit.log
       - name: Build DVSynq.app and DMG
         if: ${{ !cancelled() }}
         timeout-minutes: 20
@@ -79,7 +79,7 @@ jobs:
           - {os: macos-15, name: AppleSilicon}
           - {os: macos-15-intel, name: Intel}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 170
     env: {PIP_DISABLE_PIP_VERSION_CHECK: "1", DVSYNQ_UI: full}
     steps:
       - uses: actions/checkout@v5
@@ -99,8 +99,8 @@ jobs:
         run: sudo CI=1 PATH="$PATH" bash tests/mac/setup_host.sh
       - name: PuTTY keys, and file lists during transfers, on this Mac's OpenSSH
         run: python -m pip install -q pytest && python -m pytest -q tests/test_ppk.py tests/test_sftp_threads.py
-      - name: Nine suites in WebKit with Mac keys
-        run: bash tests/mac/run_suites.sh e2e_out ui:ui_sweep features:features_130_sweep ai:ai_helpers_sweep tunnels:tunnel_import_sweep rag:rag_sweep npp_ocr:npp_ocr_sweep putty:putty_settings_sweep tools:tools_sweep matrix:tunnel_matrix_sweep
+      - name: Thirteen suites in WebKit with Mac keys
+        run: bash tests/mac/run_suites.sh "$PWD/e2e_out" ui_sweep complete_sweep brain_tools_sweep ai_helpers_sweep chat_sweep capture_sweep features_130_sweep tunnel_import_sweep tunnel_matrix_sweep rag_sweep npp_ocr_sweep putty_settings_sweep tools_sweep
       - name: Real Kubernetes on this Mac (Intel only; Apple silicon runners cannot start a virtual machine)
         if: ${{ matrix.name == 'Intel' && !cancelled() }}
         continue-on-error: true
@@ -108,9 +108,16 @@ jobs:
         run: |
           set -o pipefail; mkdir -p e2e_out
           bash tests/mac/setup_kube.sh 2>&1 | tee e2e_out/kube.log
-      - name: DVSynq modules suite and guide pictures
+      - name: DVSynq modules suite
         if: ${{ !cancelled() }}
-        run: bash tests/mac/run_suites.sh e2e_out dvsynq:dvsynq_sweep guide:docs_captures
+        run: bash tests/mac/run_suites.sh "$PWD/e2e_out" dvsynq_sweep
+      - name: Pictures for the documentation, taken on this Mac
+        if: ${{ matrix.name == 'AppleSilicon' && !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          sudo PATH="$PATH" python tools/make_screenshots.py --prepare
+          python tools/make_screenshots.py 2>&1 | tee e2e_out/screenshots.log; rc=${PIPESTATUS[0]}
+          mkdir -p e2e_out/docs_images && cp docs/images/*.webp e2e_out/docs_images/ && cp /tmp/shot_fail_*.png e2e_out/docs_images/ 2>/dev/null; exit $rc
       - name: Live AI model (needs the OPENROUTER_API_KEY secret)
         if: ${{ !cancelled() }}
         timeout-minutes: 50
@@ -122,7 +129,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           ! grep -rlE 'sk-or-v1-[0-9a-f]{20,}' e2e_out || exit 1
-          rm -rf /tmp/rep && mkdir /tmp/rep && rsync -a --prune-empty-dirs --include '*/' --include '*.png' --include '*.json' --include '*.log' --include '*.md' --exclude '*' e2e_out/ /tmp/rep/ && cd /tmp/rep
+          rm -rf /tmp/rep && mkdir /tmp/rep && rsync -a --prune-empty-dirs --include '*/' --include '*.png' --include '*.json' --include '*.log' --include '*.md' --include '*.webp' --exclude '*' e2e_out/ /tmp/rep/ && cd /tmp/rep
           git init -q -b report && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "macOS suites ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" report:refs/heads/mac-suites-${{ matrix.name }}
 

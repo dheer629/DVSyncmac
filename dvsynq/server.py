@@ -23,16 +23,19 @@ from .ai.agent import Agent
 from .ai import browser_auth as authn
 from .ai.privacy import Masker, decode_jwt
 from .attachments import AttachmentStore
-from .config import IS_MAC, IS_WINDOWS, PROVIDERS, Store, mac
+from .config import IS_MAC, IS_WINDOWS, PROVIDERS, Store, hide_proxy_password, keep_proxy_password, mac
 from .history import History
 from .kb import KnowledgeBase
 from .scripting import ScriptRunner
-from .terminal_mgr import TabManager
+from .terminal_mgr import BRAIN, TabManager, VisibleShell
 from .transports import list_serial_ports
-from .tunnel_doctor import apply_fix, diagnose
+from .tunnel_doctor import TabServer, apply_fix, diagnose, server_script
 from .tunnels import TunnelManager
 
 STATIC = Path(__file__).parent / "static"
+
+
+NO_SFTP = "This host has no SFTP. Choose SCP: it types its folder commands into the terminal."
 
 
 class App:
@@ -41,6 +44,9 @@ class App:
         self.cli = cli                      # True for the dvsynq CLI: no tunnel autostart, never touches the GUI layout
         self.history = History(self.store.root / "dvsynq.db")
         self.token = secrets.token_urlsafe(24)
+        from .ai import policy
+        policy.own_patterns = lambda: (list(self.store.settings["ai"].get("extra_dangerous_patterns") or []),
+                                       list(self.store.settings["ai"].get("extra_safe_prefixes") or []))
         self.clients: set[web.WebSocketResponse] = set()
         self.ui_state: dict = {}
         self.last_tunnel_diag: dict = {}
@@ -137,7 +143,7 @@ class App:
 
     async def kube(self, tab, action: str, namespace: str = "", context: str = "", pod: str = "", deploy: str = "",
                    replicas=None, tail: int = 300) -> dict:
-        """DVSynq Kube. Read actions run on the exec channel; write actions are typed (no Enter) for review."""
+        """DVSynq Kube. Read actions run in the tab's terminal, where the user sees them; write actions are typed (no Enter) for review."""
         # Pin the entire sweep, including follow-up reads after an await.
         route = {tab.id: tab.connection_id}
 
@@ -178,7 +184,7 @@ class App:
 
     async def multirun(self, tab_ids: list[str], command: str, timeout: float = 120, source: str = "multirun",
                        confirmed: bool = False) -> dict:
-        """Multi-tab command mode (Collect): run one command on many tabs in parallel on the exec channel and return
+        """Multi-tab command mode (Collect): run one command on many tabs in parallel, in their terminals, and return
         every result side by side. Dangerous commands need confirmed=True (the UI shows the impact first)."""
         from .ai.policy import classify, impact
         route = {i: self.tabs.tabs[i].connection_id for i in tab_ids if i in self.tabs.tabs}
@@ -193,7 +199,7 @@ class App:
             row = {"id": t.id, "title": t.title, "host": t.session.get("host") or "", "color": t.color}
             try:
                 self.tabs.resolve_route(tab_ids, route)
-                r = await self.tabs.exec(t, command, timeout, visible=source == "agent")
+                r = await self.tabs.exec(t, command, timeout)
                 row.update(exit_code=r.get("exit_code"), stdout=r.get("stdout", "")[-200000:], stderr=r.get("stderr", "")[-20000:],
                            timed_out=r.get("timed_out"), via=r.get("via"))
             except Exception as e:
@@ -220,14 +226,13 @@ class App:
 
         def mk():
             if via == "scp" or (via == "auto" and getattr(t, "no_sftp", False)):
-                return xfer.Remote(t.transport)
+                return xfer.Remote(VisibleShell(self.tabs, t))
             try:
-                return xfer.Remote(t.transport, t.transport.sftp())
+                return xfer.Remote(VisibleShell(self.tabs, t), t.transport.sftp())
             except Exception:
-                if via == "sftp":
-                    raise
-                t.no_sftp = True
-                return xfer.Remote(t.transport)
+                if via == "sftp" or not getattr(t, "no_sftp", False):
+                    raise ValueError(NO_SFTP)
+                return xfer.Remote(VisibleShell(self.tabs, t))
         remote = await loop.run_in_executor(None, mk)
         jobs = await loop.run_in_executor(None, xfer.plan, direction, remote, items, dest)
         if not overwrite:
@@ -243,13 +248,30 @@ class App:
         self.remember(f"{remote.via} {direction} {', '.join(items)[:300]} {arrow} {dest}", "transfer", t, 0, res["seconds"])
         return {"job": jid, "direction": direction, **res}
 
+    def server_tab(self, spec: dict, first=lambda t: False):
+        """The open SSH tab of a tunnel's session: commands for that server run there, or not at all."""
+        sid = (self.store.find_session(spec.get("session") or "") or {}).get("id")
+        tabs = [t for t in self.tabs.tabs.values() if sid and t.session.get("id") == sid and t.status == "connected" and getattr(t.transport, "client", None)]
+        tabs.sort(key=lambda t: not (first(t) or t.id == self.ui_state.get("active_tab")))
+        return tabs[0] if tabs else None
+
+    async def diagnose(self, spec: dict, tab=None, output: str | None = None) -> dict:
+        """Tunnel Doctor. The server part is one read-only command in the given tab (or its output, when it already ran)."""
+        if tab and output is None:
+            output = (await self.tabs.exec(tab, server_script(spec), 90)).get("stdout", "")
+        client = TabServer(spec, output, tab.transport.client) if tab else None
+        return await asyncio.get_running_loop().run_in_executor(
+            None, lambda: diagnose(spec, self.store, client=client, running_tunnel=self.tunnels.active.get(spec.get("id", ""))))
+
     async def pulse(self, probe: bool = True) -> dict:
-        """DVSynq Pulse: health of every open tab (probe over the exec channel) and every tunnel."""
+        """DVSynq Pulse: health of every open tab and every tunnel. Runs only when the user asks for it."""
         async def one(tab):
             info = tab.info()
             row = {"id": tab.id, "title": tab.title, "host": tab.session.get("host") or "", "protocol": info.get("protocol"),
                    "status": tab.status, "latency_ms": getattr(tab, "latency_ms", None)}
-            if probe and tab.status == "connected" and tab.transport and tab.transport.supports_exec:
+            if probe and tab.status == "connected" and tab.alt:
+                row.update({"level": "ok", "issues": ["not checked: a full-screen program is open in this terminal"]})
+            elif probe and tab.status == "connected" and getattr(tab.transport, "protocol", "") == "ssh":
                 try:
                     r = await self.tabs.exec(tab, pulsemod.PROBE, 25)
                     row.update(pulsemod.parse(r.get("stdout", "")))
@@ -258,7 +280,7 @@ class App:
             elif tab.status != "connected":
                 row.update({"level": "crit", "issues": [f"tab {tab.status}"]})
             else:
-                row.update({"level": "ok", "issues": ["no exec channel (telnet/serial): status only"]})
+                row.update({"level": "ok", "issues": ["status only (not an SSH session)"]})
             return row
         rows = await asyncio.gather(*(one(t) for t in list(self.tabs.tabs.values())))
         tun = self.tunnels.list()
@@ -287,6 +309,9 @@ class App:
             s = self.store._norm(session)
         if s["protocol"] in ("rdp", "vnc"):
             return {"launched": self.launch_external(s["protocol"], s["id"] if self.store.find_session(s["id"]) else s)}
+        brain = BRAIN.get()
+        if brain is not None and not brain.get("open"):
+            raise PermissionError("Brain may only open a session the user approved.")
         tab = await self.tabs.open(s, password, cols, rows)
         t0 = time.time()
         while tab.status == "connecting" and time.time() - t0 < wait:
@@ -367,7 +392,7 @@ class App:
             if not t:
                 continue
             saved = self.store.find_session(t.session.get("id", ""))
-            tabs.append({"session_id": saved["id"]} if saved else {"session": t.session, "title": t.title})
+            tabs.append({"session_id": saved["id"]} if saved else {"session": hide_proxy_password(t.session, flag=False), "title": t.title})
         lay = {"tabs": tabs, "view": self.ui_state.get("view", "tabs"), "saved": time.time(),
                "active_index": self.tabs.order.index(self.ui_state["active_tab"]) if self.ui_state.get("active_tab") in self.tabs.order else 0}
         self.store.layouts[name] = lay
@@ -400,10 +425,15 @@ class App:
         if target == "explorer":
             where = {"downloads": "downloads", "logs": "logs", "documents": "documents"}.get(str(session), "")
             p = self.store.root / where
+            if str(session) == "pc-downloads":
+                from .transfer import places
+                p = Path(places().get("Downloads") or Path.home())
             if IS_WINDOWS:
                 os.startfile(str(p))  # type: ignore[attr-defined]
+            elif IS_MAC:
+                mac.open_path(p)
             else:
-                subprocess.Popen(["/usr/bin/open" if IS_MAC else "xdg-open", str(p)])
+                subprocess.Popen(["xdg-open", str(p)])
             return str(p)
         if target == "browser":
             url = s["host"] if s else str(session)
@@ -557,12 +587,15 @@ def build_app(core: App) -> web.Application:
             return await handler(request)
         if request.path.startswith("/static/") or request.path in ("/favicon.ico", "/oauth/openrouter/callback") or request.path.startswith("/oauth/openrouter/callback/"):
             return await handler(request)
-        tok = request.cookies.get("dt_token") or request.query.get("t") or request.headers.get("X-DT-Token")
-        if not tok or not secrets.compare_digest(tok, core.token):
+        # One cookie per port: browsers share cookies between all ports of 127.0.0.1, so a second DVSynq, or the cookie of an
+        # earlier start, must not lock this one out. The token in the start link counts too, also next to an old cookie.
+        name = "dvsynq_token_" + str(request.url.port or 0)
+        given = (request.cookies.get(name), request.query.get("t"), request.headers.get("X-DT-Token"))
+        if not any(t and secrets.compare_digest(t.encode(), core.token.encode()) for t in given):
             return web.Response(status=403, text="DVSynq: invalid or missing session token. Start the app again.")
         resp = await handler(request)
         if request.query.get("t") and isinstance(resp, web.StreamResponse) and not resp.prepared:
-            resp.set_cookie("dt_token", core.token, httponly=True, samesite="Strict")
+            resp.set_cookie(name, core.token, httponly=True, samesite="Strict")
         return resp
 
     @web.middleware
@@ -760,7 +793,7 @@ def build_app(core: App) -> web.Application:
         """Settings -> Proxy -> Test: is the proxy reachable now, and which session provides it."""
         from .transports import _is_loopback
         sess = core.store._norm((await body(req)).get("session") or {})
-        px = sess.get("proxy") or {}
+        px = keep_proxy_password(sess, core.store.find_session(sess.get("id", "")) or {}).get("proxy") or {}
         if not px.get("type"):
             return J({"ok": True, "detail": "no proxy - connects directly"})
         if px["type"] == "cmd":
@@ -835,7 +868,7 @@ def build_app(core: App) -> web.Application:
         elif a == "session":
             # the saved session is the truth (password saved since the tab opened, etc.); the tab's live edits on top
             stored = core.store.find_session(t.session.get("id", "")) or {}
-            res = {k: v for k, v in dict(t.session, **{k: stored[k] for k in ("save_password", "name", "folder") if k in stored}).items()
+            res = {k: v for k, v in dict(hide_proxy_password(t.session), **{k: stored[k] for k in ("save_password", "name", "folder") if k in stored}).items()
                    if k not in ("password", "_identity_pw")}
         elif a == "settings":
             # PuTTY "Change Settings": apply to the open tab now and, for a saved session, save it too
@@ -846,7 +879,7 @@ def build_app(core: App) -> web.Application:
             stored = core.store.find_session(t.session.get("id", "")) or {}
             base = dict(t.session)
             base["save_password"] = stored.get("save_password", base.get("save_password"))
-            base.update(upd)
+            base.update(keep_proxy_password(upd, base))
             new = core.store._norm(base)
             res = await core.tabs.apply_settings(t, new)
             if b.get("save") and core.store.find_session(new.get("id", "")):
@@ -858,7 +891,11 @@ def build_app(core: App) -> web.Application:
                 t.title = upd["window_title"]
                 core.tabs.emit({"t": "tab", "tab": t.info()})
         elif a == "save_as_session":
-            s = core.store.upsert_session(dict(t.session, name=b.get("name") or t.title))
+            name = str(b.get("name") or "").strip()
+            if not name:
+                return J({"error": "Type a name for the session."}, status=400)
+            # a new session: the one this tab was opened from stays as it is
+            s = core.store.upsert_session(dict(t.session, id="", name=name), core.store.session_password(t.session.get("id", "")))
             core.broadcast_sessions()
             res = s
         else:
@@ -889,14 +926,20 @@ def build_app(core: App) -> web.Application:
         except Exception as e:
             if via == "sftp":
                 raise ValueError(f"SFTP subsystem not available: {e}")
-            t.no_sftp = True                     # remember for this connection: go straight to SCP next time
-            return t, None
+            raise ValueError(NO_SFTP)
 
     async def sftp_list(req):
-        t, sf = await io(transfer_mode, req)
+        if req.query.get("use_scp") == "1":      # the user pressed "Use SCP" for this tab
+            core.tabs.get(req.match_info["tid"]).no_sftp = True
+        try:
+            t, sf = await io(transfer_mode, req)
+        except ValueError as exc:
+            if str(exc) != NO_SFTP:
+                raise
+            return J({"need_scp": True, "path": req.query.get("path") or ".", "entries": []})
         import stat as st
         if sf is None:
-            return J(await io(scpmod.listdir, t.transport, req.query.get("path") or "."))
+            return J(await io(scpmod.listdir, VisibleShell(core.tabs, t), req.query.get("path") or "."))
 
         def go():
             p = sf.normalize(req.query.get("path") or ".")
@@ -917,7 +960,7 @@ def build_app(core: App) -> web.Application:
             tmp = tmpd / f"{int(time.time() * 1000)}.part"
             t0 = time.time()
             with open(tmp, "wb") as fh:
-                name, size = await io(scpmod.get, t.transport, path, fh.write)
+                name, size = await io(scpmod.get, VisibleShell(core.tabs, t), path, fh.write)
             core.remember(f"scp download {path}", "transfer", t, 0, round(time.time() - t0, 2))
             resp = web.FileResponse(tmp, headers={"Content-Disposition": f'attachment; filename="{name}"',
                                                   "Content-Type": "application/octet-stream", "X-DVSynq-Via": "scp"})
@@ -972,7 +1015,7 @@ def build_app(core: App) -> web.Application:
 
                     def send(tmp=tmp, size=size, rp=rp):
                         with open(tmp, "rb") as fh:
-                            return scpmod.put(t.transport, iter(lambda: fh.read(262144), b""), size, rp)
+                            return scpmod.put(VisibleShell(core.tabs, t), iter(lambda: fh.read(262144), b""), size, rp)
                     try:
                         n += await io(send)
                     finally:
@@ -993,7 +1036,7 @@ def build_app(core: App) -> web.Application:
         return J({"ok": True, "bytes": n, "files": files, "via": "sftp" if sf is not None else "scp"})
 
     async def scp_op(t, a, p, np_, overwrite):
-        """SCP mode (no SFTP subsystem): the same file operations as literal shell commands on the exec channel."""
+        """SCP mode (no SFTP subsystem): the same file operations as literal shell commands, typed into the terminal."""
         q = scpmod._q
         if a == "rename" and not overwrite:
             r = await core.tabs.exec(t, f"test -e {q(np_)}", 20)
@@ -1006,8 +1049,8 @@ def build_app(core: App) -> web.Application:
                 return J({"error": f"chmod: '{np_}' is not an octal mode"}, status=400)
             cmd = f"chmod {mode:o} -- {q(p)}"
         elif a in ("mkdir", "delete", "rmdir", "rename"):
-            cmd = {"mkdir": f"mkdir -- {q(p)}", "delete": f"rm -f -- {q(p)}", "rmdir": f"rmdir -- {q(p)}",
-                   "rename": f"mv -f -- {q(p)} {q(np_)}"}[a]
+            cmd = {"mkdir": f"mkdir -- {q(p)}", "delete": f"command rm -f -- {q(p)}", "rmdir": f"rmdir -- {q(p)}",
+                   "rename": f"command mv -f -- {q(p)} {q(np_)}"}[a]
         else:
             return J({"error": f"unknown action {a}"}, status=400)
         r = await core.tabs.exec(t, cmd, 30)
@@ -1056,7 +1099,7 @@ def build_app(core: App) -> web.Application:
         if sf is None:
             import io as _io
             buf = _io.BytesIO()
-            await io(scpmod.get, t.transport, req.query["path"], buf.write)
+            await io(scpmod.get, VisibleShell(core.tabs, t), req.query["path"], buf.write)
             d = buf.getvalue()[:5_000_000]
             return J({"path": req.query["path"], "content": d.decode("utf-8", "replace"), "truncated": len(d) >= 5_000_000, "via": "scp"})
 
@@ -1071,7 +1114,7 @@ def build_app(core: App) -> web.Application:
         b = await body(req)
         if sf is None:
             data = b["content"].encode("utf-8")
-            await io(lambda: scpmod.put(t.transport, [data], len(data), b["path"]))
+            await io(lambda: scpmod.put(VisibleShell(core.tabs, t), [data], len(data), b["path"]))
             return J({"ok": True, "via": "scp"})
 
         def go():
@@ -1109,7 +1152,12 @@ def build_app(core: App) -> web.Application:
             core.tunnels.stop(tid)
             res = {"ok": True}
         elif a == "diagnose":
-            res = await io(lambda: diagnose(spec, core.store, running_tunnel=core.tunnels.active.get(tid)))
+            b = await body(req)
+            tab = core.server_tab(spec)
+            if b.get("plan"):                    # what would run, and where: the user confirms it first
+                return J({"tab": tab.id if tab else "", "title": tab.title if tab else "", "command": server_script(spec) if tab else "",
+                          "session": (core.store.find_session(spec.get("session") or "") or {}).get("name", "")})
+            res = await core.diagnose(spec, tab if b.get("server") else None)
             core.last_tunnel_diag[tid] = (spec, res)
         elif a == "fix":
             b = await body(req)
@@ -1117,7 +1165,16 @@ def build_app(core: App) -> web.Application:
                 return J({"error": "diagnose first"})
             sp, dg = core.last_tunnel_diag[tid]
             fix = next(f for f in dg["fixes"] if f["id"] == b["fix_id"])
-            res = await io(lambda: apply_fix(fix, sp, core.store, core.tunnels))
+            if fix.get("command"):               # typed into a terminal the user sees, never run behind it
+                tab = core.server_tab(sp) if fix["kind"] == "remote_command" else await core.open_session({"protocol": "local", "name": "Tunnel fix"})
+                if not tab:
+                    return J({"error": "This fix changes the SSH server. Open its session first, then apply the fix again."})
+                core.emit({"t": "ui", "action": "focus_tab", "tab": tab.id})
+                r = await core.tabs.exec(tab, fix["command"], 120)
+                core.remember(fix["command"], "tunnel", tab, r.get("exit_code"), r.get("seconds"))
+                res = {"applied": fix["id"], "exit_code": r["exit_code"], "output": r["stdout"][-4000:]}
+            else:
+                res = await io(lambda: apply_fix(fix, sp, core.store, core.tunnels))
         else:
             return J({"error": "bad action"}, status=400)
         core.emit({"t": "tunnels"})
@@ -1235,11 +1292,15 @@ def build_app(core: App) -> web.Application:
     async def net(req):
         b = await body(req)
         tool = b.get("tool")
+        if b.get("tool") in ("ping", "who_uses_port"):       # these are commands: they run in a terminal the user sees
+            cmd = nettools.shown_command(b["tool"], b.get("host") or "", int(b.get("port") or 0), int(b.get("count") or 4))
+            tab = await core.open_session({"protocol": "local", "name": "Network tools"})
+            core.emit({"t": "ui", "action": "focus_tab", "tab": tab.id})
+            r = await core.tabs.exec(tab, cmd, 60)
+            return J({"result": {"command": cmd, "output": r["stdout"], "exit_code": r["exit_code"]}})
         fns = {"tcp_check": lambda: nettools.tcp_check(b["host"], int(b["port"])),
                "port_scan": lambda: nettools.port_scan(b["host"], b.get("ports") or "22,80,443,3389,6443,8080,8443"),
-               "ping": lambda: nettools.ping(b["host"], int(b.get("count", 4))),
                "dns": lambda: nettools.dns_lookup(b["host"]),
-               "who_uses_port": lambda: nettools.who_uses_port(int(b["port"])),
                "find_free_port": lambda: {"free_port": nettools.find_free_port(int(b.get("port") or 10000))}}
         return J({"result": await io(fns[tool])})
 
@@ -1396,16 +1457,141 @@ def build_app(core: App) -> web.Application:
                 "Content-Disposition": f"attachment; filename=dvsynq_chat_{time.strftime('%Y%m%d_%H%M%S')}.{ext}"})
         return J({"current": core.agent.conv_id, "items": core.agent.list_conversations()})
 
+    async def agent_new():
+        await core.agent.halt()
+        core.agent.reset()
+
+    async def agent_state(req):
+        """The conversation as it stands, for a window that has just opened or lost its connection."""
+        return J(core.agent.snapshot())
+
+    async def agent_doc(req):
+        """An approval card, all commands, or the whole chat: as text to copy, or saved in the Downloads folder of this PC."""
+        b = await body(req)
+        what, fmt = b.get("what", "chat"), b.get("format", "md")
+        if what not in ("chat", "commands", "approval") or fmt not in ("md", "txt", "json"):
+            return J({"error": "what: chat | commands | approval, format: md | txt | json"}, status=400)
+        try:
+            text = core.agent.approval_doc(str(b.get("id", "")), str(b.get("command") or "")) if what == "approval" else core.agent.export(fmt, what)
+        except ValueError as e:
+            return J({"error": str(e)}, status=400)
+        if not b.get("save"):
+            return J({"text": text})
+        name = {"chat": "chat", "commands": "commands", "approval": "command"}[what]
+        data = text.replace("\n", "\r\n").encode("utf-8-sig") if fmt == "txt" else text.encode("utf-8")
+        return await to_downloads([(name, fmt, data)])
+
+    async def to_downloads(files, to=None, text=""):
+        """[(name, extension, bytes)] -> new files in Downloads, or where the user chose. Nothing is overwritten without asking."""
+        from . import save_out
+        try:
+            paths = await io(lambda: save_out.save(files, to, text))
+        except save_out.Exists as e:
+            return J({"exists": str(e)})
+        except ValueError as e:
+            return J({"error": str(e)}, status=400)
+        except OSError as e:
+            return J({"error": f"Could not write the file: {e}"}, status=500)
+        return J({"path": paths[0], "paths": paths, "downloads": (to or {}).get("mode", "downloads") == "downloads"})
+
+    async def terminals_export(req):
+        """Output of terminals (sent by the window, which has the whole scrollback): a file each, one file, or the end of a log file."""
+        from . import save_out
+        b = await body(req)
+        items, to = [i for i in b.get("items") or [] if isinstance(i, dict)], b.get("to") or {}
+        try:
+            sep = bool(b.get("separate")) and to.get("mode") != "append"
+            files = save_out.terminals(items, b.get("format", "log"), sep, bool(b.get("heading", True)))
+        except ValueError as e:
+            return J({"error": str(e)}, status=400)
+        return await to_downloads(files, to, save_out.terminal_text(items) if to.get("mode") == "append" else "")
+
+    async def pick_path(req):
+        """The Windows file dialog (only the desktop window has one; in a browser the user types the path)."""
+        b = await body(req)
+        cb = getattr(core, "on_pick", None)
+        if not cb or b.get("kind") not in ("save", "open", "folder"):
+            return J({"error": "Type the full path here. The file dialog is available in the DVSynq desktop window.", "typed": True})
+        try:
+            return J({"path": await io(lambda: cb(b["kind"], str(b.get("name") or "")))})
+        except Exception as e:
+            return J({"error": f"The file dialog did not open ({e}). Type the full path instead.", "typed": True})
+
+    async def agent_export(req):
+        """This chat, chosen chats or all chats, with the chosen sections."""
+        b = await body(req)
+        ids = "all" if b.get("ids") == "all" else [str(x) for x in b.get("ids") or ["current"]]
+        try:
+            ext, data = await io(lambda: core.agent.export_chats(ids, b.get("parts") or [], b.get("format", "html"), bool(b.get("bundle")), str(b.get("uid") or "")))
+        except ValueError as e:
+            return J({"error": str(e)}, status=400)
+        if not b.get("save"):
+            return J({"text": data.decode("utf-8-sig") if ext != "zip" else ""})
+        to = b.get("to") or {}
+        text = ""
+        if to.get("mode") == "append":                     # a log file takes plain text only
+            text = (await io(lambda: core.agent.export_chats(ids, b["parts"], "log", False, str(b.get("uid") or ""))))[1].decode("utf-8-sig")
+        return await to_downloads([("commands" if "messages" not in b["parts"] else "all_chats" if ids == "all" else "chats" if len(ids) > 1 else "chat", ext, data)], to, text)
+
+    async def screenshot_window(req):
+        from . import winshot
+        try:
+            return web.Response(body=await io(winshot.capture), content_type="image/png")
+        except Exception as e:
+            return J({"error": str(e), "fallback": True}, status=409)
+
+    async def screenshots_post(req):
+        """Pictures made in the window: save them in Downloads (PNG each, or one PDF), or put one on the clipboard."""
+        import io as _io
+
+        from PIL import Image
+        shots, action = [], ""
+        async for part in await req.multipart():
+            if part.name == "action":
+                action = (await part.text()).strip()
+            elif part.name == "shot":
+                data = bytes(await part.read())
+                try:
+                    im = Image.open(_io.BytesIO(data))
+                    im.verify()
+                except Exception:
+                    return J({"error": "this is not a picture"}, status=400)
+                if im.format != "PNG" or len(shots) >= 100:
+                    return J({"error": "up to 100 PNG pictures"}, status=400)
+                shots.append((part.filename or "screenshot", data))
+        if not shots or action not in ("png", "pdf", "copy"):
+            return J({"error": "action png | pdf | copy, with at least one picture"}, status=400)
+        if action == "copy":
+            from . import clipboard
+            try:
+                await io(lambda: clipboard.write_image(shots[0][1]))
+                return J({"ok": True})
+            except Exception as e:
+                return J({"error": str(e), "fallback": True})
+        if action == "png":
+            return await to_downloads([("screen_" + n.rsplit(".png", 1)[0], "png", d) for n, d in shots])
+
+        def pdf():
+            pages = [Image.open(_io.BytesIO(d)).convert("RGB") for _, d in shots]
+            out = _io.BytesIO()
+            pages[0].save(out, "PDF", save_all=True, append_images=pages[1:], resolution=144)
+            return out.getvalue()
+        return await to_downloads([("screens", "pdf", await io(pdf))])
+
     async def conv_post(req):
         b = await body(req)
         a = b.get("action")
+        if a in ("rename", "star"):
+            core.agent.update_conversation(b["id"], b.get("name") if a == "rename" else None, b.get("starred") if a == "star" else None)
+            return J({"ok": True})
         if a == "load":
+            await core.agent.halt()
             return J(core.agent.load_conversation(b["id"]))
         if a == "delete":
             core.agent.delete_conversation(b["id"])
             return J({"ok": True})
         if a == "new":
-            core.agent.reset()
+            await agent_new()
             return J({"id": core.agent.conv_id})
         return J({"error": "action load|delete|new"})
 
@@ -1617,12 +1803,18 @@ def build_app(core: App) -> web.Application:
 
     async def classify_post(req):
         from .ai.policy import classify, impact
-        c = (await body(req)).get("command", "")
+        b = await body(req)
+        if isinstance(b.get("commands"), list):          # colours for many suggestions at once
+            return J({"risks": [classify(str(x)[:20000]) for x in b["commands"][:500]]})
+        c = b.get("command", "")
         return J({"risk": classify(c), "impact": impact(c)})
 
     async def pulse_post(req):
         b = await body(req)
         return J(await core.pulse(bool(b.get("probe", True))))
+
+    async def pulse_get(req):
+        return J({"command": pulsemod.PROBE})
 
     async def history_get(req):
         q = req.query
@@ -1759,15 +1951,23 @@ def build_app(core: App) -> web.Application:
             core.ui_state.update({k: v for k, v in m.items() if k != "t"})
         elif t == "agent_ask":
             core.ui_state.update(m.get("ui") or {})
-            core.agent.ask(m.get("text", ""), m.get("ui") or {}, m.get("attachments") or [])
+            send = {"queue": core.agent.enqueue, "now": core.agent.steer}.get(m.get("mode"), core.agent.ask)
+            send(m.get("text", ""), m.get("ui") or {}, m.get("attachments") or [])
+        elif t == "agent_state":
+            core.agent.emit("restore", **core.agent.snapshot())
+        elif t == "agent_queue":
+            core.agent.queue_action(str(m.get("action", "")), str(m.get("id", "")), str(m.get("text", "")))
         elif t == "agent_regenerate":
-            core.agent.regenerate(m.get("ui") or {}, m.get("text"))
+            asyncio.ensure_future(core.agent.edit(str(m.get("uid") or ""), m.get("text"), m.get("ui") or {}))
+        elif t == "agent_version":
+            core.agent.switch_version(str(m.get("uid", "")), int(m.get("index", -1)))
         elif t == "agent_stop":
             core.agent.stop()
         elif t == "agent_reset":
-            core.agent.reset()
+            asyncio.ensure_future(agent_new())
         elif t == "approve":
-            core.agent.answer_approval(m["id"], m.get("ok") is True, m.get("edited"))
+            core.agent.answer_approval(m["id"], m.get("ok") is True, m.get("edited"),
+                                       m.get("feedback") or "", m.get("scope") or "")
 
     r.add_get("/", index)
     r.add_get("/api/state", state)
@@ -1829,6 +2029,13 @@ def build_app(core: App) -> web.Application:
     r.add_get("/api/attachments", att_get)
     r.add_get("/api/attachments/{id}", att_get)
     r.add_delete("/api/attachments/{id}", att_delete)
+    r.add_post("/api/agent/doc", agent_doc)
+    r.add_post("/api/agent/export", agent_export)
+    r.add_post("/api/export/terminals", terminals_export)
+    r.add_post("/api/pick", pick_path)
+    r.add_post("/api/screenshot/window", screenshot_window)
+    r.add_post("/api/screenshots", screenshots_post)
+    r.add_get("/api/agent/state", agent_state)
     r.add_get("/api/agent/conversations", conv_get)
     r.add_post("/api/agent/conversations", conv_post)
     r.add_post("/api/ai/browser", provider_browser)
@@ -1842,6 +2049,7 @@ def build_app(core: App) -> web.Application:
     r.add_get("/api/logs", logs_get)
     r.add_get("/api/logs/{name}", logs_get)
     r.add_post("/api/kube/{tid}", kube_post)
+    r.add_get("/api/pulse", pulse_get)
     r.add_post("/api/pulse", pulse_post)
     r.add_post("/api/multirun", multirun_post)
     r.add_post("/api/classify", classify_post)

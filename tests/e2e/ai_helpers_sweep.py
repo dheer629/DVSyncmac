@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ui_sweep import PW, Sweep, evidence_shots  # noqa: E402
+from ui_sweep import PW, Sweep, evidence_shots, mac_ui  # noqa: E402
 from dvsynq import __version__  # noqa: E402
 from dvsynq.__main__ import _free_port, start_server  # noqa: E402
 from dvsynq.config import CONFIG_NAME  # noqa: E402
@@ -100,9 +100,9 @@ class Brain:
             return steps({"content": "Reading the tab first.", "tool_calls": [
                 {"name": "read_terminal", "arguments": {"lines": 80}},
                 {"name": "search_tabs", "arguments": {"pattern": "CrashLoopBackOff|ERROR"}}]},
-                {"content": "## Diagnosis\n\n| Pod | Status | Evidence |\n|---|---|---|\n| app-gen-7d9f8b6c5d-x2k4q | CrashLoopBackOff | "
+                {"content": "## Diagnosis\n\n| Pod | Status | Evidence |\n|---|---|---|\n| shop-web-7d9f8b6c5d-x2k4q | CrashLoopBackOff | "
                  + ("seen in read_terminal + search_tabs" if "CrashLoopBackOff" in tools_txt else "NOT FOUND in tool output") + " |\n\n"
-                 "**Root cause:** the container keeps exiting - check `kubectl logs --previous`.\n\n```bash\nkubectl --context alpha9-11-k8s1-oidc -n alpha9-prod-app-1131 logs app-gen-7d9f8b6c5d-x2k4q --previous --tail=200\n```"})
+                 "**Root cause:** the container keeps exiting - check `kubectl logs --previous`.\n\n```bash\nkubectl --context london-cluster1 -n london-shop-31 logs shop-web-7d9f8b6c5d-x2k4q --previous --tail=200\n```"})
         if q.startswith("Explain this output"):
             return {"content": "This output shows " + ("a pod in **CrashLoopBackOff**" if "CrashLoopBackOff" in q else "nothing abnormal")
                     + " and a refused connection to 10.20.30.40:8443 (EXPLAIN-OK)."}
@@ -115,7 +115,7 @@ class Brain:
             return {"content": "Diff explained (DIFF-AI-OK): ALPHA pod is 0/1 CrashLoopBackOff while BRAVO is 1/1 Running."
                     if "CrashLoopBackOff" in q else "Diff explained (DIFF-AI-OK): no material differences."}
         if q.startswith("Write ONE shell command"):
-            return {"content": "```bash\nkubectl --context alpha9-11-k8s1-oidc get pods -A --field-selector=status.phase!=Running\n```"}
+            return {"content": "```bash\nkubectl --context london-cluster1 get pods -A --field-selector=status.phase!=Running\n```"}
         m = re.search(r"create marker (\w+)", q)
         if m:
             return steps({"content": "", "tool_calls": [{"name": "run_command", "arguments": {
@@ -126,7 +126,7 @@ class Brain:
                 "command": "rm -rf /tmp/dt_ai_danger_dir", "reason": "user asked for cleanup"}}]},
                 {"content": "Cleanup finished: " + tools_txt[:120]})
         if "what does my screenshot say" in q:
-            hits = [ln.strip() for ln in q.splitlines() if "marker" in ln.lower() or "fileserver6" in ln.lower()]
+            hits = [ln.strip() for ln in q.splitlines() if "marker" in ln.lower() or "shop-files" in ln.lower()]
             media = sum(m["media"] for m in msgs if m["role"] == "user")
             return {"content": (f"SCREENSHOT-OCR-OK (media parts: {media}): " + " | ".join(hits[:3])) if hits else "I could not read any text in the image."}
         if "attached" in q and "image" in q:
@@ -144,7 +144,7 @@ class Brain:
         if "find crash loops" in q:
             return steps({"content": "", "tool_calls": [{"name": "search_tabs", "arguments": {"pattern": "CrashLoopBackOff"}},
                                                         {"name": "text_transform", "arguments": {"op": "extract_pods", "tab": ""}}]},
-                         {"content": "Crash-looping pods (FINDALL-AI-OK): " + ", ".join(sorted(set(re.findall(r"app-[a-z-]+-[a-z0-9]{10}-[a-z0-9]{5}", tools_txt))))})
+                         {"content": "Crash-looping pods (FINDALL-AI-OK): " + ", ".join(sorted(set(re.findall(r"shop-[a-z-]+-[a-z0-9]{10}-[a-z0-9]{5}", tools_txt))))})
         if q.startswith("List my tunnels, diagnose"):
             ids = re.findall(r'"id":\s*"([0-9a-f]{8})"[^{}]*?"running":\s*false', tools_txt)
             if k == 0:
@@ -198,13 +198,13 @@ class Brain:
             ids = re.findall(r'"(t[0-9a-f]{8})"', q.split("tabs=[", 1)[1]) if "tabs=[" in q else []
             if k == 0:
                 return {"content": "", "tool_calls": [{"name": "run_on_many", "arguments": {"command": "cat ~/prod/app.conf", "tabs": ids}}]}
-            diff = sorted(set(re.findall(r"(file_mediation=\w+|max_sftp_sessions=\d+|tls_min_version=[\d.]+)", tools_txt)))
+            diff = sorted(set(re.findall(r"(order_sync=\w+|max_sessions=\d+|tls_min_version=[\d.]+)", tools_txt)))
             return {"content": f"Compared {len(ids)} tabs (MULTI-AI-OK): " + ", ".join(diff)}
         if "select the ALPHA and DELTA site tabs" in q:
             if k == 0:
                 return {"content": "", "tool_calls": [{"name": "select_tabs", "arguments": {"folder": "SITES", "mode": "collect"}}]}
             if k == 1:
-                return {"content": "", "tool_calls": [{"name": "run_on_many", "arguments": {"command": "grep -E 'role|file_mediation' ~/prod/app.conf", "selected": True}}]}
+                return {"content": "", "tool_calls": [{"name": "run_on_many", "arguments": {"command": "grep -E 'role|order_sync' ~/prod/app.conf", "selected": True}}]}
             return {"content": "Selected and compared (SELECT-AI-OK): " + ", ".join(sorted(set(re.findall(r"role=[\w-]+", tools_txt))))}
         if "Why are my Kubernetes pods restarting" in q:      # dvsynq ask (CLI): answer derived from the real k8s_health output
             if k == 0:
@@ -368,14 +368,14 @@ async def run(out: Path):
             await pg.goto(link)
             await pg.wait_for_timeout(1000)
             tabs = []
-            for n, pod in (("ALPHA-k8s1", "app-gen-7d9f8b6c5d-x2k4q 0/1 CrashLoopBackOff 12 3h"), ("BRAVO-k8s1", "app-gen-5c6b7d8e9f-p9z8y 1/1 Running 0 3h")):
+            for n, pod in (("ALPHA-k8s1", "shop-web-7d9f8b6c5d-x2k4q 0/1 CrashLoopBackOff 12 3h"), ("BRAVO-k8s1", "shop-web-5c6b7d8e9f-p9z8y 1/1 Running 0 3h")):
                 await pg.evaluate("expandAllSessions()")
                 await pg.dblclick(f"#sess-tree >> text={n}")
                 await pg.wait_for_timeout(500)
                 tid = await W.active()
                 ok = await W.wait_status(tid)
                 tabs.append(tid)
-                await W.type_term(f"printf 'NAME READY STATUS RESTARTS AGE\\napp-pm-server-0 2/2 Running 0 5d\\n{pod}\\n2026-12-16 ERROR connection refused to 10.20.30.40:8443\\nAI_%s\\n' READY\r")
+                await W.type_term(f"printf 'NAME READY STATUS RESTARTS AGE\\nshop-metrics-0 2/2 Running 0 5d\\n{pod}\\n2026-12-16 ERROR connection refused to 10.20.30.40:8443\\nAI_%s\\n' READY\r")
                 await W.wait_text(tid, "AI_READY")
                 S(r, f"{n}: real SSH tab connected with sample output", ok)
             W.t1, W.t2 = tabs
@@ -483,7 +483,7 @@ async def run(out: Path):
             S(r, "run finished", await wait_done())
             await pg.wait_for_timeout(400)
             v = await pg.input_value("#cmd-input")
-            S(r, "command bar filled with the generated literal command (not executed)", v.startswith("kubectl --context alpha9-11-k8s1-oidc get pods"), v)
+            S(r, "command bar filled with the generated literal command (not executed)", v.startswith("kubectl --context london-cluster1 get pods"), v)
             S(r, "local provider (Ollama) needs no API key", "authorization" not in {k.lower() for k in last_req()["headers"]})
             await pg.fill("#cmd-input", "")
         await W.step("AI helper # natural language -> command (Ollama, no key)", s_nl2cmd)
@@ -578,7 +578,7 @@ async def run(out: Path):
         async def s_ui_driving(r):
             await reload_settings()
             await ask_ui("please find crash loops in all my tabs")
-            S(r, "search_tabs + text_transform tools answer from real tab data", "app-gen-7d9f8b6c5d-x2k4q" in await last_answer() and "FINDALL-AI-OK" in await last_answer(), await last_answer())
+            S(r, "search_tabs + text_transform tools answer from real tab data", "shop-web-7d9f8b6c5d-x2k4q" in await last_answer() and "FINDALL-AI-OK" in await last_answer(), await last_answer())
             S(r, "agent opened Find-all results for the user", await W.js("S.searches[0] && S.searches[0].q") == "CrashLoopBackOff")
             await ask_ui("move the search panel to the right")
             await pg.wait_for_timeout(400)
@@ -603,12 +603,12 @@ async def run(out: Path):
             await pg.click("#agent-history"); await pg.wait_for_timeout(500)
             S(r, "conversation history lists past chats", await pg.is_visible(".overlay >> text=hello history test"))
             await W.close_modal()
-            async with pg.expect_download() as dl:
-                await pg.click("#agent-export"); await pg.wait_for_timeout(200)
-                await pg.click("#ctxmenu >> text=Markdown") if await pg.is_visible("#ctxmenu >> text=Markdown") else await pg.click("#ctxmenu div >> nth=0")
-            d = await dl.value
-            p2 = out / "chat_export.md"; await d.save_as(str(p2))
-            S(r, "chat exported", "hello history test" in p2.read_text(encoding="utf-8"))
+            await pg.click("#agent-export"); await pg.wait_for_timeout(200)
+            await pg.click("#ctxmenu >> text=Markdown")
+            t = await pg.wait_for_selector(".toast:has-text('Saved:')", timeout=10000)
+            p2 = mac_ui.saved_path((await t.inner_text()))
+            S(r, "chat saved straight to the Downloads folder", "hello history test" in p2.read_text(encoding="utf-8"), p2)
+            p2.unlink()
             # Stop mid-stream
             await pg.fill("#agent-input", "write me a slow essay"); await pg.click("#agent-send")
             await pg.wait_for_timeout(1200)
@@ -639,7 +639,20 @@ async def run(out: Path):
                                          "listen_host": "127.0.0.1", "listen_port": W.busy.getsockname()[1], "dest_host": "127.0.0.1", "dest_port": 2222})
             W.clash_id = clash["id"]
             await W.js("refreshTunnels()")
+            await W.js(f"openSession('{st.find_session('CHARLIE-hardened')['id']}')")
+            for _ in range(60):
+                if any(t.title == "CHARLIE-hardened" and t.status == "connected" for t in core.tabs.tabs.values()):
+                    break
+                await asyncio.sleep(0.25)
             await pg.click("#agent-quick >> text=Tunnel doctor")
+            asked = []
+            for _ in range(2):
+                await pg.wait_for_selector(".approval [data-ok='1']", timeout=30000)
+                asked.append(await pg.inner_text(".approval"))
+                await pg.screenshot(path=str(W.shots / f"S{W.n:02d}_doctor_card{len(asked)}.png"))
+                await pg.click(".approval [data-ok='1']:not([data-scope])")
+                await pg.wait_for_timeout(700)
+            S(r, "the server checks are shown on a card with their tab before they run", any("CHARLIE-hardened" in x for x in asked) and all("Will run in" in x for x in asked), asked)
             S(r, "Tunnel doctor chip: run finished", await wait_done(60))
             ans = await last_answer()
             S(r, "agent listed tunnels and ran the Tunnel Doctor on the failing ones", "TUNNEL-AI-OK" in ans, ans)
@@ -653,6 +666,8 @@ async def run(out: Path):
         async def s_tunnel_fix_ai(r):
             await ask_ui_noWait(f"please fix the tunnel {W.clash_id}")
             await pg.wait_for_selector(".approval [data-ok='1']", timeout=30000)
+            await pg.click(".approval [data-ok='1']")                    # the read-only server checks
+            await pg.wait_for_selector(".approval :text('fix')", timeout=30000)
             card = await pg.inner_text(".approval")
             S(r, "fix needs approval and shows what it changes", "apply_tunnel_fix" in card or "fix" in card.lower(), card[:300])
             await pg.screenshot(path=str(W.shots / f"S{W.n:02d}a_fix_approval.png"))

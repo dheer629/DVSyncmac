@@ -16,10 +16,13 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .. import nettools, tunnel_doctor
-from ..config import IS_MAC, IS_WINDOWS, PROVIDER_DEFAULT_URLS, custom_api
+from ..terminal_mgr import BRAIN
+from ..config import IS_MAC, IS_WINDOWS, THIS_PC, PROVIDER_DEFAULT_URLS, custom_api, hide_proxy_password
 
 from . import logtools
 from .llm import LLMClient, LLMError, model_gone, rank_models
+from . import openers
+from .explain import approval_text, explain, verdict as verdict_text
 from .policy import classify, decide, impact
 from .privacy import decode_jwt
 
@@ -27,6 +30,16 @@ SYSTEM_PROMPT = """You are DVSynq Brain, the AI of DVSynq AI ("Think. Connect. C
 an intelligent terminal (SuperPuTTY + MobaXterm + SecureCRT features) running on the user's {os} computer. Your approval-gated
 tool runs are DVSynq Agents. Modules: Connect (sessions), Transfer (SFTP/SCP), Kube, Flow (snippets/macros/scripts),
 Pulse (monitoring), Insight (root cause), Vault (credentials), Memory (local RAG + command history in dvsynq.db). Each tab has its own colour.
+CURRENT TAB FIRST: work only on CURRENT TAB unless the user names other tabs. If another tab would help, say so and ask first
+("I can also check this on BRAVO. Shall I?"); if you still target one, the user is asked to allow it. A refusal covers the rest of the
+task. After open_session pass the new tab's id explicitly; without a tab argument everything goes to CURRENT TAB.
+NOTHING HIDDEN: every command runs in a terminal the user can see, after they approve it on a card that names the tab. There is no
+background channel. File, tunnel, network and program actions ask too. Say in `reason` why that tab is needed.
+OPENING TERMINALS: you may open saved sessions and new tabs when the user asks, or when the task needs a host that is not open. DVSynq
+asks the user before anything opens, so do not ask in text first: call the tool with a clear `reason`. Need several? ONE open_sessions
+call with all of them (or a folder), never one call after another. The user may untick some: work only with the tabs that were opened.
+Check list_tabs first and do not open a session that is already open unless the user wants a second tab. If the user refuses, go on
+without it. Never ask for or type passwords: a session without a saved password asks in its own terminal.
 Multi-tab work (the user's sites are tabs): run_on_many runs one command on many tabs (tabs / folder='PROD/ALPHA' / selected) and
 shows the results side by side in the Multi-run panel; send_keys types into many tabs; select_tabs ticks tabs and switches the
 command bar's multi-tab mode (type | collect) for the user.
@@ -44,8 +57,9 @@ screen (screen_capture). Attached images are visible to you directly in the user
 
 RULES
 1. Investigate before acting. Prefer read-only commands. Never invent command output - run it.
-2. For every risky action fill the `reason` argument with WHY and the expected IMPACT - the user sees it in
-   the approval card. Warn explicitly (with "WARNING:") in your reply before any service-impacting step.
+2. For every command and action fill `summary` (WHAT it does, step by step, in plain words) and `reason` (WHY it is needed for the
+   user's request, and the expected IMPACT). Both are on the approval card, and the user may have them checked by somebody else.
+   Be exact and never play down a change. Warn explicitly (with "WARNING:") in your reply before any service-impacting step.
 3. Tunnel / port-forward problems: ALWAYS call diagnose_tunnel first, explain root causes and the recommended
    port/config in plain words, list the proposed fixes with impact, then ask the user which to apply and use
    apply_tunnel_fix. Never change sshd/firewall config without the user's go-ahead.
@@ -62,6 +76,10 @@ RULES
    When the user asks for a cheat sheet / quick reference, call create_cheatsheet.
 7. Keep answers concise, use bordered |-separated tables for tabular findings.
 8. Every shell command requires approval and runs in the visible terminal. Never retry a timeout or rejection. Let the user enter passwords.
+   Combine related read-only checks into one command instead of asking for many small approvals. The user can write to you
+   while you work: the newest message always wins over the earlier plan.
+8b. "(Forbidden)" from kubectl means missing RBAC permission, not a login or OIDC problem. Do not repeat the same query; narrow it
+   to one namespace. Output cut by head/tail or marked truncated is partial: never state totals from it.
 9. OIDC kubectl: if a command needs login (device code / kubelogin), tell the user the URL+code shown.
 10. Attachments: always ground your answer in the attached content - quote the exact lines (with line numbers) or what
     you see in the screenshot. For big logs use attachment_digest first, then read_attachment with grep.
@@ -90,11 +108,12 @@ def _step_title(name: str, a: dict, app=None) -> str:
     T = {
         "run_command": f"Running `{cmd}` on {tabname(a.get('tab'))}",
         "run_on_many": f"Running `{cmd}` on {len(a.get('tabs') or []) or 'all'} tabs",
-        "run_local_command": f"Running `{cmd}` on this PC",
+        "run_local_command": f"Running `{cmd}` on {THIS_PC}",
         "send_keys": f"Typing `{(a.get('text') or '')[:60]}` into {tabname(a.get('tab'))}",
         "read_terminal": f"Reading the screen of {tabname(a.get('tab'))}",
         "wait_for_output": f"Waiting for `{a.get('pattern', '')}`",
-        "open_session": f"Opening session {a.get('session', '')}",
+        "open_session": f"Opening session {a.get('session', '')}", "duplicate_tab": f"Opening a second tab like {tabname(a.get('tab'))}",
+        "open_sessions": "Opening sessions " + ", ".join([a["sessions"]] if isinstance(a.get("sessions"), str) else [str(x) for x in a.get("sessions") or []] + ([f"in {a['folder']}"] if a.get("folder") else [])),
         "quick_connect": f"Connecting to {a.get('username', '') + '@' if a.get('username') else ''}{a.get('host', '')}",
         "list_sessions": "Listing saved sessions", "list_tabs": "Listing open tabs", "get_session": f"Reading session {a.get('session', '')}",
         "save_session": f"Saving session {_d(a.get('session')).get('name', '')}", "delete_session": f"Deleting session {a.get('session', '')}",
@@ -131,6 +150,10 @@ class Tool:
         props = dict(props)
         if kind != "read":
             props.setdefault("reason", {"type": "string", "description": "Why you do this + expected impact (shown to the user in the approval card)."})
+        if kind == "cmd":
+            props.setdefault("summary", {"type": "string", "description": "What the command does, in plain words a colleague can check: every step, "
+                             "what it reads or changes, and on which system."})
+            required = [*required, *(k for k in ("summary", "reason") if set(required) & {"command", "text"} and k not in required)]
         self.parameters = {"type": "object", "properties": props, "required": required}
 
     def spec(self) -> dict:
@@ -161,6 +184,21 @@ def _clip(s: str, n: int) -> str:
     return s[:h] + f"\n... [{len(s) - n} chars truncated - ask for a narrower query or use full_output] ...\n" + s[-(n - h):]
 
 
+# these tools work by running shell commands, and every shell command shows its own approval card with the target tab
+_VIA_COMMAND = {"run_command", "run_on_many", "send_keys", "run_local_command", "find_logs", "tail_log", "search_logs", "log_digest",
+                "cert_check", "k8s_logs", "k8s_health", "trace_id", "snippets", "macros"}
+# these reach a server, the network or another program without typing a command: they always ask, in every mode, and name the target
+_REMOTE_FILES = {"sftp_list", "sftp_read", "sftp_write", "sftp_transfer", "sftp_manage", "transfer_files", "upload_attachment"}
+_REACHES_OUT = _REMOTE_FILES | {"reconnect_tab", "save_tunnel", "tunnel_control", "apply_tunnel_fix", "net_tool", "launch_external", "screen_capture"}
+EXPLAIN = "\x00explain first"
+HOME_ONLY = "\x00current tab only"
+_PROD = re.compile(r"(?<![a-z])(prod|production|prd|live)(?![a-z])", re.I)
+
+
+def is_production(t) -> bool:
+    return bool(_PROD.search(" ".join(str(x or "") for x in (t.title, t.session.get("name"), t.session.get("folder"), t.session.get("host")))))
+
+
 class Agent:
     def __init__(self, app):
         self.app = app
@@ -173,6 +211,21 @@ class Agent:
         self.conv_id = "c" + time.strftime("%Y%m%d-%H%M%S")
         self.conv_attachments: list[str] = []
         self._queued_images: list[str] = []
+        self.pending: dict[str, dict] = {}      # approval cards waiting for the user (restored after a window reload)
+        self.inbox: list[dict] = []             # messages sent while a task runs: picked up at the next safe point
+        self.queue: list[dict] = []             # messages to run one after another once the task has finished
+        self.queue_paused = False               # after Stop or an error the queue waits for the user
+        self.grants: set[str] = set()           # tabs where read-only commands are approved for the rest of this task
+        self.versions: dict[str, dict] = {}     # user message uid -> {"cur": i, "items": [tail | None]} (edit / retry)
+        self.conv_name = ""
+        self.starred = False
+        self._steer = asyncio.Event()
+        self._parent: dict = {}                 # summary and reason of the tool whose commands are being reviewed
+        self.home = ""                          # the tab this task belongs to: current when the message was sent
+        self.tab_ok: set[str] = set()           # other tabs the user allowed (or named) for this task
+        self.tab_no: set[str] = set()           # other tabs the user refused for this task
+        self._halting = False
+        self._in_terminal = False
         self.tools: dict[str, Tool] = {}
         self._register()
 
@@ -183,7 +236,7 @@ class Agent:
 
     def emit(self, ev: str, **kw) -> None:
         kw.update({"t": "agent", "ev": ev})
-        if ev not in ("delta", "thinking"):
+        if ev not in ("delta", "thinking", "queue", "restore"):
             self.display.append({k: v for k, v in kw.items() if k != "t"})
         self.app.emit(kw)
 
@@ -272,26 +325,111 @@ class Agent:
         st, proxy = self.app.store, (None if c["local"] else self.cfg.get("proxy") or None)
         return lambda: sso.token_for(st, c, proxy)
 
+    @property
+    def busy(self) -> bool:
+        return bool(self.task and not self.task.done())
+
     def reset(self) -> None:
         self._save_conversation()
-        self.history = []
-        self.run_log = []
-        self.display = []
-        self.conv_id = "c" + time.strftime("%Y%m%d-%H%M%S")
+        self.history, self.run_log, self.display, self.conv_attachments = [], [], [], []
+        self.versions, self.conv_name, self.starred = {}, "", False
+        self.queue, self.queue_paused, self.inbox = [], False, []
+        self.conv_id = "c" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
         self.emit("reset")
+        self.emit_queue()
 
     def stop(self) -> None:
         self.stop_flag = True
+        if self.queue:
+            self.queue_paused = True
+            self.emit_queue()
         for f in self.approvals.values():
             if not f.done():
                 f.set_result((False, None))
-        if self.task and not self.task.done():
+        if self.busy:
             self.task.cancel()
 
-    def answer_approval(self, aid: str, ok: bool, edited: dict | None = None) -> None:
+    async def halt(self) -> None:
+        """Stop and wait until the running task has written its last event (before editing, loading, starting anew)."""
+        if self.busy:
+            self._halting = True
+            try:
+                self.stop()
+                await asyncio.wait([self.task], timeout=15)
+            finally:
+                self._halting = False
+
+    def answer_approval(self, aid: str, ok: bool, edited: dict | None = None, feedback: str = "", scope: str = "") -> None:
+        """scope="task": also approve further READ-ONLY commands on the same tabs until this task ends."""
         f = self.approvals.get(aid)
         if f and not f.done():
-            f.set_result((ok, edited))
+            if ok is not True and scope in ("home", "explain"):
+                feedback = HOME_ONLY if scope == "home" else EXPLAIN
+            if ok is True and scope == "task" and self.pending.get(aid, {}).get("can_grant"):
+                self.grants.update(self.pending[aid].get("tabs", []))
+            f.set_result((ok, edited, str(feedback or "").strip()[:4000]))
+
+    # ------------------------------------------------------------- messages while a task is running
+    def steer(self, text: str, ui: dict | None = None, attachments: list[str] | None = None) -> None:
+        """'Send now' during a task: the model reads it at once. A waiting approval is declined, model output in progress
+        is cut short, a command that is already running is allowed to finish first."""
+        if not self.busy:
+            self.ask(text, ui, attachments)
+            return
+        self.inbox.append({"text": text, "ui": ui or {}, "atts": attachments or []})
+        self._steer.set()
+        for f in self.approvals.values():
+            if not f.done():
+                f.set_result(("steer", None))
+
+    def _queue_view(self) -> list[dict]:
+        def tab(q):
+            t = self.app.tabs.tabs.get(q["ui"].get("active_tab") or "")
+            return t.title if t else ""
+        return [{"id": q["id"], "text": q["text"], "files": len(q["atts"]), "tab": tab(q)} for q in self.queue]
+
+    def emit_queue(self) -> None:
+        self.emit("queue", items=self._queue_view(),
+                  paused=self.queue_paused, busy=self.busy)
+
+    def enqueue(self, text: str, ui: dict | None = None, attachments: list[str] | None = None) -> None:
+        if not self.busy and not self.queue:
+            self.ask(text, ui, attachments)
+            return
+        if len(self.queue) >= 50:
+            self.emit("error", message="The queue is full (50 messages).")
+            return
+        self.queue.append({"id": uuid.uuid4().hex[:8], "text": text, "ui": ui or {}, "atts": attachments or []})
+        self.emit_queue()
+        self._next_queued()
+
+    def queue_action(self, action: str, qid: str = "", text: str = "") -> None:
+        i = next((n for n, q in enumerate(self.queue) if q["id"] == qid), None)
+        if action == "clear":
+            self.queue, self.queue_paused = [], False
+        elif action == "resume":
+            self.queue_paused = False
+        elif i is None:
+            pass                                          # it was sent in the meantime
+        elif action == "remove":
+            self.queue.pop(i)
+        elif action == "edit" and text.strip():
+            self.queue[i]["text"] = text
+        elif action == "up" and i > 0:
+            self.queue[i - 1], self.queue[i] = self.queue[i], self.queue[i - 1]
+        elif action == "now":
+            q = self.queue.pop(i)
+            self.steer(q["text"], q["ui"], q["atts"])
+        if not self.queue:
+            self.queue_paused = False
+        self.emit_queue()
+        self._next_queued()
+
+    def _next_queued(self) -> None:
+        if self.queue and not self.queue_paused and not self.busy and not self._halting:
+            q = self.queue.pop(0)
+            self.emit_queue()
+            self.ask(q["text"], q["ui"], q["atts"])
 
     def _context(self, ui: dict) -> str:
         tabs = self.app.tabs.list()
@@ -299,8 +437,14 @@ class Agent:
                                   f"status={t['status']}" for i, t in enumerate(tabs)] if tabs else ["OPEN TABS: none"]
         st = self.app.store
         lines.append(f"SAVED SESSIONS: {len(st.sessions)} in folders {st.folders[:30]}")
-        if ui.get("active_tab"):
-            lines.append(f"ACTIVE TAB: {ui['active_tab']}")
+        home = self.app.tabs.tabs.get(self.home)
+        if home:
+            lines.append(f"CURRENT TAB (default target of every action in this task): {home.id} '{home.title}'")
+            also = [f"{t.id} '{t.title}'" for i, t in self.app.tabs.tabs.items() if i in self.tab_ok and i != home.id]
+            if also:
+                lines.append("ALSO ALLOWED IN THIS TASK: " + ", ".join(also))
+        else:
+            lines.append("CURRENT TAB: none. Ask the user which tab to use.")
         if ui.get("selected_tabs"):
             lines.append(f"SELECTED TABS (broadcast group): {ui['selected_tabs']}")
         if ui.get("selection"):
@@ -383,38 +527,130 @@ class Agent:
         return msgs
 
     # ===================================================================== main loop
-    def ask(self, text: str, ui: dict | None = None, attachments: list[str] | None = None) -> None:
-        if self.task and not self.task.done():
-            self.emit("error", message="Agent is busy - press Stop first.")
+    def ask(self, text: str, ui: dict | None = None, attachments: list[str] | None = None, uid: str = "") -> None:
+        if self.busy:
+            self.steer(text, ui, attachments)
             return
         self.stop_flag = False
-        self.task = asyncio.ensure_future(self._run(text, ui or {}, attachments or []))
+        self.inbox, self.grants = [], set()
+        self._steer.clear()
+        self.task = asyncio.ensure_future(self._run(text, ui or {}, attachments or [], uid))
+        self.task.add_done_callback(lambda _t: asyncio.get_running_loop().call_soon(self._next_queued))
+
+    def _locate(self, uid: str) -> tuple[int, int] | None:
+        h = next((i for i, m in enumerate(self.history) if m.get("_uid") == uid), None)
+        d = next((i for i, e in enumerate(self.display) if e.get("ev") == "user" and e.get("uid") == uid), None)
+        return None if h is None or d is None else (h, d)
+
+    def _stash(self, uid: str) -> dict:
+        """Cut the conversation at this message and keep the cut part as its current version."""
+        h, d = self._locate(uid)
+        v = self.versions.setdefault(uid, {"cur": 0, "items": [None]})
+        v["items"][v["cur"]] = {"history": self.history[h:], "display": self.display[d:]}
+        self.history, self.display = self.history[:h], self.display[:d]
+        return v
+
+    async def edit(self, uid: str = "", text: str | None = None, ui: dict | None = None) -> None:
+        """Edit any earlier message (or retry it, text=None): the conversation continues from there; the old answer
+        stays available as another version. Commands that already ran are not undone."""
+        await self.halt()
+        self._edit_now(uid, text, ui)
+
+    def _edit_now(self, uid: str, text: str | None, ui: dict | None) -> None:
+        uid = uid or next((m["_uid"] for m in reversed(self.history) if m.get("_uid")), "")
+        if not uid or not self._locate(uid):
+            self.emit("error", message="That message is no longer in this conversation.")
+            return
+        last = self.history[self._locate(uid)[0]]
+        v = self._stash(uid)
+        if len(v["items"]) >= 20:                          # keep the newest versions
+            v["items"].pop(0)
+        v["items"].append(None)
+        v["cur"] = len(v["items"]) - 1
+        self.emit("restore", **self.snapshot())
+        self.ask(text if text is not None else last.get("_text", ""), ui, last.get("_atts", []), uid)
 
     def regenerate(self, ui: dict | None = None, new_text: str | None = None) -> None:
-        """Drop everything after the last user turn and run it again (optionally with edited text)."""
-        if self.task and not self.task.done():
-            return
-        idx = max((i for i, m in enumerate(self.history) if m["role"] == "user" and not m.get("_synthetic")), default=None)
-        if idx is None:
-            return
-        last = self.history[idx]
-        self.history = self.history[:idx]
-        text = new_text if new_text is not None else last.get("_text", "")
-        self.emit("regenerate", text=text)
-        self.ask(text, ui, last.get("_atts", []))
+        """Retry the last user message (optionally with edited text)."""
+        if self.busy:
+            asyncio.ensure_future(self.edit("", new_text, ui))
+        else:
+            self._edit_now("", new_text, ui)
 
-    async def _run(self, text: str, ui: dict, att_ids: list[str]) -> None:
+    def switch_version(self, uid: str, index: int) -> bool:
+        v = self.versions.get(uid)
+        if self.busy or not v or not self._locate(uid) or not 0 <= index < len(v["items"]) or index == v["cur"]:
+            return False
+        self._stash(uid)
+        tail = v["items"][index]
+        v["cur"] = index
+        self.history += tail["history"]
+        self.display += tail["display"]
+        self._save_conversation()
+        self.emit("restore", **self.snapshot())
+        return True
+
+    def _version_info(self, uid: str) -> dict:
+        v = self.versions.get(uid)
+        return {"vi": v["cur"], "vn": len(v["items"])} if v else {"vi": 0, "vn": 1}
+
+    def snapshot(self) -> dict:
+        """Everything a window needs to show the current conversation, also in the middle of a task."""
+        return {"id": self.conv_id, "busy": self.busy, "pending": list(self.pending),
+                "queue": self._queue_view(), "paused": self.queue_paused,
+                "display": [dict(e, **self._version_info(e["uid"])) if e.get("ev") == "user" and e.get("uid") else e for e in self.display]}
+
+    def _add_user(self, text: str, att_ids: list[str], masker, uid: str = "", steer: bool = False, ui: dict | None = None) -> None:
+        self._set_home(text, ui or {})
+        uid = uid or uuid.uuid4().hex[:10]
+        self.history.append({"role": "user", "content": self._user_content(text, att_ids, masker), "_text": text, "_atts": att_ids, "_uid": uid})
+        atts = [self.app.attachments.get(a) for a in att_ids if a in self.app.attachments.index]
+        home = self.app.tabs.tabs.get(self.home)
+        self.emit("user", text=text, uid=uid, steer=steer, home=home.title if home else "", **self._version_info(uid),
+                  attachments=[{k: m.get(k) for k in ("id", "name", "kind", "size", "width", "height")} for m in atts])
+
+    def _close_tool_calls(self) -> None:
+        """Every tool call needs an answer, or the provider refuses the whole conversation next time (after a Stop)."""
+        i = next((n for n in range(len(self.history) - 1, -1, -1) if self.history[n].get("tool_calls")), None)
+        if i is None:
+            return
+        done = {m.get("tool_call_id") for m in self.history[i + 1:] if m["role"] == "tool"}
+        at = i + 1
+        while at < len(self.history) and self.history[at]["role"] == "tool":
+            at += 1
+        for c in self.history[i]["tool_calls"]:
+            if c["id"] not in done:
+                self.history.insert(at, {"role": "tool", "tool_call_id": c["id"], "content": '{"error": "stopped by the user"}'})
+                at += 1
+
+    async def _chat(self, llm, *a, partial: dict, **kw) -> dict | None:
+        """One model call that a Stop or a new message ends at once. None = cut short by a new message."""
+        call = asyncio.ensure_future(llm.chat(*a, **kw))
+        steer = asyncio.ensure_future(self._steer.wait())
+        try:
+            await asyncio.wait([call, steer], return_when=asyncio.FIRST_COMPLETED)
+            if call.done():
+                return call.result()
+            return None
+        finally:
+            steer.cancel()
+            if not call.done():
+                call.cancel()
+                await asyncio.gather(call, return_exceptions=True)
+
+    async def _run(self, text: str, ui: dict, att_ids: list[str], uid: str = "") -> None:
         masker = self.app.masker() if self.cfg.get("mask", True) else None
         turn_start = len(self.history)
-        self.history.append({"role": "user", "content": self._user_content(text, att_ids, masker), "_text": text, "_atts": att_ids})
-        atts = [self.app.attachments.get(a) for a in att_ids if a in self.app.attachments.index]
-        self.emit("user", text=text, attachments=[{k: m.get(k) for k in ("id", "name", "kind", "size", "width", "height")} for m in atts])
+        self.home, self.tab_ok, self.tab_no = "", set(), set()
+        self._add_user(text, att_ids, masker, uid, ui=ui)
         steps = int(self.cfg.get("max_steps", 25))
         t_run = time.time()
         actions = 0
         continuations = 0
         no_media = False
         switched = False
+        failed = False
+        partial: dict[str, str] = {}
         try:
             if (self.cfg.get("model") or "auto") == "auto":
                 await self.resolve_model("no model selected (auto)")
@@ -423,19 +659,29 @@ class Agent:
             while step < steps:
                 if self.stop_flag:
                     break
+                while self.inbox:                          # sent while working: the model sees it before its next step
+                    msg = self.inbox.pop(0)
+                    ui = msg["ui"] or ui
+                    self._add_user(msg["text"], msg["atts"], masker, steer=True, ui=msg["ui"])
+                    step = 0
+                self._steer.clear()
                 step += 1
-                sysmsg = SYSTEM_PROMPT.format(os="Windows" if IS_WINDOWS else "macOS" if IS_MAC else "Linux", mode=self.cfg.get("mode", "ask"),
+                sysmsg = SYSTEM_PROMPT.replace("this PC", THIS_PC).format(os="Windows" if IS_WINDOWS else "macOS" if IS_MAC else "Linux", mode=self.cfg.get("mode", "ask"),
                                               context=self._context(ui))
                 mid = uuid.uuid4().hex[:8]
                 self.emit("thinking", step=step, id=mid)
                 t0 = time.time()
 
-                async def on_delta(kind, chunk, mid=mid):
+                partial = {"id": mid, "text": ""}
+
+                async def on_delta(kind, chunk, mid=mid, partial=partial):
+                    if kind != "reasoning":
+                        partial["text"] += chunk
                     self.emit("delta", id=mid, kind=kind, text=chunk)
                 try:
-                    res = await llm.chat(self._messages(sysmsg, turn_start, no_media), [t.spec() for t in self.tools.values()],
-                                         on_delta=on_delta if self.cfg.get("stream", True) else None,
-                                         stop=lambda: self.stop_flag)
+                    res = await self._chat(llm, self._messages(sysmsg, turn_start, no_media), [t.spec() for t in self.tools.values()],
+                                           on_delta=on_delta if self.cfg.get("stream", True) else None,
+                                           stop=lambda: self.stop_flag, partial=partial)
                 except LLMError as e:
                     msg = str(e).lower()
                     if not switched and model_gone(msg):          # provider retired the model: pick a live one, retry once
@@ -452,6 +698,14 @@ class Agent:
                         step -= 1
                         continue
                     raise
+                if res is None or (self.inbox and res.get("tool_calls")):     # the user said something new: act on that first
+                    said = partial["text"] if res is None else res.get("content") or ""
+                    self.emit("message", id=mid, text=said, reasoning="", usage={}, seconds=round(time.time() - t0, 2), final=False)
+                    if said.strip():
+                        self.history.append({"role": "assistant", "content": said})
+                    partial = {}
+                    continue
+                partial = {}
                 content = res.get("content") or ""
                 calls = res.get("tool_calls") or []
                 if not content and not calls:
@@ -470,11 +724,16 @@ class Agent:
                     self.history.append({"role": "user", "content": "Continue exactly where you stopped.", "_synthetic": True})
                     continue
                 if not calls:
+                    if self.inbox:                         # arrived while the answer was being finished
+                        steps += 1
+                        continue
                     break
                 self._queued_images = []
                 for c in calls:
                     if self.stop_flag:
                         result = {"error": "stopped by user"}
+                    elif self.inbox:
+                        result = {"error": "not run: the user sent a new message first (see below)"}
                     else:
                         result = await self._call_tool(c, masker)
                         actions += 1
@@ -493,16 +752,39 @@ class Agent:
             else:
                 self.emit("message", id="limit", text=f"Reached the step limit ({steps}). Say 'continue' to keep going.", final=True)
         except asyncio.CancelledError:
-            self.emit("message", id="stop", text="Stopped.", final=True)
+            self._close_tool_calls()
+            said = partial.get("text", "").strip()
+            if said:                                       # keep what was already written, like any finished answer
+                self.history.append({"role": "assistant", "content": said})
+                self.emit("message", id=partial["id"], text=said + "\n\n(Stopped)", final=True)
+            else:
+                self.emit("message", id="stop", text="Stopped." + (
+                    " The command already sent may still be running in the terminal; press Ctrl+C there to end it." if self._in_terminal else ""), final=True)
+            if self.inbox:                                 # never lose a message
+                self.queue[:0] = [dict(q, id=uuid.uuid4().hex[:8]) for q in self.inbox]
+                self.inbox, self.queue_paused = [], True
         except LLMError as e:
+            failed = True
             self.emit("error", message=str(e))
         except Exception as e:  # pragma: no cover
             import traceback
             if os.environ.get("DT_DEBUG"):
                 traceback.print_exc()
+            failed = True
             self.emit("error", message=f"{type(e).__name__}: {e}")
         finally:
+            self._close_tool_calls()
+            self._in_terminal = False
+            self.grants = set()
+            self.home, self.tab_ok, self.tab_no = "", set(), set()
+            if failed and self.inbox:
+                self.queue[:0] = [dict(q, id=uuid.uuid4().hex[:8]) for q in self.inbox]
+                self.inbox = []
+            if failed and self.queue:                      # do not fire the rest at a provider that just failed
+                self.queue_paused = True
             self.emit("done", seconds=round(time.time() - t_run, 1), actions=actions)
+            if self.queue:
+                self.emit_queue()
             self._save_conversation()
 
     # ===================================================================== conversations
@@ -516,7 +798,8 @@ class Agent:
             return
         title = next((e.get("text", "") for e in self.display if e.get("ev") == "user"), "conversation")[:80]
         data = {"id": self.conv_id, "title": title, "updated": time.time(), "history": self.history,
-                "display": self.display, "run_log": self.run_log, "attachments": self.conv_attachments}
+                "display": self.display, "run_log": self.run_log, "attachments": self.conv_attachments,
+                "versions": self.versions, "name": self.conv_name, "starred": self.starred}
         try:
             (self._conv_dir() / f"{self.conv_id}.json").write_text(json.dumps(data, default=str), encoding="utf-8")
         except Exception:
@@ -527,30 +810,90 @@ class Agent:
         for p in sorted(self._conv_dir().glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:200]:
             try:
                 d = json.loads(p.read_text("utf-8"))
-                out.append({"id": d["id"], "title": d.get("title", ""), "updated": d.get("updated", 0),
+                out.append({"id": d["id"], "title": d.get("name") or d.get("title", ""), "starred": bool(d.get("starred")), "updated": d.get("updated", 0),
                             "events": len(d.get("display", []))})
             except Exception:
                 continue
-        return out
+        return sorted(out, key=lambda c: not c["starred"])
+
+    def update_conversation(self, cid: str, name: str | None = None, starred: bool | None = None) -> None:
+        p = self._conv_dir() / f"{Path(cid).name}.json"
+        if cid == self.conv_id:
+            self.conv_name = self.conv_name if name is None else name.strip()[:120]
+            self.starred = self.starred if starred is None else starred
+            self._save_conversation()
+        elif p.exists():
+            d = json.loads(p.read_text("utf-8"))
+            d.update({k: v for k, v in (("name", name and name.strip()[:120]), ("starred", starred)) if v is not None})
+            t = p.stat()
+            p.write_text(json.dumps(d, default=str), encoding="utf-8")
+            os.utime(p, (t.st_atime, t.st_mtime))         # renaming does not make it the newest
 
     def load_conversation(self, cid: str) -> dict:
         self._save_conversation()
         d = json.loads((self._conv_dir() / f"{Path(cid).name}.json").read_text("utf-8"))
         self.conv_id, self.history, self.display = d["id"], d["history"], d.get("display", [])
         self.run_log, self.conv_attachments = d.get("run_log", []), d.get("attachments", [])
-        return {"id": self.conv_id, "display": self.display}
+        self.versions, self.conv_name, self.starred = d.get("versions", {}), d.get("name", ""), bool(d.get("starred"))
+        self.queue, self.queue_paused, self.inbox = [], False, []
+        # conversations saved before 1.1.38 have no message ids: number them so that every message can be edited
+        hs = [m for m in self.history if m["role"] == "user" and not m.get("_synthetic")]
+        ds = [e for e in self.display if e.get("ev") == "user"]
+        for m, e in zip(reversed(hs), reversed(ds)):
+            if not m.get("_uid"):
+                m["_uid"] = e["uid"] = uuid.uuid4().hex[:10]
+        self._close_tool_calls()
+        return self.snapshot()
 
     def delete_conversation(self, cid: str) -> None:
         (self._conv_dir() / f"{Path(cid).name}.json").unlink(missing_ok=True)
 
-    def export(self, fmt: str = "md") -> str:
+    def export_chats(self, ids, parts: list[str], fmt: str = "html", bundle: bool = False, uid: str = "") -> tuple[str, bytes]:
+        """ids: "all", or a list of conversation ids ("current" = the open one)."""
+        from . import chat_export
+        self._save_conversation()
+        if ids == "all":
+            files = sorted(self._conv_dir().glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        else:
+            files = [self._conv_dir() / f"{Path(self.conv_id if i == 'current' else str(i)).name}.json" for i in ids]
+        convs = []
+        for p in files:
+            try:
+                convs.append(json.loads(p.read_text("utf-8")))
+            except (OSError, ValueError):
+                continue                                   # deleted meanwhile, or a damaged file
+        return chat_export.export([c for c in convs if c.get("display")], parts, fmt, bundle, uid)
+
+    def approval_doc(self, aid: str, command: str = "") -> str:
+        """One approval card as Markdown, with its outcome so far."""
+        i = next((n for n, e in enumerate(self.display) if e.get("ev") == "approval" and e.get("id") == aid), None)
+        if i is None:
+            raise ValueError("This approval is not in the current conversation.")
+        ev = self.display[i]
+        if command and command != (ev.get("args") or {}).get("command"):      # edited in the card, not sent yet
+            ev = dict(ev, args=dict(ev["args"], command=command), steps=explain(command), why_risk=verdict_text(command, classify(command)),
+                      risk=classify(command), impact=impact(command), reason="", summary="You edited this command; the AI described the original one.")
+        from .chat_export import outcome
+        out, res = outcome(self.display, i)
+        return approval_text(ev, out, str(res.get("summary") or ""))
+
+    def export(self, fmt: str = "md", what: str = "chat") -> str:
+        """what="chat": the conversation with every command and its summaries. what="commands": only the approval cards."""
         ev = self.display
         if fmt == "json":
-            return json.dumps(ev, indent=1, default=str)
-        out = []
+            return json.dumps(ev if what == "chat" else [e for e in ev if e.get("ev") in ("approval", "approval_done", "tool_result")], indent=1, default=str)
+        head = f"# DVSynq AI {'chat' if what == 'chat' else 'commands'} - {time.strftime('%Y-%m-%d %H:%M')}"
+        out = [head] if fmt == "md" else [head[2:], "=" * (len(head) - 2)]
         for e in ev:
             k = e.get("ev")
-            if k == "user":
+            if k == "approval" and e.get("kind") != "tab":
+                doc = self.approval_doc(e["id"])
+                out.append(re.sub(r"(?m)^(#+) ", r"##\1 ", doc) if fmt == "md" else doc)
+                if what == "commands":
+                    out.append("---" if fmt == "md" else "-" * 72)
+            elif what == "commands":
+                continue
+            elif k == "user":
                 out.append(("## You\n\n" if fmt == "md" else "YOU:\n") + e.get("text", "") +
                            "".join(f"\n[attached: {a['name']}]" for a in e.get("attachments", [])))
             elif k == "message" and e.get("text"):
@@ -561,6 +904,8 @@ class Agent:
                 out.append((f"> result ({'ok' if e.get('ok') else 'failed'}): " if fmt == "md" else "  [result] ") + str(e.get("summary", ""))[:500])
             elif k == "error":
                 out.append("ERROR: " + e.get("message", ""))
+        if what == "commands" and len(out) < 3:
+            out.append("No command was proposed in this conversation.")
         return ("\n\n" if fmt == "md" else "\n").join(out) + "\n"
 
     def _targets(self, tabs=None, folder: str = "", selected: bool = False, *, all_connected=False):
@@ -603,6 +948,38 @@ class Agent:
         mode = self.cfg.get("mode", "ask")
         risk = tool.risk(args, self.cfg.get("extra_dangerous_patterns"), self.cfg.get("extra_safe_prefixes"))
         verdict = decide(mode, risk)
+        if self.inbox:
+            return {"error": "Not run: the user sent a new message first. Read it before doing anything else."}
+        other: list = []                                   # tabs outside this task that the user has to agree to
+        opening: list = []                                 # sessions this call would open: always asked, in every mode
+        rows: list = []
+        if openers.is_opener(name, args):
+            try:
+                opening, rows = openers.plan(name, args, self.app, self._tab, lambda s: bool(_PROD.search(" ".join(str(s.get(k) or "") for k in ("name", "folder", "host")))))
+            except (ValueError, TypeError, KeyError) as exc:
+                return {"error": str(exc)}
+            verdict = "ask"
+        if verdict != "deny" and name in ("search_tabs", "trace_id") and not args.get("tabs"):
+            try:
+                args["tabs"] = [self._tab().id]            # "all open tabs" is never the silent default
+            except ValueError as exc:
+                return {"error": str(exc)}
+        fix = self._fix(args) if name == "apply_tunnel_fix" else None
+        if name in _REACHES_OUT and verdict != "deny" and not (name == "net_tool" and args.get("tool") == "find_free_port"):
+            # a fix that is a command gets the card of that command instead, with the terminal it runs in
+            verdict = "allow" if fix and fix.get("command") else "ask"
+        try:
+            if verdict != "deny" and name in _REMOTE_FILES | {"reconnect_tab"}:
+                args["tab"] = self._tab(args.get("tab")).id
+            other = [t for t in self._touched(name, args) if self._is_other(t)] if verdict != "deny" and not opening else []
+        except (ValueError, TypeError, AttributeError) as exc:
+            return {"error": str(exc)}
+        if other and any(t.id in self.tab_no for t in other):
+            return {"error": self._home_only(other)}
+        if other and verdict != "ask":                     # otherwise its own approval card carries the question
+            if not await self._ask_tabs(name, args, other):
+                return {"error": self._home_only(other)}
+            other = []
         terminal = name in {"run_command", "run_local_command", "run_on_many", "send_keys"}
         pinned = []
         automation = (name, args.get("action")) in (("macros", "play"), ("scripts", "run"))
@@ -649,12 +1026,34 @@ class Agent:
                     args["visible"] = True
             except (ValueError, TypeError, AttributeError) as exc:
                 return {"error": str(exc)}
+        if name in _REMOTE_FILES and verdict == "ask":
+            t = self._tab(args["tab"])
+            if t.status != "connected":
+                return {"error": f"'{t.title}' is not connected."}
+            pinned = [(t, t.transport)]
+        if pinned and verdict == "ask":
+            other = [t for t, _ in pinned if self._is_other(t)]
+            if any(t.id in self.tab_no for t in other):
+                return {"error": self._home_only(other)}
+        can_grant = not other and name in ("run_command", "run_on_many", "sftp_list", "sftp_read") and risk == "safe" and bool(pinned)
+        granted = can_grant and verdict == "ask" and all(t.id in self.grants for t, _ in pinned)
+        if granted:
+            verdict = "allow"
+            if name == "run_command":
+                self.app.emit({"t": "ui", "action": "focus_tab", "tab": pinned[0][0].id})
         cmd_text = args.get("command") or args.get("text") or ""
         warn = impact(cmd_text) if cmd_text else []
         if name == "apply_tunnel_fix":
             warn = args.get("_impact", []) or warn
+        prod = any(is_production(t) for t in [t for t, _ in pinned] + other)
+        if prod and risk != "safe":
+            warn = ["PRODUCTION system: this changes something, or may."] + list(warn)
+        home = self.app.tabs.tabs.get(self.home or self.app.ui_state.get("active_tab") or "")
         title = step_title(name, args, self.app)
-        self.emit("tool_call", id=cid, tool=name, title=title, args={k: v for k, v in args.items() if k != "_impact"}, risk=risk, verdict=verdict)
+        if opening:
+            title = f"Opening {len(rows)} sessions: " + ", ".join(r["name"] for r in rows) if len(rows) > 1 else f"Opening {rows[0]['name']} ({rows[0]['address']})"
+            warn, prod = openers.warnings(rows), any(r["prod"] for r in rows)
+        self.emit("tool_call", id=cid, tool=name, title=title, args={k: "(hidden)" if k == "password" and v else v for k, v in args.items() if k != "_impact"}, risk=risk, verdict=verdict, granted=granted)
         if verdict == "deny":
             res = {"error": f"denied by policy: mode={mode}, risk={risk}. Ask the user to switch mode or run it manually."}
             self.emit("tool_result", id=cid, tool=name, ok=False, summary=res["error"])
@@ -663,25 +1062,69 @@ class Agent:
             aid = uuid.uuid4().hex[:8]
             fut = asyncio.get_running_loop().create_future()
             self.approvals[aid] = fut
-            self.emit("approval", id=aid, call_id=cid, tool=name, title=title, args=dict(args, keystrokes=preview) if preview else args, risk=risk, impact=warn,
-                      reason=args.get("reason", ""), editable="command" in args, terminal=terminal or automation,
+            self.pending[aid] = {"can_grant": can_grant, "tabs": [t.id for t, _ in pinned]}
+            shown = {k: "(hidden)" if k == "password" and v else v for k, v in args.items() if k not in ("reason", "summary")}
+            self.emit("approval", id=aid, call_id=cid, tool=name, title=title, args=dict(shown, keystrokes=preview) if preview else shown, risk=risk, impact=warn,
+                      reason=str(args.get("reason") or "")[:3000], summary=str(args.get("summary") or "")[:3000], time=time.strftime("%Y-%m-%d %H:%M:%S"),
+                      steps=explain(cmd_text) if cmd_text else [], why_risk=verdict_text(cmd_text, risk) if cmd_text else "",
+                      editable="command" in args, terminal=terminal or automation, can_grant=can_grant,
+                      other=[t.title for t in other], home=home.title if home else "", prod=prod,
+                      where=self._where([t for t, _ in pinned] or other or self._touched(name, args)) or ([] if rows else self._outside(name, args)),
                       targets=[f"{t.title} · {t.session.get('host') or t.session.get('protocol')} [{t.id}]" for t, _ in pinned]
-                      or (["New local terminal"] if name == "run_local_command" else []))
+                      or [f"{t.title} · {t.session.get('host') or t.session.get('protocol')} [{t.id}]" for t in other]
+                      or ([f"{r['name']} · {r['address']}" for r in rows] if rows else ["New local terminal"] if name == "run_local_command" else []),
+                      **({"kind": "sessions", "sessions": rows} if rows else {}))
             try:
                 ans = await asyncio.wait_for(fut, 1800)
             except asyncio.TimeoutError:
-                ans = (False, None)
+                ans = ("timeout", None)
+            except asyncio.CancelledError:
+                ans = ("stop", None)
+                raise
             finally:
                 self.approvals.pop(aid, None)
-            ok, edited = ans if isinstance(ans, tuple) else (bool(ans), None)
+                self.pending.pop(aid, None)
+                ok, edited, feedback = (tuple(ans) + (None, ""))[:3] if isinstance(ans, tuple) else (bool(ans), None, "")
+                # every open window closes the card, and a replayed conversation shows how it ended
+                self.emit("approval_done", id=aid, ok=ok is True, how=("approved" if ok is True else ok if isinstance(ok, str) else "rejected"),
+                          feedback="" if feedback in (HOME_ONLY, EXPLAIN) else feedback, explain=feedback == EXPLAIN, home_only=feedback == HOME_ONLY, edited=bool(edited), granted=bool(ok is True and pinned and pinned[0][0].id in self.grants))
+            if ok is True:
+                self.tab_ok |= {t.id for t in other}
+            elif feedback == HOME_ONLY:                    # "Use <current tab> instead": review the same command there
+                self.tab_no |= {t.id for t in other}
+                self.emit("tool_result", id=cid, tool=name, ok=False, summary="kept on the current tab")
+                if name == "run_command" and home and home.status == "connected":
+                    return await self._call_tool(dict(call, arguments=dict(args, tab=home.id)), masker)
+                return {"error": self._home_only(other)}
+            if feedback == EXPLAIN and ok is not True:
+                self.emit("tool_result", id=cid, tool=name, ok=False, summary="explanation asked first")
+                return {"error": "Not run yet: the user needs an explanation first. Propose the SAME action again with 'summary' (what every "
+                                 "step does, what it reads or changes) and 'reason' (why it is needed for the user's request) filled in."}
             if ok is not True:
-                self.emit("tool_result", id=cid, tool=name, ok=False, summary="rejected by user")
+                why = {"steer": "not run: you sent a new message", "timeout": "no answer for 30 minutes"}.get(ok, "rejected by user")
+                self.emit("tool_result", id=cid, tool=name, ok=False, summary=why + (f": {feedback}" if feedback else ""))
+                if ok == "steer":
+                    return {"error": "Not run. Instead of approving, the user sent a new message (next). Follow it."}
+                if ok == "timeout":
+                    return {"error": "The user did not answer. Do not retry; summarise what is known and what is still to do."}
+                if feedback:
+                    return {"error": f"The user REJECTED this action and said: {feedback}\nFollow that. Do not repeat the rejected action."}
                 return {"error": "The user REJECTED this action. Do not retry it; propose an alternative or ask."}
+            if opening:
+                now = openers.plan(name, args, self.app, self._tab, lambda s: False)[0] if not self.stop_flag else []
+                if [openers.address(s) for s in now] != [r["address"] for r in rows]:
+                    return {"error": "Stopped, or a session was changed while the user was reading. Nothing was opened."}
+                keep = edited.get("sessions") if isinstance(edited, dict) else None
+                if isinstance(keep, list) and rows[0]["id"]:
+                    opening = [s for s in opening if s.get("id") in keep]
+                    if not opening:
+                        return {"error": "The user chose none of the sessions. Nothing was opened."}
             if isinstance(edited, dict) and "command" in edited and edited["command"] != args.get("command"):
                 if not isinstance(edited["command"], str) or not edited["command"].strip():
                     return {"error": "Empty command cancelled"}
                 self.emit("tool_result", id=cid, tool=name, ok=False, summary="Edited. Reviewing updated command.")
-                return await self._call_tool(dict(call, arguments=dict(args, command=edited["command"])), masker)
+                return await self._call_tool(dict(call, arguments=dict(args, command=edited["command"], reason="You edited this command.", summary=(
+                    "You edited this command, so the AI's description no longer applies. See the step-by-step reading."))), masker)
             if self.stop_flag or any(self.app.tabs.tabs.get(t.id) is not t or t.transport is not tr
                                      or t.status != "connected" for t, tr in pinned):
                 return {"error": "Stopped or target connection changed. Command cancelled."}
@@ -694,23 +1137,142 @@ class Agent:
             if pinned:
                 self.app.emit({"t": "ui", "action": "focus_tab", "tab": pinned[0][0].id})
         t0 = time.time()
+        # From here on the engine itself refuses a hidden command, and any session that was not approved on the card above.
+        brain = BRAIN.set({"open": bool(opening) or name == "run_local_command"})
         try:
-            args.pop("reason", None)
+            why, what = args.pop("reason", ""), (args.pop("summary", "") if tool.kind == "cmd" else "")
+            if name in _VIA_COMMAND and not terminal:      # its commands are reviewed one by one: tell what they belong to
+                self._parent = {"summary": what or f"Part of: {title}.", "reason": why or f"Needed for: {title}."}
             args.pop("_impact", None)
-            res = await tool.fn(**args)
+            if opening and (name == "open_sessions" or len(opening) < len(rows)):
+                tool, args = self.tools["open_sessions"], {"_list": opening}
+            self._in_terminal = terminal and name != "send_keys"
+            try:
+                res = await tool.fn(**args)
+            except asyncio.CancelledError:
+                raise                                      # keeps _in_terminal set for the "Stopped" message
+            except BaseException:
+                self._in_terminal = False
+                raise
+            self._in_terminal = False
             ok = not (isinstance(res, dict) and res.get("error"))
         except TypeError as e:
             res, ok = {"error": f"bad arguments for {name}: {e}"}, False
         except Exception as e:
             res, ok = {"error": f"{type(e).__name__}: {e}"}, False
+        finally:
+            BRAIN.reset(brain)
         dt = round(time.time() - t0, 2)
         summary = json.dumps(res, default=str)[:600]
         self.emit("tool_result", id=cid, tool=name, title=title, ok=ok, seconds=dt, summary=masker.mask(summary) if masker else summary)
         return res
 
+    def _where(self, tabs: list) -> list[dict]:
+        """The tabs an action uses, for the card and for the marks in the tab bar."""
+        home = self.home or self.app.ui_state.get("active_tab")
+        return [{"id": t.id, "title": t.title, "host": t.session.get("host") or t.session.get("protocol") or "",
+                 "current": t.id == home, "prod": is_production(t)} for t in tabs]
+
+    def _outside(self, name: str, a: dict) -> list[dict]:
+        """Actions that use no tab: say what they use instead."""
+        if name in ("save_tunnel", "tunnel_control", "apply_tunnel_fix"):
+            key = a.get("session") or next((t.get("session") for t in self.app.store.tunnels if t["id"] == a.get("id")), "")
+            s = self.app.store.find_session(key) if key else None
+            return [{"id": "", "title": f"The tunnel's own connection to {s['name'] if s else 'its server'}", "host": (s or {}).get("host", ""),
+                     "current": False, "prod": bool(s and _PROD.search(" ".join(str(s.get(k) or "") for k in ("name", "folder", "host"))))}]
+        if name == "run_local_command":
+            return [{"id": "", "title": f"A new local terminal on {THIS_PC}", "host": "", "current": False, "prod": False}]
+        return [{"id": "", "title": THIS_PC[0].upper() + THIS_PC[1:], "host": "", "current": False, "prod": False}]
+
+    def _home_only(self, other: list) -> str:
+        home = self.app.tabs.tabs.get(self.home)
+        return (f"Not done: the user keeps this task on the current tab{f' {home.title!r} ({home.id})' if home else ''}. Do not use "
+                + ", ".join(repr(t.title) for t in other) + " or ask for other tabs again in this task. Continue on the current tab, or say what is missing.")
+
+    async def _ask_tabs(self, name: str, args: dict, other: list) -> bool:
+        """'May Brain use another tab?' for tools without a command card (reading a screen, files, closing a tab ...)."""
+        if any(t.id in self.tab_no for t in other):
+            return False
+        aid = uuid.uuid4().hex[:8]
+        fut = asyncio.get_running_loop().create_future()
+        self.approvals[aid] = fut
+        self.pending[aid] = {"can_grant": False, "tabs": [t.id for t in other]}
+        home = self.app.tabs.tabs.get(self.home or self.app.ui_state.get("active_tab") or "")
+        self.emit("approval", id=aid, kind="tab", tool=name, title=step_title(name, args, self.app), args={k: v for k, v in args.items() if k != "_impact"},
+                  risk="normal", impact=[], reason=args.get("reason", ""), editable=False, terminal=True, can_grant=False,
+                  targets=[f"{t.title} · {t.session.get('host') or t.session.get('protocol')} [{t.id}]" for t in other],
+                  where=self._where(other), other=[t.title for t in other], home=home.title if home else "", prod=any(is_production(t) for t in other))
+        ans: tuple = ("stop", None)
+        try:
+            ans = await asyncio.wait_for(fut, 1800)
+        except asyncio.TimeoutError:
+            ans = ("timeout", None)
+        finally:
+            self.approvals.pop(aid, None)
+            self.pending.pop(aid, None)
+            ok = ans[0]
+            self.emit("approval_done", id=aid, kind="tab", ok=ok is True, edited=False, granted=False, feedback="",
+                      how="approved" if ok is True else ok if isinstance(ok, str) else "rejected")
+        (self.tab_ok if ok is True else self.tab_no).update(t.id for t in other)
+        return ok is True
+
     # ===================================================================== helpers
+    # ------------------------------------------------------------- which tab may this task touch?
+    def _set_home(self, text: str, ui: dict) -> None:
+        """A message works on the tab that was current when it was sent. The view may change later (the user looks at
+        another tab, an approval brings one to the front); the task does not move with it."""
+        tabs = self.app.tabs.tabs
+        active = ui.get("active_tab") or self.app.ui_state.get("active_tab") or ""
+        if active not in tabs:
+            up = [i for i, t in tabs.items() if t.status == "connected"]
+            active = up[0] if len(up) == 1 else ""
+        self.home = active
+        self.tab_no.clear()
+        self.tab_ok |= {active} if active else set()
+        # Tabs the user names in the message need no extra question for reading. With "not", "except" ... always ask.
+        low = text.lower()
+        if re.search(r"\b(not|never|except|without|avoid|skip|leave|only this|other than)\b|n't\b", low):
+            return
+        order = [i for i in getattr(self.app.tabs, "order", list(tabs)) if i in tabs]
+        for grp in re.findall(r"\btabs?\s*#?((?:\d+(?:\s*(?:,|and|&|\+)\s*(?:tab\s*)?)?)+)", low):
+            self.tab_ok |= {order[int(n) - 1] for n in re.findall(r"\d+", grp) if 0 < int(n) <= len(order)}
+        if re.search(r"\b(all|every|each|both)\s+(the\s+|my\s+|open\s+|connected\s+)*(tabs?|terminals?)\b", low):
+            self.tab_ok |= {i for i, t in tabs.items() if t.status == "connected"}
+        if re.search(r"\b(selected|ticked|checked)\s+(tabs?|terminals?)\b", low):
+            self.tab_ok |= {i for i in ui.get("selected_tabs") or [] if i in tabs}
+        for i, t in tabs.items():
+            for n in (t.title, t.session.get("name"), t.session.get("host")):
+                if n and len(n) >= 3 and re.search(rf"(?<![\w.-]){re.escape(n.lower())}(?![\w-])", low):
+                    self.tab_ok.add(i)
+
+    def _home_tab(self):
+        t = self.app.tabs.tabs.get(self.home or self.app.ui_state.get("active_tab") or "")
+        if self.home and not t:
+            raise ValueError("The tab this task started on was closed. Ask the user which tab to use.")
+        return t
+
+    def _is_other(self, t) -> bool:
+        """Not the task's own tab and not (yet) allowed. Outside a task (tests, direct calls) only the current tab is known."""
+        return t.id not in self.tab_ok and t.id != (self.home or self.app.ui_state.get("active_tab"))
+
+    def _touched(self, name: str, a: dict) -> list:
+        """Tabs a non-shell tool would read or change. Tools that run a command are reviewed by their command card."""
+        if name in _VIA_COMMAND or name in ("ui_action", "list_tabs"):
+            return []
+        keys = [a.get(k) for k in ("tab", "tab_a", "tab_b") if a.get(k)]
+        keys += [k for k in a.get("tabs") or [] if k] if isinstance(a.get("tabs"), list) else []
+        if name == "select_tabs" and not a.get("none"):
+            return list(self.app.tabs.tabs.values()) if a.get("all") else self._targets(a.get("tabs"), a.get("folder", ""))
+        out = []
+        for k in keys:
+            t = self._tab(str(k))
+            if t not in out:
+                out.append(t)
+        return out
+
     def _tab(self, tab: str | None = None):
-        key = tab or self.app.ui_state.get("active_tab") or ""
+        home = None if tab else self._home_tab()
+        key = tab or (home.id if home else "")
         if not tab and key not in self.app.tabs.tabs:
             raise ValueError("Select a current terminal first.")
         if key not in self.app.tabs.tabs:
@@ -726,14 +1288,14 @@ class Agent:
 
     async def _exec(self, tab: str | None, command: str, timeout: float = 60) -> dict:
         result = await self._call_tool({"id": "expanded", "name": "run_command",
-                                        "arguments": {"tab": tab or "", "command": command, "timeout": timeout}},
+                                        "arguments": {"tab": tab or "", "command": command, "timeout": timeout, **self._parent}},
                                        self.app.masker() if self.cfg.get("mask", True) else None)
         if result.get("error"):
             raise ValueError(result["error"])
         return result
 
     async def _run_approved(self, t, command, timeout):
-        res = await self.app.tabs.exec(t, command, timeout, visible=True)
+        res = await self.app.tabs.exec(t, command, timeout)
         self.run_log.append({"tab": t.title, "host": t.session.get("host"), "command": command,
                              "exit_code": res.get("exit_code"), "time": time.strftime("%H:%M:%S")})
         rem = getattr(self.app, "remember", None)
@@ -747,6 +1309,10 @@ class Agent:
         if m:
             self.app.emit({"t": "toast", "level": "warn", "msg": f"Sign-in required: open {m.group(1)} and enter code {m.group(2)}",
                            "link": m.group(1)})
+        if "(Forbidden)" in res.get("stdout", "") + res.get("stderr", ""):
+            res["hint"] = ("Kubernetes answered Forbidden: login works, but this user has no permission (RBAC) for that resource at that "
+                           "scope. Do not repeat it with another context flag or -A. Ask for or use one namespace (-n), or run "
+                           "'kubectl auth can-i --list -n <namespace>'.")
         res["tab"] = t.id
         return res
 
@@ -765,9 +1331,13 @@ class Agent:
         S = {"type": "string"}
         I = {"type": "integer"}
         B = {"type": "boolean"}
-        TAB = {"type": "string", "description": "tab id, title, session name or 1-based index; default = active tab"}
+        TAB = {"type": "string", "description": "tab id, title, session name or 1-based index; default = CURRENT TAB of this task"}
 
         def add(name, desc, props, req, kind, fn, risk=None):
+            if name in self.tools:
+                raise ValueError(f"two tools are called {name}: the second would hide the first")
+            if IS_MAC:
+                desc = desc.replace("this PC", "this Mac").replace("THIS PC", "THIS Mac").replace("local PC paths", "local paths")
             self.tools[name] = Tool(name, desc, props, req, kind, fn, risk)
 
         # ---------------- sessions / vault
@@ -784,14 +1354,16 @@ class Agent:
 
         async def get_session(session: str):
             s = A.store.find_session(session)
-            return s or {"error": "not found"}
+            return hide_proxy_password(s) if s else {"error": "not found"}
         add("get_session", "Get full settings of a saved session.", {"session": S}, ["session"], "read", get_session)
 
         async def save_session(session: dict):
-            s = A.store.upsert_session(session)
+            old = A.store.find_session(session.get("id") or "")
+            # a change names only some fields: the rest, tunnels and saved password included, stays
+            s = A.store.upsert_session({**hide_proxy_password(old), **session} if old else session)
             A.broadcast_sessions()
-            return s
-        add("save_session", "Create or update a saved session. Pass the full object (id to update). Fields: name, folder (a/b), "
+            return hide_proxy_password(s)
+        add("save_session", "Create or update a saved session. To change one, pass its id and only the fields that change. Fields: name, folder (a/b), "
             "protocol ssh|telnet|raw|serial|local|rdp|vnc, host, port, username, auth auto|password|key|agent, key_file, identity, "
             "jump_session, startup_commands, logon_actions [{expect,send}], tunnels [{type L|R|D,listen_host,listen_port,dest_host,dest_port}], "
             "x11, agent_forward, auto_reconnect, log_session, color, serial_port, baud.",
@@ -833,14 +1405,40 @@ class Agent:
         def _focus(t):
             if hasattr(t, "info"):
                 A.ui_state["active_tab"] = t.id
+                if self.busy:                              # opened in this task: usable, but it does not become the default
+                    self.tab_ok.add(t.id)
+                    self.home = self.home or t.id
                 A.emit({"t": "ui", "action": "focus_tab", "tab": t.id})
                 return t.info()
             return t
 
         async def open_session(session: str, password: str = ""):
             return _focus(await A.open_session(session, password or None))
-        add("open_session", "Open a saved session in a new tab (waits for connect).", {"session": S, "password": S}, ["session"], "write", open_session,
-            risk=lambda a: "safe")
+        add("open_session", "Open one saved session in a new tab (waits for connect). The user approves it first.", {"session": S, "password": S}, ["session", "reason"], "write",
+            open_session, risk=lambda a: "safe")
+
+        async def open_sessions(sessions=None, folder: str = "", _list=None):
+            todo = _list if _list is not None else openers.plan("open_sessions", {"sessions": sessions, "folder": folder}, A, self._tab, lambda s: False)[0]
+
+            async def one(s):
+                try:
+                    t = await A.open_session(s["id"] if A.store.find_session(s.get("id") or "") else s, wait=20)
+                except Exception as exc:
+                    return {"session": s.get("name"), "status": "failed", "error": str(exc)[:300]}
+                if not hasattr(t, "info"):
+                    return {"session": s.get("name"), "status": "opened in its own program"}
+                if self.busy:                              # usable in this task without another question; its commands still ask
+                    self.tab_ok.add(t.id)
+                    self.home = self.home or t.id
+                return {"session": s.get("name"), "tab": t.id, "status": t.status if t.prompt_fut is None else "waiting for the user in its terminal (login)"}
+            view = A.ui_state.get("active_tab")
+            opened = list(await asyncio.gather(*(one(s) for s in todo)))
+            if view in A.tabs.tabs:                        # new tabs come up behind the one the user is on
+                A.emit({"t": "ui", "action": "focus_tab", "tab": view})
+            return {"opened": opened}
+        add("open_sessions", "Open several saved sessions, each in its own tab, with ONE question to the user. sessions: names, folder/name or ids. folder: every session "
+            "of a folder. The result lists only what the user approved, with tab ids.", {"sessions": {"type": "array", "items": S}, "folder": S}, ["reason"], "write",
+            open_sessions, risk=lambda a: "safe")
 
         async def quick_connect(host: str, username: str = "", port: int = 0, protocol: str = "ssh", password: str = "", save: bool = False):
             sess = {"name": f"{username + '@' if username else ''}{host}", "host": host, "username": username,
@@ -849,8 +1447,8 @@ class Agent:
                 sess = A.store.upsert_session(sess)
                 A.broadcast_sessions()
             return _focus(await A.open_session(sess, password or None))
-        add("quick_connect", "Connect to host without a saved session (optionally save it).",
-            {"host": S, "username": S, "port": I, "protocol": S, "password": S, "save": B}, ["host"], "write", quick_connect,
+        add("quick_connect", "Connect to a host that is not a saved session, or open a local shell on this PC (protocol=local). Optionally save it. The user approves it first.",
+            {"host": S, "username": S, "port": I, "protocol": S, "password": S, "save": B}, ["host", "reason"], "write", quick_connect,
             risk=lambda a: "safe")
 
         async def close_tab(tab: str = ""):
@@ -868,7 +1466,7 @@ class Agent:
         async def duplicate_tab(tab: str = ""):
             t = self._tab(tab)
             return _focus(await A.open_session(dict(t.session)))
-        add("duplicate_tab", "Open a second tab to the same session.", {"tab": TAB}, [], "write", duplicate_tab, risk=lambda a: "safe")
+        add("duplicate_tab", "Open a second tab to the same session. The user approves it first.", {"tab": TAB}, [], "write", duplicate_tab, risk=lambda a: "safe")
 
         async def ui_action(action: str, tab: str = "", value: str = ""):
             """focus_tab | rename_tab | set_view(tabs|grid|split-v|split-h) | open_sftp | toggle_multiexec | color_tab"""
@@ -935,7 +1533,7 @@ class Agent:
                 A.tabs.write(t, text.replace("\\r", "\r").replace("\\x03", "\x03") + ("\r" if enter else ""))
             return {"sent_to": [t.title for t in targets]}
         add("send_keys", "Type text into terminal(s) as the user would (interactive programs, sudo prompts, menus like "
-            "Sentinel/PG_MENU). Use \\x03 for Ctrl+C. Multi-tab typing: broadcast=true (all connected), tabs=[...], folder='PROD/ALPHA' "
+            "menu-driven scripts). Use \\x03 for Ctrl+C. Multi-tab typing: broadcast=true (all connected), tabs=[...], folder='PROD/ALPHA' "
             "or selected=true (the tabs the user ticked).",
             {"text": S, "tab": TAB, "enter": B, "broadcast": B, "tabs": {"type": "array", "items": S}, "folder": S, "selected": B},
             ["text"], "cmd", send_keys,
@@ -955,7 +1553,7 @@ class Agent:
                               max_hits: int = 300, show: bool = True):
             flags = re.I if ignore_case else 0
             rx = re.compile(pattern if regex else re.escape(pattern), flags)
-            targets = [A.tabs.get(x) or self._tab(x) for x in tabs] if tabs else list(A.tabs.tabs.values())
+            targets = [A.tabs.get(x) or self._tab(x) for x in tabs] if tabs else [self._tab()]
             out, total = [], 0
             for t in targets:
                 hits = []
@@ -969,8 +1567,8 @@ class Agent:
             if show:
                 A.emit({"t": "ui", "action": "find_all", "tab": "", "value": pattern if regex else re.escape(pattern)})
             return {"pattern": pattern, "total_hits": total, "tabs_with_hits": len(out), "results": out}
-        add("search_tabs", "Find in ALL terminal tabs (like Notepad++ 'Find in all open documents'): regex search over every tab's "
-            "scrollback, returns hits grouped by tab with line numbers; show=true also opens the Search results panel for the user.",
+        add("search_tabs", "Regex search over the scrollback of the current tab, or of the tabs listed in tabs (the user is asked first); "
+            "returns hits grouped by tab with line numbers; show=true also opens the Search results panel for the user.",
             {"pattern": S, "regex": B, "ignore_case": B, "tabs": {"type": "array", "items": S}, "max_hits": I, "show": B},
             ["pattern"], "read", search_tabs)
 
@@ -1081,9 +1679,13 @@ class Agent:
                   f" --since={_q(since)} --tail={int(tail)} --timestamps" + (" --previous" if previous else "")
             if grep:
                 cmd += f" | grep -Ei -- {_q(grep)}"
-            if digest:
-                return await log_digest(command=cmd, tab=tab)
-            return await self._exec(tab, cmd, 120)
+            async def read(c):
+                return await (log_digest(command=c, tab=tab) if digest else self._exec(tab, c, 120))
+            r = await read(cmd)
+            if previous and "unable to retrieve container logs" in json.dumps(r):      # the runtime threw the old log away
+                r = await read(cmd.replace(" --previous", ""))
+                r["note"] = "The log of the previous container is gone. This is the current container, which holds the last crash."
+            return r
         add("k8s_logs", "Kubernetes pod logs by pod or label selector (all containers, timestamps, --previous for crash loops), "
             "optional grep and digest. Literal context/namespace names.",
             {"namespace": S, "pod": S, "selector": S, "container": S, "context": S, "since": S, "tail": I, "previous": B,
@@ -1092,16 +1694,29 @@ class Agent:
         async def k8s_health(namespace: str = "", context: str = "", tab: str = ""):
             from .. import kube as kubemod
             cmds = kubemod.health_commands(namespace, context)
-            out = {}
+            out, denied = {}, False
             for key, c in cmds.items():
-                r = await self._exec(tab, c, 90)
+                if denied and not namespace and " -A" in c:
+                    out[key] = "(skipped: this user may not list across all namespaces)"
+                    continue
+                try:
+                    r = await self._exec(tab, c, 90)
+                except ValueError as exc:                  # one part declined: keep the rest of the sweep
+                    if self.inbox or self.stop_flag:
+                        raise
+                    out[key] = f"(not run: {str(exc)[:200]})"
+                    continue
                 out[key] = r.get("stdout", "").strip() or r.get("stderr", "").strip()[:500] or "(none)"
+                denied = denied or "(Forbidden)" in out[key]
+            if denied:
+                out["permission_note"] = ("Listing is Forbidden for this user (missing RBAC permission; the login itself works). "
+                                          "Run k8s_health again with one namespace the user can read; ask which one if unknown.")
             return out
         add("k8s_health", "One-shot Kubernetes health sweep (Sentinel-style): non-running pods, restarts, warning events, nodes, "
             "top pods, unbound PVCs, failed Helm releases, Flux not-ready.", {"namespace": S, "context": S, "tab": TAB}, [], "read", k8s_health)
 
         async def trace_id(value: str, tabs: list | None = None, paths: str = "/var/log", namespace: str = "", context: str = "", since: str = "2h"):
-            targets = [A.tabs.get(x) for x in tabs] if tabs else [t for t in A.tabs.tabs.values() if t.status == "connected"]
+            targets = [A.tabs.get(x) for x in tabs] if tabs else [self._tab()]
             results = []
             for t in [x for x in targets if x]:
                 if namespace:
@@ -1118,7 +1733,7 @@ class Agent:
             merged = logtools.merge_trace(results)
             return {"value": value, "hits": len(merged), "per_source": {r["source"]: len(r["lines"]) for r in results},
                     "timeline": merged[:400]}
-        add("trace_id", "Trace a request/session/correlation ID (or any string) across several tabs' logs or a k8s namespace "
+        add("trace_id", "Trace a request/session/correlation ID (or any string) in the current tab's logs, several tabs (list them in tabs) or a k8s namespace "
             "and merge hits into one timeline.", {"value": S, "tabs": {"type": "array", "items": S}, "paths": S,
                                                    "namespace": S, "context": S, "since": S}, ["value"], "read", trace_id)
 
@@ -1198,10 +1813,14 @@ class Agent:
             t, sf = self._sftp(tab)
             dl = A.store.root / "downloads"
             if direction == "download":
-                dest = Path(local) if local else dl / posixpath.basename(remote)
+                dest = Path(os.path.expandvars(os.path.expanduser(local))) if local else dl
+                if dest.is_dir():
+                    dest = dest / posixpath.basename(remote)
                 await self._io(sf.get, remote, str(dest))
                 return {"downloaded": str(dest), "bytes": dest.stat().st_size}
-            src = Path(local)
+            src = Path(os.path.expandvars(os.path.expanduser(local)))
+            if remote.endswith("/"):
+                remote += src.name
             await self._io(sf.put, str(src), remote)
             return {"uploaded": remote, "bytes": src.stat().st_size}
         add("sftp_transfer", "Download (remote->this PC downloads folder or local path) or upload (local->remote) a file.",
@@ -1274,14 +1893,22 @@ class Agent:
                 return {"error": "pass id of a saved tunnel or a spec {type,session,listen_port,dest_host,dest_port}"}
             if spec.get("session") and not A.store.find_session(spec["session"]):
                 return {"error": "session not found"}
-            running = A.tunnels.active.get(spec.get("id", ""))
-            res = await self._io(lambda: tunnel_doctor.diagnose(spec, A.store, running_tunnel=running))
+            server = A.server_tab(spec, lambda t: not self._is_other(t))
+            out = None
+            if server:                                     # one read-only command, on a card, in the tab of that server
+                self._parent = {"summary": "Reads the SSH server's forwarding settings and checks which ports are open there. Changes nothing.",
+                                "reason": "Needed to find out why the tunnel fails."}
+                r = await self._exec(server.id, tunnel_doctor.server_script(spec), 90)
+                out = r.get("stdout", "")
+            res = await A.diagnose(spec, server, out)
+            if not server:
+                res["hint"] = f"Only {THIS_PC} was checked. To check the server, offer to open its session (open_session), then diagnose again."
             A.last_tunnel_diag[spec.get("id") or "adhoc"] = (spec, res)
             return res
         add("diagnose_tunnel", "Tunnel Doctor: full root-cause analysis for a tunnel (spec validation, SSH reachability/auth, sshd "
             "AllowTcpForwarding/GatewayPorts/PermitOpen, local/remote port conflicts + owning process, destination reachability "
             "from the server, bind addresses, live end-to-end/SOCKS test). Returns root_causes, recommended ports and fixes[] "
-            "with impact. Read-only.", {"id": S, "spec": {"type": "object"}}, [], "read", diagnose_tunnel)
+            "with impact. Read-only. The server part runs as one approved command in the open tab of the tunnel's session.", {"id": S, "spec": {"type": "object"}}, [], "read", diagnose_tunnel)
 
         async def apply_tunnel_fix(fix_id: str, id: str = "", command: str = ""):
             key = id or "adhoc"
@@ -1291,10 +1918,17 @@ class Agent:
             fix = next((f for f in diag["fixes"] if f["id"] == fix_id), None)
             if not fix:
                 return {"error": f"fix '{fix_id}' not in last diagnosis; available: {[f['id'] for f in diag['fixes']]}"}
+            if fix.get("command"):                         # never behind the scenes: typed in a terminal after its own card
+                self._parent = {"summary": fix.get("title") or "", "reason": fix.get("why") or ""}
+                if fix["kind"] == "local_command":
+                    r = await self._call_tool({"id": "expanded", "name": "run_local_command", "arguments": {"command": fix["command"], **self._parent}}, A.masker())
+                else:
+                    server = A.server_tab(spec, lambda t: not self._is_other(t))
+                    if not server:
+                        return {"error": "This fix changes the SSH server. Open its session first (open_session), then apply the fix again."}
+                    r = await self._exec(server.id, fix["command"], 90)
+                return r if r.get("error") else {"applied": fix["id"], "exit_code": r.get("exit_code"), "output": r.get("stdout", "")[-4000:]}
             res = await self._io(lambda: tunnel_doctor.apply_fix(fix, spec, A.store, A.tunnels))
-            if fix.get("command"):
-                self.run_log.append({"tab": "tunnel-doctor", "host": spec.get("session"), "command": fix["command"],
-                                     "exit_code": res.get("exit_code"), "time": time.strftime("%H:%M:%S")})
             A.emit({"t": "tunnels"})
             return res
         add("apply_tunnel_fix", "Apply ONE fix from the last diagnose_tunnel result (after the user agreed). Re-run diagnose_tunnel after.",
@@ -1302,21 +1936,19 @@ class Agent:
 
         # ---------------- network
         async def net_tool(tool: str, host: str = "", port: int = 0, ports: str = "", count: int = 4):
+            if tool in ("ping", "who_uses_port"):
+                return {"error": "These are commands: use run_local_command (or run_command on a host), for example 'ping <host>' or 'netstat -ano'."}
             if tool == "tcp_check":
                 return await self._io(nettools.tcp_check, host, port)
             if tool == "port_scan":
                 return await self._io(nettools.port_scan, host, ports or "22,80,443,3389,6443,8080,8443,9090")
-            if tool == "ping":
-                return await self._io(nettools.ping, host, count)
             if tool == "dns":
                 return await self._io(nettools.dns_lookup, host)
-            if tool == "who_uses_port":
-                return await self._io(nettools.who_uses_port, port)
             if tool == "find_free_port":
                 return {"free_port": await self._io(nettools.find_free_port, port or 10000)}
-            return {"error": "tool: tcp_check|port_scan|ping|dns|who_uses_port|find_free_port"}
-        add("net_tool", "Network tools from THIS PC: tcp_check(host,port), port_scan(host,ports '22,80,8000-8100'), ping(host,count), "
-            "dns(host), who_uses_port(port), find_free_port(port=start).", {"tool": S, "host": S, "port": I, "ports": S, "count": I},
+            return {"error": "tool: tcp_check|port_scan|dns|find_free_port"}
+        add("net_tool", "Network tools from THIS PC: tcp_check(host,port), port_scan(host,ports '22,80,8000-8100'), "
+            "dns(host), find_free_port(port=start). For ping or netstat use a command.", {"tool": S, "host": S, "port": I, "ports": S, "count": I},
             ["tool"], "read", net_tool)
 
         # ---------------- snippets / macros / scripts
@@ -1394,15 +2026,14 @@ class Agent:
                 s["ai"].pop("profiles", None)
                 return s
             if "ai" in patch and isinstance(patch["ai"], dict):
-                for protected in ("api_key", "profiles", "base_url", "proxy", "ca_file"):
-                    patch["ai"].pop(protected, None)
-                patch["ai"].pop("mode", None)  # the agent may not escalate its own permissions
+                # the agent may not widen its own permissions, switch masking off or point itself at another provider
+                patch["ai"] = {k: v for k, v in patch["ai"].items() if k in ("stream", "temperature", "max_steps", "full_output", "max_output_chars")}
             r = A.store.update_settings(patch)
             A.tabs.reload_highlighter()
             A.emit({"t": "settings", "settings": r})
             return {"ok": True}
         add("settings", "Read settings (no patch) or update them (patch: theme, font_size, scrollback, highlight_rules[{pattern,color,ignore_case,enabled}], "
-            "log_all_sessions, log_timestamps, keepalive_seconds, sftp_auto_open...). Cannot change AI mode or keys.",
+            "log_all_sessions, log_timestamps, keepalive_seconds, sftp_auto_open...). Cannot change AI permissions, masking, provider or keys.",
             {"patch": {"type": "object"}}, [], "write", settings, risk=lambda a: "safe" if not a.get("patch") else "normal")
 
         async def launch_external(target: str, session: str = ""):
@@ -1476,10 +2107,10 @@ class Agent:
             {"cheatsheet": {"type": "object"}, "formats": {"type": "array", "items": S}}, ["cheatsheet"], "write", create_cheatsheet,
             risk=lambda a: "safe")
 
-        async def command_history(limit: int = 200):
+        async def commands_run(limit: int = 200):
             return self.run_log[-limit:]
-        add("command_history", "Commands executed by the agent in this conversation (host, exit code) - use to build a MOP of what was done.",
-            {"limit": I}, [], "read", command_history)
+        add("commands_run", "Commands executed by the agent in this conversation (host, exit code) - use to build a MOP of what was done.",
+            {"limit": I}, [], "read", commands_run)
 
         async def html_report(title: str, sections: list):
             p = A.write_html_report(title, sections)
@@ -1545,7 +2176,9 @@ class Agent:
 
         async def save_attachment(id: str, path: str = ""):
             src = A.attachments.path(id)
-            dest = Path(os.path.expandvars(os.path.expanduser(path))) if path else A.store.root / "downloads" / A.attachments.get(id)["name"]
+            dest = Path(os.path.expandvars(os.path.expanduser(path))) if path else A.store.root / "downloads"
+            if dest.is_dir() or path.endswith(("/", "\\")):
+                dest = dest / A.attachments.get(id)["name"]
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(src.read_bytes())
             return {"saved": str(dest)}
@@ -1686,12 +2319,12 @@ class Agent:
             {"view": B}, [], "read", screen_capture)
 
     # ---------------------------------------------------------------- risk helpers
+    def _fix(self, args: dict) -> dict | None:
+        diag = self.app.last_tunnel_diag.get(args.get("id") or "adhoc")
+        return next((f for f in diag[1]["fixes"] if f["id"] == args.get("fix_id")), None) if diag else None
+
     def _fix_risk(self, args: dict) -> str:
-        key = args.get("id") or "adhoc"
-        diag = self.app.last_tunnel_diag.get(key)
-        if not diag:
-            return "normal"
-        fix = next((f for f in diag[1]["fixes"] if f["id"] == args.get("fix_id")), None)
+        fix = self._fix(args)
         if not fix:
             return "normal"
         args["_impact"] = fix.get("impact", [])
