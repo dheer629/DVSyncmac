@@ -1,0 +1,709 @@
+{
+ "title": "DVSynq 1.1.41: every tool of the AI assistant",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Tools: sessions, folders, vault list, import",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "save_session creates it after approval",
+     "ok": true,
+     "evidence": "{\"id\": \"7be045a838a1\", \"name\": \"made-by-brain\", \"folder\": \"Lab/AI\", \"protocol\": \"ssh\", \"host\": \"192.0.2.50\", \"port\": 2022, \"username\": \"ops\", \"auth\": \"auto\", \"key_file\": \"\", \"save_password\": false, \"j"
+    },
+    {
+     "name": "get_session returns the settings",
+     "ok": true,
+     "evidence": "{\"id\": \"7be045a838a1\", \"name\": \"made-by-brain\", \"folder\": \"Lab/AI\", \"protocol\": \"ssh\", \"host\": \"192.0.2.50\", \"port\": 2022, \"username\": \"ops\", \"auth\": \"auto\", \"key_file\": \"\", \"save_password\": false, \"j"
+    },
+    {
+     "name": "… without the proxy password",
+     "ok": true,
+     "evidence": "{\"type\": \"http\", \"host\": \"px\", \"port\": 3128, \"username\": \"u\", \"has_password\": true}"
+    },
+    {
+     "name": "list_sessions finds it",
+     "ok": true,
+     "evidence": "{\"folders\": [\"Lab\", \"Lab/AI\"], \"sessions\": [{\"id\": \"7be045a838a1\", \"name\": \"made-by-brain\", \"folder\": \"Lab/AI\", \"protocol\": \"ssh\", \"host\": \"192.0.2.50\", \"port\": 2022, \"username\": \"ops\", \"jump_session\""
+    },
+    {
+     "name": "create_folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "list_identities: names, no secrets",
+     "ok": true,
+     "evidence": "[{\"id\": \"e298d04e97\", \"name\": \"ops-id\", \"username\": \"ops\", \"auth\": \"password\", \"key_file\": \"\", \"notes\": \"\", \"has_password\": true}]"
+    },
+    {
+     "name": "import_sessions",
+     "ok": true,
+     "evidence": "{\"found\": 1, \"added\": 1, \"skipped_duplicates\": 0, \"linked_putty\": 0, \"tunnels\": 0, \"sessions\": [{\"name\": \"imported-one\", \"folder\": \"ssh_config\", \"protocol\": \"ssh\", \"host\": \"192.0.2.60\", \"port\": 22, \"u"
+    },
+    {
+     "name": "delete_session rejected: nothing is deleted",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "delete_session after approval, on a red card",
+     "ok": true,
+     "evidence": "['⛔ Dangerous action: Deleting session imported-oneNOT SAFE\\n{\\n \"session\": \"imported-one\"\\n}\\nWill use\\nThis Mac\\n⧉ Copy command + summary\\n⇩ Save to Downloads\\nWhat it does · from the AI\\nDeleting session imported-one\\nWhy it is needed · from the AI\\nThe AI gave no reason.\\nReject with a note…\\nReject\\nI understand – run it']"
+    }
+   ],
+   "shot": "S01_Tools__sessions__folders__vault_list__import.png",
+   "seconds": 2.5
+  },
+  {
+   "id": "S02",
+   "title": "Tools: open, connect, duplicate, reconnect, close tabs",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "list_tabs",
+     "ok": true,
+     "evidence": "[{\"id\": \"t54aed177\", \"title\": \"ALPHA\", \"status\": \"connected\", \"reason\": \"\", \"session_id\": \"2682021c8dd2\", \"session_name\": \"ALPHA\", \"protocol\": \"ssh\", \"host\": \"127.0.0.1\", \"username\": \"opsuser\", \"color"
+    },
+    {
+     "name": "open_session asks and opens",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "open_sessions asks once and opens two",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "quick_connect; the password is not on the card",
+     "ok": true,
+     "evidence": "{\"id\": \"t3652d376\", \"title\": \"opsuser@127.0.0.1\", \"status\": \"connected\", \"reason\": \"\", \"session_id\": \"edd550fea0da\", \"session_name\": \"opsuser@127.0.0.1\", \"protocol\": \"ssh\", \"host\": \"127.0.0.1\", \"usern"
+    },
+    {
+     "name": "duplicate_tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "reconnect_tab",
+     "ok": true,
+     "evidence": "{\"id\": \"t5495fd8b\", \"title\": \"BRAVO\", \"status\": \"connected\", \"reason\": \"\", \"session_id\": \"70dde750c85d\", \"session_name\": \"BRAVO\", \"protocol\": \"ssh\", \"host\": \"127.0.0.1\", \"username\": \"opsuser\", \"color\""
+    },
+    {
+     "name": "close_tab",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S02_Tools__open__connect__duplicate__reconnect__clos.png",
+   "seconds": 6.1
+  },
+  {
+   "id": "S03",
+   "title": "Tools: drive the window (views, panels, tabs, notification)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "rename_tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "color_tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "set_view grid",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "set_view split-v",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "set_view split-h",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "set_view tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "show_panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dock_panel float",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "hide_panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "focus_mode",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "open_sftp",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "find_all opens the result list",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "focus_tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "reset_layout",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "notify shows a message",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Tools__drive_the_window__views__panels__tabs__no.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S04",
+   "title": "Tools: commands, keys, reading, waiting, comparing",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "run_command: approved, visible in the terminal, output returned",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"RUN_23\", \"stderr\": \"\", \"timed_out\": false, \"seconds\": 0.01, \"via\": \"terminal\", \"tab\": \"t54aed177\"}"
+    },
+    {
+     "name": "rejected command does not run",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "run_on_many: both tabs on the card, both results",
+     "ok": true,
+     "evidence": "{\"command\": \"hostname\", \"identical_on_all\": true, \"results\": [{\"tab\": \"ALPHA\", \"host\": \"127.0.0.1\", \"exit_code\": 0, \"stdout\": \"sjc20-cw752-d933183b-ebad-4d06-b267-c5c7033492d3-065E8A1EAC3B.local\", \"st"
+    },
+    {
+     "name": "select_tabs switches multi-tab mode on",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "send_keys types into the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "send_keys without Enter only types",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "read_terminal with a filter",
+     "ok": true,
+     "evidence": "{\"tab\": \"ALPHA\", \"status\": \"connected\", \"lines\": [\"KEYS_33\"]}"
+    },
+    {
+     "name": "wait_for_output",
+     "ok": true,
+     "evidence": "{\"matched\": \"LATER_44\", \"screen\": [\"Last login: Thu Dec 24 21:56:00 2026 from 127.0.0.1\", \"opsuser@mac:~$ echo RUN_$((20+3)); echo __DT1END_$?_\", \"RUN_23\", \"__DT1END_0_\", \"opsuser@mac:~$ hostname; ech"
+    },
+    {
+     "name": "search_tabs",
+     "ok": true,
+     "evidence": "{\"pattern\": \"RUN_\\\\d+\", \"total_hits\": 1, \"tabs_with_hits\": 1, \"results\": [{\"tab\": \"ALPHA\", \"tab_id\": \"t54aed177\", \"hits\": [{\"line\": 3, \"text\": \"RUN_23\"}]}]}"
+    },
+    {
+     "name": "compare_tabs shows the difference",
+     "ok": true,
+     "evidence": "{\"identical\": false, \"added\": 5, \"removed\": 12, \"unified_diff\": \"--- ALPHA\\n+++ BRAVO\\n@@ -1,14 +1,7 @@\\n-Last login: Thu Dec 24 21:56:00 2026 from 127.0.0.1\\n-opsuser@mac:~$ echo RUN_$((20+3)); echo __DT1END_$?_\\n-RUN_23\\n-__DT1END_0_\\n-opsuser@mac:~$ hostname; echo __DT2END_$?_\\n+Last login: Thu D"
+    },
+    {
+     "name": "run_local_command opens a visible local terminal",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"PC_55\", \"stderr\": \"\", \"timed_out\": false, \"seconds\": 0.01, \"via\": \"terminal\", \"tab\": \"t9f7e08b5\"}"
+    }
+   ],
+   "shot": "S04_Tools__commands__keys__reading__waiting__compari.png",
+   "seconds": 7.3
+  },
+  {
+   "id": "S05",
+   "title": "Tools: text operations and token decoder",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "text_transform: 30 operations with known results",
+     "ok": true,
+     "evidence": "[]"
+    },
+    {
+     "name": "jwt_decode",
+     "ok": true,
+     "evidence": "{\"header\": {\"alg\": \"RS256\", \"kid\": \"e2e\"}, \"payload\": {\"preferred_username\": \"opsuser.ops\", \"iss\": \"https://iam.prod.example/realms/prod\", \"exp\": 1798152988, \"realm_access\": {\"roles\": [\"prod-admin\", \"viewer\"]}}, \"times\": {\"exp\": \"2026-12-24 22:56:28 UTC\"}, \"status\": \"valid for 60 min 0 s\", \"subject\""
+    }
+   ],
+   "shot": "S05_Tools__text_operations_and_token_decoder.png",
+   "seconds": 4.2
+  },
+  {
+   "id": "S06",
+   "title": "Tools: logs, digest, certificates, request tracing",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "find_logs",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"12888256187        8 -rw-r--r--    1 runner           opsuser               421 Dec 24 21:56 /home/opsuser/logs/shop-files.log\\n12888256189        8 -rw-r--r--    1 runner "
+    },
+    {
+     "name": "tail_log with a filter",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"2026-12-15T10:00:05Z ERROR sftp session 1123 failed: disk quota exceeded on /data/ftp\\n2026-12-15T10:00:06Z ERROR sftp session 1124 failed: disk quota exceeded on /data/ftp\\n2026-12-15T10:00:12Z ERROR sftp session 1125 failed: disk quota exceeded on /data/ftp\", \"stderr\": "
+    },
+    {
+     "name": "tail_log reads .gz",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"2026-12-01 ERROR archived problem\", \"stderr\": \"\", \"timed_out\": false, \"seconds\": 0.01, \"via\": \"terminal\", \"tab\": \"t54aed177\"}"
+    },
+    {
+     "name": "search_logs",
+     "ok": true,
+     "evidence": "{\"exit_code\": 0, \"stdout\": \"/home/opsuser/logs/svc-b.log-1-2026-12-15T10:01:02Z INFO svc-b got req-7f3a9c\\n/home/opsuser/logs/svc-b.log:2:2026-12-15T10:01:03Z ERROR svc-b req-7f3a9c rejected: schema v"
+    },
+    {
+     "name": "log_digest counts levels and finds the top error",
+     "ok": true,
+     "evidence": "{\"lines_analyzed\": 6, \"levels\": {\"INFO\": 2, \"ERROR\": 3, \"WARN\": 1}, \"time_range\": [\"2026-12-15T10:00\", \"2026-12-15T10:00\"], \"error_peaks_per_minute\": [[\"2026-12-15T10:00\", 3]], \"top_signatures\": [{\"signature\": \"Z ERROR sftp session <n> failed: disk quota exceeded on /data/ftp\", \"count\": 3, \"level\": "
+    },
+    {
+     "name": "cert_check: one certificate is due",
+     "ok": true,
+     "evidence": "{\"summary\": \"2 certificate(s) checked at 2026-12-24 21:56 UTC (host clock): 0 expired, 1 expiring within 30 days, 1 valid for longer. Expiring or expired: /home/opsuser/certs/prod-ingress.crt (9 days).\", \"threshold_days\": 30, \"host_time\": \"2026-12-24 21:56 UTC\", \"expired\": [], \"expiring\": [{\"path\": \"/home/opsuser/certs/prod-ingress.crt\", \"not_after\": \"2027-01-03 21:46 UTC\", \"subject\": \"CN = prod-i"
+    },
+    {
+     "name": "trace_id: one timeline over two services",
+     "ok": true,
+     "evidence": "{\"value\": \"req-7f3a9c\", \"hits\": 4, \"per_source\": {\"ALPHA\": 4}, \"timeline\": [{\"ts\": \"2026-12-15T10:01:00\", \"source\": \"ALPHA\", \"line\": \"2026-12-15T10:01:00Z INFO svc-a received req-7f3a9c from UPSTREAM\"}, {\"ts\": \"2026-12-15T10:01:01\", \"source\": \"ALPHA\", \"line\": \"2026-12-15T10:01:01Z INFO svc-a forward"
+    },
+    {
+     "name": "session_logs lists and reads DVSynq's own logs",
+     "ok": true,
+     "evidence": "{\"file\": \"20261224-215632_ALPHA.log\", \"lines\": [\"[2026-12-24 21:56:32] echo TRANSCRIPT_1; echo __DT12END_$?_\", \"[2026-12-24 21:56:32] TRANSCRIPT_1\"]}"
+    }
+   ],
+   "shot": "S06_Tools__logs__digest__certificates__request_traci.png",
+   "seconds": 4.9
+  },
+  {
+   "id": "S07",
+   "title": "Tools: Kubernetes health and pod logs",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "k8s_health finds the failing pod",
+     "ok": true,
+     "evidence": "{\"nodes\": \"NAME                   STATUS   ROLES           AGE   VERSION   INTERNAL-IP\\ndvsynq-control-plane   Ready    control-plane   9m    v1.31.0   172.18.0.2\", \"not_running_pods\": \"crashy                 0/1   CrashLoopBackOff   4 (30s ago)   3m\", \"high_restarts\": \"crashy                 0/1   "
+    },
+    {
+     "name": "the kubectl command was shown on a card first",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "k8s_logs --previous shows the cause",
+     "ok": true,
+     "evidence": "{\"lines_analyzed\": 2, \"levels\": {\"OTHER\": 1, \"ERROR\": 1}, \"time_range\": [\"2026-12-16T05:00\", \"2026-12-16T05:00\"], \"error_peaks_per_minute\": [[\"2026-12-16T05:00\", 1]], \"top_signatures\": [{\"signature\": \"Z ERROR: cannot connect to postgres-db:<n> (connection refused)\", \"count\": 1, \"level\": \"ERROR\", \"fi"
+    }
+   ],
+   "shot": "S07_Tools__Kubernetes_health_and_pod_logs.png",
+   "seconds": 4.1
+  },
+  {
+   "id": "S08",
+   "title": "Tools: network checks, tunnels, Tunnel Doctor and fix",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "tcp_check, after approval",
+     "ok": true,
+     "evidence": "{\"host\": \"127.0.0.1\", \"port\": 2222, \"open\": true, \"ms\": 10.1, \"banner\": \"SSH-2.0-OpenSSH_9.9\"}"
+    },
+    {
+     "name": "port_scan",
+     "ok": true,
+     "evidence": "[{\"host\": \"127.0.0.1\", \"port\": 2222, \"open\": true, \"ms\": 10.3, \"banner\": \"SSH-2.0-OpenSSH_9.9\"}, {\"host\": \"127.0.0.1\", \"port\": 2223, \"open\": true, \"ms\": 10.1, \"banner\": \"SSH-2.0-OpenSSH_9.9\"}, {\"host\""
+    },
+    {
+     "name": "dns",
+     "ok": true,
+     "evidence": "{\"name\": \"localhost\", \"addresses\": [\"127.0.0.1\", \"::1\"]}"
+    },
+    {
+     "name": "find_free_port",
+     "ok": true,
+     "evidence": "{\"free_port\": 30000}"
+    },
+    {
+     "name": "save_tunnel: real traffic goes through it",
+     "ok": true,
+     "evidence": "{\"saved\": {\"type\": \"L\", \"session\": \"2682021c8dd2\", \"listen_port\": 49660, \"dest_host\": \"127.0.0.1\", \"dest_port\": 2222, \"listen_host\": \"127.0.0.1\", \"name\": \"ai-tunnel\", \"autostart\": false, \"id\": \"d074a1"
+    },
+    {
+     "name": "list_tunnels",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "tunnel_control stop",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "diagnose_tunnel: the port is in use",
+     "ok": true,
+     "evidence": "{\"status\": \"problems\", \"summary\": \"Local port 49660 is already in use by Python (PID 16810).\", \"checks\": [{\"name\": \"listen port valid\", \"ok\": true, \"detail\": \"127.0.0.1:49660\"}, {\"name\": \"destination valid\", \"ok\": true, \"detail\": \"127.0.0.1:2222\"}, {\"name\": \"ssh login\", \"ok\": true, \"detail\": \"using "
+    },
+    {
+     "name": "apply_tunnel_fix: another port, traffic works again",
+     "ok": true,
+     "evidence": "{\"applied\": \"use-free-local-port\", \"new_spec\": {\"type\": \"L\", \"session\": \"2682021c8dd2\", \"listen_port\": 49661, \"dest_host\": \"127.0.0.1\", \"dest_port\": 2222, \"listen_host\": \"127.0.0.1\", \"name\": \"ai-tunnel\", \"autostart\": false, \"id\": \"d074a133\"}, \"tunnel\": {\"id\": \"d074a133\", \"type\": \"L\", \"listen_host\": "
+    },
+    {
+     "name": "tunnel_control delete",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_Tools__network_checks__tunnels__Tunnel_Doctor_an.png",
+   "seconds": 5.1
+  },
+  {
+   "id": "S09",
+   "title": "Tools: files on the server (SFTP) and copies both ways",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "sftp_list, after approval",
+     "ok": true,
+     "evidence": "{\"path\": \"/System/Volumes/Data/home/opsuser/logs\", \"entries\": [{\"name\": \"install.log\", \"dir\": false, \"size\": 582623, \"mtime\": \"2026-12-24 21:46\", \"mode\": \"-rw-r--r--\"}, {\"name\": \"old.log.gz\", \"dir\": f"
+    },
+    {
+     "name": "sftp_read",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sftp_write keeps a backup of the old file",
+     "ok": true,
+     "evidence": "['ai.conf', 'ai.conf.bak.20261224-215644']"
+    },
+    {
+     "name": "transfer_files uploads a folder",
+     "ok": true,
+     "evidence": "{\"job\": \"xc7fb3958\", \"direction\": \"upload\", \"files\": 2, \"folders\": 2, \"bytes\": 2, \"seconds\": 0.01, \"via\": \"sftp\"}"
+    },
+    {
+     "name": "transfer_files downloads a folder",
+     "ok": true,
+     "evidence": "{\"job\": \"x63c750d6\", \"direction\": \"download\", \"files\": 2, \"folders\": 2, \"bytes\": 2, \"seconds\": 0.01, \"via\": \"sftp\"}"
+    },
+    {
+     "name": "sftp_transfer download",
+     "ok": true,
+     "evidence": "{\"downloaded\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/dn/svc-a.log\", \"bytes\": 128}"
+    },
+    {
+     "name": "sftp_transfer upload",
+     "ok": true,
+     "evidence": "{\"uploaded\": \"/home/opsuser/uploads/a-up.txt\", \"bytes\": 1}"
+    },
+    {
+     "name": "sftp_manage mkdir",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sftp_manage rename",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sftp_manage chmod",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "sftp_manage delete and rmdir, on red cards",
+     "ok": true,
+     "evidence": "['⛔ Dangerous action: Sftp manage NOT SAFE\\n{\\n \"action\": \"rmdir\",\\n \"path\": \"/home/opsuser/uploads/aidir\",\\n \"tab\": \"t54aed177\"\\n}\\nWill use\\n1ALPHA 127.0.0.1 CURRENT TAB\\n⧉ Copy command + summary\\n⇩ Save to Downloads\\nWhat it does · from the AI\\nSftp manage\\nWhy it is needed · from the AI\\nThe AI gave no reason.\\nReject with a note…\\nReject\\nI understand – run it']"
+    }
+   ],
+   "shot": "S09_Tools__files_on_the_server__SFTP__and_copies_bot.png",
+   "seconds": 6.5
+  },
+  {
+   "id": "S10",
+   "title": "Tools: files on this PC",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "known_folders",
+     "ok": true,
+     "evidence": "{\"home\": \"/Users/runner\", \"dvsynq_data\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/data\", \"dvsynq_documents\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3d"
+    },
+    {
+     "name": "find_files",
+     "ok": true,
+     "evidence": "{\"folder\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/pc\", \"files\": [{\"path\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/pc/app.log\", \"size\": 105, \"mo"
+    },
+    {
+     "name": "inspect_path",
+     "ok": true,
+     "evidence": "{\"exists\": true, \"path\": \"/private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/pc/app.log\", \"type\": \"file\", \"size\": 105, \"modified\": \"2026-12-24 21:56:02\", \"kind\": \"text\", \"head_"
+    },
+    {
+     "name": "read_local_file with a filter",
+     "ok": true,
+     "evidence": "{\"path\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/pc/app.log\", \"lines\": [\"1: 2026-12-20T10:00:00Z ERROR db timeout\", \"2: 2026-12-20T10:00:01Z ERROR db timeout\"]}"
+    },
+    {
+     "name": "write_local_file does not overwrite by itself",
+     "ok": true,
+     "evidence": "{\"error\": \"file exists - pass overwrite=true (a .bak copy is kept)\"}"
+    },
+    {
+     "name": "… and keeps a copy when it may",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S10_Tools__files_on_this_PC.png",
+   "seconds": 2.2
+  },
+  {
+   "id": "S11",
+   "title": "Tools: attachments, pictures, screen",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "list_attachments",
+     "ok": true,
+     "evidence": "[{\"id\": \"a223788cd\", \"name\": \"app.log\", \"size\": 105, \"kind\": \"text\", \"source\": \"upload\", \"mime\": \"text/plain\", \"sha256\": \"4d3ae863a876c599587b969b425d6862ac0b93f7c7cb6f0b6be3f837b2910b9d\", \"created\": "
+    },
+    {
+     "name": "read_attachment",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "attachment_digest",
+     "ok": true,
+     "evidence": "{\"lines_analyzed\": 3, \"levels\": {\"ERROR\": 2, \"INFO\": 1}, \"time_range\": [\"2026-12-20T10:00\", \"2026-12-20T10:00\"], \"error_peaks_per_minute\": [[\"2026-12-20T10:00\", 2]], \"top_signatures\": [{\"signature\": \""
+    },
+    {
+     "name": "view_image gives the picture to the model",
+     "ok": true,
+     "evidence": "{\"ok\": true, \"note\": \"The image will be shown to you right after these tool results.\", \"name\": \"red.png\", \"size\": [40, 30]}"
+    },
+    {
+     "name": "upload_attachment",
+     "ok": true,
+     "evidence": "{\"uploaded\": \"/home/opsuser/uploads/app.log\", \"bytes\": 105, \"tab\": \"ALPHA\"}"
+    },
+    {
+     "name": "save_attachment",
+     "ok": true,
+     "evidence": "{\"saved\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/saved/app.log\"}"
+    },
+    {
+     "name": "screen_capture, after approval",
+     "ok": true,
+     "evidence": "{\"attachment\": \"a55c7fb97\", \"size\": [1920, 1080]}"
+    }
+   ],
+   "shot": "S11_Tools__attachments__pictures__screen.png",
+   "seconds": 6.6
+  },
+  {
+   "id": "S12",
+   "title": "Tools: snippets, macros, scripts, layouts, settings, programs",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "snippets save and list",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "snippets run with a value",
+     "ok": true,
+     "evidence": "[\"⚠ Approval needed: Running `echo SN_77` on ALPHASAFE\\n\\nWill run in\\n1ALPHA 127.0.0.1 CURRENT TAB\\n⧉ Copy command + summary\\n⧉ Command only\\n⇩ Save to Downloads\\nWhat it does · from the AI\\nPart of: Snippets.\\nWhy it is needed · from the AI\\nNeeded for: Snippets.\\nStep by step · read by DVSynq from the command, without AI\\necho SN_77\\nPrints text\\nEvery step is on DVSynq's list of commands that "
+    },
+    {
+     "name": "macros record, stop, list",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "macros play",
+     "ok": true,
+     "evidence": "{\"played_steps\": 1}"
+    },
+    {
+     "name": "scripts write, list, read",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "scripts run",
+     "ok": true,
+     "evidence": "{\"id\": \"r6ce014\", \"name\": \"ai.py\", \"status\": \"finished\", \"output\": \"\", \"started\": 1798149421.96113, \"log\": \"SCRIPT-SAYS 42\"}"
+    },
+    {
+     "name": "layouts save, list",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "layouts load asks before it opens the tabs",
+     "ok": true,
+     "evidence": "{\"loaded\": \"ai-layout\", \"opened\": 2}"
+    },
+    {
+     "name": "settings change",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "settings: the AI cannot change its own permissions",
+     "ok": true,
+     "evidence": "{\"ok\": true}"
+    },
+    {
+     "name": "settings read, no key",
+     "ok": true,
+     "evidence": "{\"theme\": \"dvsynq\", \"term_theme\": \"auto\", \"font_family\": \"Menlo, 'SF Mono', Monaco, monospace\", \"fon"
+    },
+    {
+     "name": "launch_external, after approval",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_Tools__snippets__macros__scripts__layouts__setti.png",
+   "seconds": 8.2
+  },
+  {
+   "id": "S13",
+   "title": "Tools: knowledge base, documents, history",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "kb_save",
+     "ok": true,
+     "evidence": "{\"saved\": \"user:learned/quota-full-on-the-file-server.md\"}"
+    },
+    {
+     "name": "kb_search finds the saved fix",
+     "ok": true,
+     "evidence": "{\"query\": \"disk quota exceeded\", \"hits\": [{\"doc\": \"user:learned/quota-full-on-the-file-server.md\", \"title\": \"Quota full on the file server\", \"heading\": \"Quota full on the file server\", \"source\": \"learned\", \"ocr\": false, \"line\": 3, \"excerpt_line\": 1, \"page\": null, \"score\": 30.92, \"excerpt\": \"# Quota "
+    },
+    {
+     "name": "kb_read",
+     "ok": true,
+     "evidence": "{\"doc\": \"user:learned/quota-full-on-the-file-server.md\", \"start_line\": 1, \"content\": \"# Quota full on the file server\\n\\nSymptom: disk quota exceeded. Fix: `sudo setquota -u ftp 0 0 0 0 /data`\\n\\nTags"
+    },
+    {
+     "name": "create_mop writes the files and files it in Memory",
+     "ok": true,
+     "evidence": "{\"files\": [\"MOP-20261224-2157_AI_MOP.txt\", \"MOP-20261224-2157_AI_MOP.md\"], \"folder\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/data/documents\", \"memory\": {\"doc\": \"user:MOP/AI"
+    },
+    {
+     "name": "create_cheatsheet",
+     "ok": true,
+     "evidence": "{\"files\": [\"CS-20261224-2157_AI_Sheet.md\"], \"folder\": \"/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dt_tools_yav3dgvp/data/documents\", \"memory\": {\"doc\": \"user:Cheatsheets/AI Sheet.md\", \"path\": \"/v"
+    },
+    {
+     "name": "html_report; text cannot become code",
+     "ok": true,
+     "evidence": "{\"file\": \"AI_Report_20261224_215707.html\"}"
+    },
+    {
+     "name": "command_history searches the saved history",
+     "ok": true,
+     "evidence": "{\"count\": 1, \"items\": [{\"id\": 1, \"source\": \"agent\", \"session\": \"ALPHA\", \"host\": \"127.0.0.1\", \"command\": \"echo RUN_$((20+3))\", \"exit_code\": 0, \"seconds\": 0.01, \"when\": \"2026-12-24 21:56\"}], \"stats\": {\"count\": 26, \"by_source\": {\"agent\": 24, \"transfer\": 2}, \"path\": \"/var/folders/kl/lhh6k5f533nfshpqxfws"
+    },
+    {
+     "name": "commands_run lists this chat's commands for a MOP",
+     "ok": true,
+     "evidence": "[{\"tab\": \"ALPHA\", \"host\": \"127.0.0.1\", \"command\": \"echo RUN_$((20+3))\", \"exit_code\": 0, \"time\": \"21:56:17\"}, {\"tab\": \"ALPHA\", \"host\": \"127.0.0.1\", \"command\": \"hostname\", \"exit_code\": 0, \"time\": \"21:56:18\"}, {\"tab\": \"BRAVO\", \"host\": \"127.0.0.1\", \"command\": \"hostname\", \"exit_code\": 0, \"time\": \"21:56:1"
+    }
+   ],
+   "shot": "S13_Tools__knowledge_base__documents__history.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S14",
+   "title": "Tools: read a web page, web search",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "fetch_url reads a page as text",
+     "ok": true,
+     "evidence": "{\"url\": \"http://127.0.0.1:49445/notes\", \"status\": 200, \"title\": \"Release notes\", \"content_type\": \"text/html; charset=utf-8\", \"chars\": 15, \"text\": \"Fix 7\\nPort 8443\", \"truncated\": false}"
+    },
+    {
+     "name": "web_search reads the result list (recorded page; the search site is not reachable here)",
+     "ok": true,
+     "evidence": "{\"query\": \"error 7\", \"results\": [{\"title\": \"Example docs\", \"url\": \"https://example.net/docs\", \"snippet\": \"How to fix it\"}], \"engine\": \"duckduckgo\"}"
+    }
+   ],
+   "shot": "S14_Tools__read_a_web_page__web_search.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S15",
+   "title": "Check: no tool was left out",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "all 76 tools of the running app were used with success",
+     "ok": true,
+     "evidence": "[]"
+    }
+   ],
+   "shot": null,
+   "seconds": 0.0
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 15,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 21:56:02",
+ "platform": "darwin",
+ "version": "1.1.41"
+}

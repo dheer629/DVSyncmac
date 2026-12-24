@@ -1,0 +1,5 @@
+2026-12-15T09:58:01Z INFO starting shop-files v4.2 imsi=404451234567890
+2026-12-15T09:58:03Z ERROR mount /data/ftp failed: permission denied (pvc shop-files-data)
+2026-12-15T09:58:04Z WARN retrying in 10s
+2026-12-15T09:58:14Z ERROR mount /data/ftp failed: permission denied (pvc shop-files-data)
+2026-12-15T09:58:24Z FATAL giving up after 3 attempts - exiting with code 2

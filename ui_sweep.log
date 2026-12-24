@@ -1,0 +1,148 @@
+chown: /home/opsuser/logs/shop-files.log: Operation not permitted
+chown: /home/opsuser/logs/svc-b.log: Operation not permitted
+chown: /home/opsuser/logs/svc-a.log: Operation not permitted
+trace: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+[S01] Start DVSynq (empty workspace)
+     -> PASS  ✓ app loaded with token auth; ✓ status bar shows version
+[S02] Theme menu: Light (white background, system colours)
+     -> PASS  ✓ Light theme applied (white, system colours); ✓ panels are white (Canvas system colour)
+[S03] Import SuperPuTTY Sessions.XML
+     -> PASS  ✓ 2 sessions imported from SuperPuTTY XML; ✓ folders preserved (E2E/ALPHA, E2E/CHARLIE)
+[S04] Import OpenSSH config (with LocalForward)
+     -> PASS  ✓ ssh_config host imported with its LocalForward
+[S05] New session editor (password, logon action, startup command, logging)
+     -> PASS  ✓ session saved in E2E/UI; ✓ password stored encrypted (not in sessions.json)
+[S06] Credential vault identity (shared by sessions)
+     -> PASS  ✓ identity saved in vault
+[S07] Connect (double-click) + logon actions + startup commands
+     -> PASS  ✓ connected to real OpenSSH; ✓ logon action (expect/send) ran; ✓ startup command ran; ✓ remote shell works (whoami = opsuser)
+[S08] Keyword highlighting on a real log
+     -> PASS  ✓ ERROR highlighted red (SecureCRT keyword rules); ✓ WARN highlighted yellow
+[S09] Connect using the vault identity
+     -> PASS  ✓ connected with vault identity (no password prompt)
+[S10] Terminal fits above the command bar (no hidden last line)
+     -> PASS  ✓ 1600x940: last terminal row is above the command bar and the view is on the newest line; ✓ 1366x768: last terminal row is above the command bar and the view is on the newest line; ✓ 1920x1050: last terminal row is above the command bar and the view is on the newest line; ✓ scrollback defaults to 100,000 lines
+[S11] Active tab stands out; background output is flagged
+     -> PASS  ✓ current tab has a distinct surface, explicit label and 7:1 text contrast; ✓ window title names the session you are in; ✓ background tab with new output gets the activity marker; ✓ the marker clears when you switch to it
+[S12] Quick connect user@host:port with password prompt
+     -> PASS  ✓ password asked in the terminal (opsuser@127.0.0.1's password:); ✓ quick connect + password typed in the terminal -> connected; ✓ the password is never shown
+[S13] Views: grid, split vertical, split horizontal
+     -> PASS  ✓ grid view; ✓ split-v view; ✓ split-v switches in place; ✓ split-h view; ✓ split-h switches in place; ✓ one current terminal
+[S14] Command bar broadcast to selected tabs
+     -> PASS  ✓ no implicit recipient; ✓ recipient preview; ✓ tab 1 received; ✓ tab 2 received; ✓ tab 3 (not selected) untouched
+[S15] MultiExec (MobaXterm-style mirrored typing)
+     -> PASS  ✓ keyboard broadcast warning; ✓ typed once, ran in tab 1; ✓ mirrored to tab 2; ✓ unchecked terminal excluded; ✓ leaving confirmed group stops mirroring
+[S16] Snippet stops on focus change without retargeting
+     -> PASS  ✓ first line reached original tab; ✓ focus change cancelled remaining lines; ✓ new focus received no lines
+[S17] Button bar snippet
+     -> PASS  ✓ button-bar snippet ran df -h
+[S18] Command builder snippet with {{placeholder}} choices
+     -> PASS  ✓ builder filled placeholder and ran it (real svc-b.log)
+[S19] Mac search shortcuts in a terminal and scratch copy
+     -> PASS  ✓ Find all reveals a hidden toolbar; ✓ F3 selects text in the terminal; ✓ Replace all edits only the copy; ✓ Undo restores the copy; ✓ Esc closes the find bar, then the dialog
+[S20] Find in scrollback (⇧⌘F)
+     -> PASS  ✓ find box opened
+[S21] Macro record + replay
+     -> PASS  ✓ macro recorded; ✓ macro replayed
+[S22] Session logging + log viewer
+     -> PASS  ✓ session log file is being written; ✓ log has timestamped lines with real output; ✓ log viewer lists it
+[S23] SFTP browser: list, upload, download
+     -> PASS  ✓ SFTP lists /home/opsuser/logs; ✓ upload landed on host byte-identical; ✓ download returns the remote file
+[S24] SFTP remote editor, rename, delete
+     -> PASS  ✓ remote file saved via SFTP editor; ✓ rename on host (content moved); ✓ no error toasts; ✓ delete on host
+[S25] Create -L tunnel in the UI (Find free port)
+     -> PASS  ✓ -L tunnel running; real sshd banner through it
+[S26] Create SOCKS5 (-D) tunnel
+     -> PASS  ✓ SOCKS5 CONNECT through -D reaches real sshd
+[S27] Tunnel Doctor on real hardened sshd (AllowTcpForwarding no)
+Secsh channel 0 open FAILED: open failed: Administratively prohibited
+Secsh channel 1 open FAILED: open failed: Administratively prohibited
+     -> PASS  ✓ no open tab: shows the server's answer and says the server side was not checked; ✓ nothing signed in behind the scenes; ✓ start refused by live probe -> Tunnel Doctor opened automatically; ✓ root cause: AllowTcpForwarding (live probe on real sshd); ✓ fix offered with impact warning
+[S28] Tunnel Doctor: port in use -> Apply fix
+     -> PASS  ✓ port conflict diagnosed + fix applied after confirm; ✓ tunnel restarted on the free port and works
+[S29] Tunnel manager overview
+     -> PASS  ✓ tunnel list shows running + failed tunnels
+[S30] Network tools: port scan with banners
+     -> PASS  ✓ port scan finds real sshd on 2222 and 2223; ✓ service banner captured
+[S31] JWT decoder
+     -> PASS  ✓ subject, roles and validity decoded offline
+[S32] SecureCRT-style Python script (dt API)
+     -> PASS  ✓ Python script opened a session and ran a real command
+[S33] Layouts: save, close all, restore
+     -> PASS  ✓ layout saved; ✓ layout restored 5 tabs
+[S34] Knowledge base search + article
+     -> PASS  ✓ offline knowledge base finds the tunnel guide
+[S35] MOP generator (txt / pdf / html / md) + Documents panel
+     -> PASS  ✓ Notepad++ txt (CRLF) with literal commands; ✓ native PDF valid; ✓ html + md also written; ✓ the MOP is also filed in the local RAG folder (kb/MOP)
+[S36] A new MOP is searchable in Memory (automatic RAG folder)
+     -> PASS  ✓ Memory finds the new MOP at once, no upload needed
+[S37] AI chat attachments: image, log, PDF, XLSX, ZIP, terminal capture
+     -> PASS  ✓ 6 attachments pending (5 files + terminal capture); ✓ uploaded + classified; ✓ XLSX text extracted locally; ✓ PDF text extracted locally
+[S38] Command palette (⇧⌘P)
+     -> PASS  ✓ typed text went to the palette, not the shell; ✓ palette switched the theme
+[S39] Settings: theme swatches (app + terminal colours)
+     -> PASS  ✓ theme swatch applies live; ✓ terminal follows with white scheme
+[S40] Settings: AI providers + OpenRouter sign-in
+     -> PASS  ✓ 16 AI providers listed; ✓ Sign in with OpenRouter button present
+[S41] Duplicate tab + reconnect
+     -> PASS  ✓ duplicate tab opened + connected; ✓ reconnect works
+[S42] Export sessions as OpenSSH config
+     -> PASS  ✓ ssh_config export
+[S43] Session context menu: delete
+     -> PASS  ✓ session deleted via context menu
+[S44] Hot-button toolbar above the terminals
+     -> PASS  ✓ hot-button toolbar above the terminals (>= 25 buttons); ✓ toolbar sits directly above the terminal area; ✓ every hot button has a tooltip
+[S45] Find in all tabs -> Search results panel (Notepad++ style)
+     -> PASS  ✓ ⇧⌘H focuses Find in all tabs; ✓ Find all searches every tab (results grouped by tab); ✓ Search results panel opens docked at the bottom; ✓ clicking a result jumps to the tab and selects the match; ✓ F4 moves to the next result; ✓ previous searches kept (collapsible history)
+[S46] Mark all + bookmarks (⌘F2 / F2)
+     -> PASS  ✓ Mark all highlights matches; ✓ bookmark added on a line; ✓ next-bookmark scrolls to it; ✓ bookmarks listed in the results panel; ✓ Clear marks
+[S47] Filter lines (grep the output, invert, context)
+     -> PASS  ✓ results use the full width of the dialog; ✓ Filter lines keeps only matching lines; ✓ invert (grep -v) works; ✓ context lines (±N)
+[S48] Compare two tabs side by side
+     -> PASS  ✓ compare two tabs shows added/removed lines; ✓ side-by-side diff rows coloured; ✓ unified diff available
+[S49] Text workbench (Notepad++ TextFX-style tools)
+     -> PASS  ✓ extract pod names; ✓ extract IPs; ✓ epoch -> date; ✓ error/warning lines; ✓ JSON pretty; ✓ JSON -> YAML; ✓ Base64 round-trip (chained); ✓ regex replace with groups; ✓ SHA-256
+[S50] Regex tester + save / copy output
+     -> PASS  ✓ regex tester highlights matches + groups; ✓ grep command generated; ✓ Save output downloads the tab text; ✓ Copy output to clipboard; ✓ ⋯ menu lists more tools
+[S51] Workspace: resize docks with splitters
+     -> PASS  ✓ left dock resized by dragging the splitter; ✓ dock width applied on screen; ✓ double-click splitter restores default size; ✓ terminal re-fitted after resize
+[S52] Workspace: drag panels to dock bottom / onto another group
+     -> PASS  ✓ drop-zone overlay shows 'Dock bottom'; ✓ Snippets dragged into the bottom dock; ✓ bottom dock visible with Snippets tree; ✓ Tools dropped onto right group as a tab
+[S53] Workspace: split a dock into resizable panes
+     -> PASS  ✓ left dock split into 2 panes; ✓ pane splitter resizes the stacked panes; ✓ panel ⋮ menu offers dock/float/split/close/reset
+[S54] Workspace: float a panel as a movable, resizable window
+     -> PASS  ✓ SFTP floats as its own window; ✓ window moved by dragging its title bar; ✓ window resized from its corner; ✓ floating SFTP still lists remote files
+[S55] Workspace: layout persists across restart + View menu
+     -> PASS  ✓ layout saved to ui_layout.json; ✓ custom layout restored after restart; ✓ floating window restored; ✓ View menu lists panels, docks, focus and Reset view
+[S56] Workspace: focus mode + Reset view (⇧⌘0)
+     -> PASS  ✓ focus mode hides all docks; ✓ ⇧⌘0 resets to the default layout; ✓ saved layout file removed; ✓ default panels usable again
+[S57] Theme gallery: dvsynq
+     -> PASS  ✓ dvsynq applied; ✓ terminal (CLI) really renders the scheme background #07090D; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S58] Theme gallery: windows-light
+     -> PASS  ✓ windows-light applied; ✓ terminal (CLI) really renders the scheme background #ffffff; ✓ white/light CLI background (#ffffff); ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ uses Windows system colours (Canvas, Highlight, CanvasText); ✓ coloured CLI output visible in the terminal
+[S59] Theme gallery: system
+     -> PASS  ✓ system applied; ✓ terminal (CLI) really renders the scheme background #ffffff; ✓ coloured CLI output visible in the terminal
+[S60] Theme gallery: windows-dark
+     -> PASS  ✓ windows-dark applied; ✓ terminal (CLI) really renders the scheme background #0c0c0c; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S61] Theme gallery: light
+     -> PASS  ✓ light applied; ✓ terminal (CLI) really renders the scheme background #fafafa; ✓ white/light CLI background (#fafafa); ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S62] Theme gallery: midnight
+     -> PASS  ✓ midnight applied; ✓ terminal (CLI) really renders the scheme background #0b0e14; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S63] Theme gallery: solarized-light
+     -> PASS  ✓ solarized-light applied; ✓ terminal (CLI) really renders the scheme background #fdf6e3; ✓ white/light CLI background (#fdf6e3); ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S64] Theme gallery: solarized-dark
+     -> PASS  ✓ solarized-dark applied; ✓ terminal (CLI) really renders the scheme background #002b36; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S65] Theme gallery: dracula
+     -> PASS  ✓ dracula applied; ✓ terminal (CLI) really renders the scheme background #282a36; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S66] Theme gallery: nord
+     -> PASS  ✓ nord applied; ✓ terminal (CLI) really renders the scheme background #2e3440; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S67] Theme gallery: high-contrast
+     -> PASS  ✓ high-contrast applied; ✓ terminal (CLI) really renders the scheme background #000000; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S68] Theme gallery: matrix
+     -> PASS  ✓ matrix applied; ✓ terminal (CLI) really renders the scheme background #000800; ✓ distinct look (toolbar colour + accent differ from every other theme); ✓ coloured CLI output visible in the terminal
+[S69] System theme follows Light/dark mode live (white CLI in light mode)
+     -> PASS  ✓ System theme + Dark mode -> Dark (dark CLI); ✓ System theme + Light mode -> Light (white CLI)
+[S70] High Contrast mode: app follows the system colours
+     -> PASS  ✓ High Contrast (forced colours) overrides the app theme with system colours; ✓ the CLI switches to a high-contrast scheme too
+
+UI SWEEP: {'PASS': 70, 'FAIL': 0, 'SKIP': 0}  page errors: 0

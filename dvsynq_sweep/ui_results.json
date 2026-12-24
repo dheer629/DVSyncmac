@@ -1,0 +1,1890 @@
+{
+ "title": "DVSynq AI 1.1.41: brand + product ecosystem + CLI sweep",
+ "steps": [
+  {
+   "id": "S01",
+   "title": "Brand: home screen (logo, tagline, Import / Export / New session)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "window title is 'DVSynq AI'",
+     "ok": true,
+     "evidence": "DVSynq AI"
+    },
+    {
+     "name": "logo shown (toolbar, home, status bar)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "home screen: product name and tagline",
+     "ok": true,
+     "evidence": "DVSynq AI\nTHINK. CONNECT. COMMAND.\n\nDouble-click a session in Connect, use quick connect, or press \u2318 \u21e7 P.\n\nAsk DVSynq Brain anything: \"why are my pods restarting?\", \"my tunnel to 6443 fails - fix it\","
+    },
+    {
+     "name": "home screen is clean: no developer name, LinkedIn or module blurbs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "home screen: Import / Export / New session buttons",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S01_Brand__home_screen__logo__tagline__Import___Expo.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S02",
+   "title": "Brand: subtle toolbar + status bar (name and LinkedIn only in About)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "status bar: just 'DVSynq AI v1.1.41' (opens About)",
+     "ok": true,
+     "evidence": "No tab AI: openrouter/model-vision \u00b7 ask DVSynq AI v1.1.41"
+    },
+    {
+     "name": "toolbar: no name or LinkedIn; Import and Export visible with their words",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "toolbar module buttons: Brain, Transfer, Kube, Pulse, Memory",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "every toolbar control fits and nothing overlaps",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "status bar version opens About",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "only DVSynq's own links can be opened (arbitrary URL refused)",
+     "ok": true,
+     "evidence": "only DVSynq's own links can be opened from here"
+    }
+   ],
+   "shot": "S02_Brand__subtle_toolbar___status_bar__name_and_Lin.png",
+   "seconds": 0.3
+  },
+  {
+   "id": "S03",
+   "title": "Brand: About dialog - product ecosystem table + identity + LinkedIn",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ecosystem table has the 11 modules exactly as specified",
+     "ok": true,
+     "evidence": "[['Main application', 'DVSynq', 'Intelligent terminal'], ['AI assistant', 'DVSynq Brain', 'Natural language to CLI'], ['SSH manager', 'DVSynq Connect', 'Multi-session management'], ['File manager', 'DVSynq Transfer', 'SFTP and SCP'], ['Kubernetes', 'DVSynq Kube', 'Cluster management'], ['Automation', 'DVSynq Flow', 'Workflow automation'], ['Monitoring', 'DVSynq Pulse', 'Infrastructure monitoring']"
+    },
+    {
+     "name": "identity shows DVSynq.app",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows dvsynq.yaml",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows dvsynq.db",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows #07090D",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows #00E5FF",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows #A855F7",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows macOS-native, local-first, AI-enabled",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "identity shows Dheeraj Vishwakarma",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "About -> Connect on LinkedIn opens https://www.linkedin.com/in/dheeraj-vishwakarma-61350918",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S03_Brand__About_dialog___product_ecosystem_table___.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S04",
+   "title": "Brand: ecosystem rows open their module; module names on every panel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "clicking 'DVSynq Kube' opens the Kube panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "clicking 'DVSynq Memory' opens the Memory panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "panel names: Connect, Flow, Brain, Transfer, Kube, Pulse, Memory",
+     "ok": true,
+     "evidence": "{'sessions': 'Connect', 'tunnels': 'Tunnels', 'snippets': 'Flow', 'tools': 'Tools', 'agent': 'Brain', 'sftp': 'Transfer', 'kube': 'Kube', 'pulse': 'Pulse', 'kb': 'Memory', 'docs': 'Documents', 'search': 'Search results', 'multirun': 'Multi-run'}"
+    },
+    {
+     "name": "Brain panel header 'DVSynq Brain', Vault and Insight in Tools",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S04_Brand__ecosystem_rows_open_their_module__module_.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S05",
+   "title": "Brand: theme (Midnight Black, Electric Cyan, Neon Violet)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "DVSynq brand theme is the default",
+     "ok": true,
+     "evidence": "theme-dvsynq"
+    },
+    {
+     "name": "Midnight Black / Electric Cyan / Neon Violet",
+     "ok": true,
+     "evidence": "['#07090D', '#00E5FF', '#A855F7']"
+    },
+    {
+     "name": "terminal colours follow the brand (background #07090D)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "brand theme listed first in Settings",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S05_Brand__theme__Midnight_Black__Electric_Cyan__Neo.png",
+   "seconds": 0.5
+  },
+  {
+   "id": "S06",
+   "title": "Migration: DheerTerm data -> DVSynq (sessions, settings, KB) on first start",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "DheerTerm data folder copied to the DVSynq folder on first start",
+     "ok": true,
+     "evidence": "{'root': '/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_pdddec_p/Library/Application Support/DVSynq', 'theme': 'dvsynq', 'font': 15, 'sessions': ['LONDON-old']}"
+    },
+    {
+     "name": "sessions carried over",
+     "ok": true,
+     "evidence": "['LONDON-old']"
+    },
+    {
+     "name": "settings carried over (font 15) and old default theme -> DVSynq brand theme",
+     "ok": true,
+     "evidence": "{'root': '/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_pdddec_p/Library/Application Support/DVSynq', 'theme': 'dvsynq', 'font': 15, 'sessions': ['LONDON-old']}"
+    },
+    {
+     "name": "KB documents carried over",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "settings now live in dvsynq.yaml",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the DheerTerm folder is left untouched (rollback possible)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S06_evidence.png",
+   "noshot": true,
+   "seconds": 0.1
+  },
+  {
+   "id": "S07",
+   "title": "Configuration dvsynq.yaml + local database dvsynq.db",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dvsynq.yaml written with a header and no secrets",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "hand-edited dvsynq.yaml is applied (theme nord, font 17, readonly) and defaults fill the rest",
+     "ok": true,
+     "evidence": "nord 17 readonly openrouter\n"
+    },
+    {
+     "name": "a broken dvsynq.yaml is set aside and DVSynq still starts with defaults",
+     "ok": true,
+     "evidence": "dvsynq 14 ask openrouter\n"
+    },
+    {
+     "name": "dvsynq.db created (SQLite command history)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S07_evidence.png",
+   "noshot": true,
+   "seconds": 0.3
+  },
+  {
+   "id": "S08",
+   "title": "DVSynq Connect: sessions by folder, open LONDON over SSH",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Connect panel lists the PROD sessions by folder",
+     "ok": true,
+     "evidence": "\u25be \ud83d\udcc1\nPROD\n3\n\u25be \ud83d\udcc1\nALPHA\n1\nSSH\nLONDON\n\u25be \ud83d\udcc1\nBRAVO\n1\nSSH\nOSLO\n\u25be \ud83d\udcc1\nDELTA\n1\nSSH\nDUBLIN-nosftp\n\u25be \ud83d\udcc1\nSITES\n2\n\u25be \ud83d\udcc1\nALPHA\n1\nSSH\nLONDON-site\n\u25be \ud83d\udcc1\nDELTA\n1\nSSH\nDUBLIN-site"
+    },
+    {
+     "name": "LONDON connected to the real SSH host",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S08_DVSynq_Connect__sessions_by_folder__open_LONDON_.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S09",
+   "title": "Terminal typography, page view and local spelling",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Spelling leaves flags intact",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Zoom and emphasis",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Formatting retains earlier output and updates the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Read-only page",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Page typography follows through to live output",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Session font restored",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S09_Terminal_typography__page_view_and_local_spellin.png",
+   "seconds": 2.7
+  },
+  {
+   "id": "S10",
+   "title": "DVSynq Transfer: SFTP upload + download (byte-identical)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "upload over SFTP: byte-identical on the host",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "download over SFTP returns the same size",
+     "ok": true,
+     "evidence": "['sftp', 300000]"
+    }
+   ],
+   "shot": "S10_DVSynq_Transfer__SFTP_upload___download__byte_id.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S11",
+   "title": "DVSynq Transfer: SCP mode - list, upload, download, mkdir, move, edit, delete",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "SCP mode lists the folder (ls, visible in the terminal)",
+     "ok": true,
+     "evidence": "{'path': '/home/opsuser/uploads', 'entries': [{'name': 'transfer_sftp.bin', 'dir': False, 'link': False, 'size': 300000, 'mtime': 1798150041, 'mode': '-rw-r--r--'}], 'via': 'scp'}"
+    },
+    {
+     "name": "upload over SCP: byte-identical on the host",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "download over SCP: same SHA-256",
+     "ok": true,
+     "evidence": "['scp', '73be455baff9f95a152fea6c6d4bbdcc1c3dce5f7e64fd952d6ee21ee0d39cc7']"
+    },
+    {
+     "name": "mkdir in SCP mode",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "rename/move in SCP mode",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "remote editor read/write in SCP mode",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "delete in SCP mode",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S11_DVSynq_Transfer__SCP_mode___list__upload__downlo.png",
+   "seconds": 3.5
+  },
+  {
+   "id": "S12",
+   "title": "DVSynq Transfer: host without SFTP subsystem -> SCP after the user chooses it",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the DELTA host really has no SFTP subsystem (SFTP-only request fails)",
+     "ok": true,
+     "evidence": "[400, '{\"error\": \"ValueError: SFTP subsystem not available: Channel closed.\"}']"
+    },
+    {
+     "name": "the folder command is visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Auto mode uses SCP once the user chose it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "download works on the no-SFTP host (via SCP)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S12_DVSynq_Transfer__host_without_SFTP_subsystem____.png",
+   "seconds": 3.0
+  },
+  {
+   "id": "S13",
+   "title": "DVSynq Kube: health sweep + pods (real kind cluster)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "health sweep summary: nodes Ready, crashy not running",
+     "ok": true,
+     "evidence": "nodes 1\nnot running 1\nrestarts>3 0\nwarning events 1"
+    },
+    {
+     "name": "crashy shown in CrashLoopBackOff / Error",
+     "ok": true,
+     "evidence": "nodes 1\nnot running 1\nrestarts>3 0\nwarning events 1\nnodes\nNAME                   STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION              CONTAINER-RUNTIME\ndvsynq-control-plane   Ready    control-plane   3m16s   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (amd64)   containerd://2.3.4"
+    },
+    {
+     "name": "pods view runs the literal command (no variables)",
+     "ok": true,
+     "evidence": "$ kubectl get pods -n prod-demo -o wide"
+    },
+    {
+     "name": "pods: web Running",
+     "ok": true,
+     "evidence": "exit 0 \u00b7 0.31 s \u00b7 double-click a pod name to select it\nNAME                   READY   STATUS             RESTARTS      AGE   IP           NODE                   NOMINATED NODE   READINESS GATES\ncrashy                 0/1     CrashLoopBackOff   2 (27s ago)   83s   10.244.0.7   dvsynq-control-plane   <none>           <none>\nweb-6bd469df5c-bpc94   1/1     Running            0             84s   10.244"
+    }
+   ],
+   "shot": "S13_DVSynq_Kube__health_sweep___pods.png",
+   "seconds": 4.5
+  },
+  {
+   "id": "S14",
+   "title": "DVSynq Kube: previous logs of the crash-looping pod (root cause)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "previous logs of the crashed container show the root cause",
+     "ok": true,
+     "evidence": "exit 0 \u00b7 0.47 s \u00b7 double-click a pod name to select it\n2026-12-24T22:07:02.953821797Z starting shop-files\n2026-12-24T22:07:04.963895214Z ERROR: cannot connect to postgres-db:5432 (connection refused)"
+    },
+    {
+     "name": "commands are literal (kubectl -n prod-demo logs crashy ...)",
+     "ok": true,
+     "evidence": "kubectl -n prod-demo logs crashy --all-containers --timestamps --previous --tail=300"
+    }
+   ],
+   "shot": "S14_DVSynq_Kube__previous_logs_of_the_crash_looping_.png",
+   "seconds": 1.4
+  },
+  {
+   "id": "S15",
+   "title": "DVSynq Kube: changing actions are typed for review, never run; injection refused",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "rollout restart is typed into the terminal for review",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "... and NOT executed (deployment generation unchanged)",
+     "ok": true,
+     "evidence": "1 -> 1"
+    },
+    {
+     "name": "panel says it was typed, not run",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "shell injection in a namespace is refused",
+     "ok": true,
+     "evidence": "ValueError: invalid namespace: 'x; rm -rf /'"
+    },
+    {
+     "name": "switching hosts clears the Kubernetes target and result",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S15_DVSynq_Kube__changing_actions_are_typed_for_revi.png",
+   "seconds": 4.6
+  },
+  {
+   "id": "S16",
+   "title": "DVSynq Pulse: host health checked against the kernel and df on the host",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "opening Pulse runs nothing",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Probe now shows the hosts and the exact command first",
+     "ok": true,
+     "evidence": "['Pulse runs one read-only command on 3 connected hosts. It is typed into these terminals, where you see it:\\n\\n\u2022 LONDON\\n\u2022 DUBLIN-nosftp\\n\u2022 OSLO\\n\\nCommand:\\nif [ \"$(uname -s)\" = Darwin ]; then export LC_ALL=C; sysctl -n vm.loadavg | tr -d \\'{}\\'; echo @; sysctl -n hw.ncpu; echo @; { sysctl -n hw.memsize; vm_stat; } | awk \\'NR==1{t=$1/1048576} /page size of/{for(i=1;i<=NF;i++)if($i==\"of\")p=$(i+1)"
+    },
+    {
+     "name": "3 open tabs monitored",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "CPU count matches the host",
+     "ok": true,
+     "evidence": "4 vs 4"
+    },
+    {
+     "name": "memory total matches the host",
+     "ok": true,
+     "evidence": "14336 vs 14336"
+    },
+    {
+     "name": "memory used % within 5 points of the host",
+     "ok": true,
+     "evidence": "54.2 vs 54.8"
+    },
+    {
+     "name": "root disk % matches df",
+     "ok": true,
+     "evidence": "{'/': 10, '/System/Volumes/Data': 69} vs 10"
+    },
+    {
+     "name": "hostname and uptime reported",
+     "ok": true,
+     "evidence": "sjc20-cw752-d933183b-ebad-4d06-b267-c5c7033492d3-065E8A1EAC3B.local"
+    },
+    {
+     "name": "the probe is visible in the terminal, not hidden",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "overall state pill shown",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S16_DVSynq_Pulse__host_health_checked_against_the_ke.png",
+   "seconds": 3.9
+  },
+  {
+   "id": "S17",
+   "title": "DVSynq Pulse: thresholds (warn / crit) and failed units",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "load 7.9 on 4 CPU -> warn",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "98% memory and 97% disk -> crit",
+     "ok": true,
+     "evidence": "{'load1': 7.9, 'load5': 6.0, 'load15': 5.0, 'cpus': 4, 'mem_total_mb': 16000, 'mem_used_mb': 15700, 'mem_pct': 98.1, 'disks': {'/': 97, '/var': 40}, 'disk_pct': 97, 'uptime_s': 86400, 'failed_units': ['rke2-agent.service'], 'hostname': 'london-dir-01', 'load_per_cpu': 1.98, 'level': 'crit', 'issues': ['load 7.9 on 4 CPU', 'memory 98.1%', 'disk 97%', '1 failed unit(s): rke2-agent.service']}"
+    },
+    {
+     "name": "failed systemd unit reported",
+     "ok": true,
+     "evidence": "['load 7.9 on 4 CPU', 'memory 98.1%', 'disk 97%', '1 failed unit(s): rke2-agent.service']"
+    }
+   ],
+   "shot": "S17_evidence.png",
+   "noshot": true,
+   "seconds": 0.0
+  },
+  {
+   "id": "S18",
+   "title": "DVSynq Memory: command history in dvsynq.db (command bar, Flow, Kube, Transfer)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "clicking the Flow tab opens Flow (never closes it)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "command bar command recorded (source cmdbar, session LONDON, host)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Flow snippet recorded (source flow)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Kube commands recorded with exit codes (source kube)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Transfer operations recorded (source transfer)",
+     "ok": true,
+     "evidence": "{'flow', 'kube', 'transfer', 'cmdbar'}"
+    },
+    {
+     "name": "search filters the history",
+     "ok": true,
+     "evidence": "['echo MEMORY_CMDBAR_$((2+3))']"
+    },
+    {
+     "name": "click puts the command back in the command bar",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S18_DVSynq_Memory__command_history_in_dvsynq_db__com.png",
+   "seconds": 2.3
+  },
+  {
+   "id": "S19",
+   "title": "DVSynq Flow: snippets, macros, MultiExec and scripts in one panel",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "inactive dock tabs' close buttons can't be hit by a click on the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "switching Flow/Tools tabs repeatedly never closes a panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Flow panel: snippets, macros, scripts & automation",
+     "ok": true,
+     "evidence": " NOT RUNNING (BUILDER)\n\u2606\nTOP PODS (BUILDER)\n\u2606\nWARNING EVENTS (BUILDER)\n\u2606\nRESTARTS > 3 (BUILDER)\n\ud83d\udcc1\nLINUX\n6\n\u2605\nDISK USAGE\n\u2606\nTOP CPU PROCS\n\u2606\nMEMORY\n\u2606\nLISTENING PORTS\n\u2606\nLAST ERRORS IN MESSAGES\n\u2606\nJOURNAL FOR UNIT\nMACROS\n\nTAB MENU \u2192 RECORD MACRO\n\nSCRIPTS & AUTOMATION\n\ud83d\udcdc PYTHON SCRIPTSMULTIEXEC\u23fa RECORD MACRO"
+    },
+    {
+     "name": "empty selection cannot broadcast",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "MultiExec toggled from Flow",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Python scripts opened from Flow",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S19_DVSynq_Flow__snippets__macros__MultiExec_and_scr.png",
+   "seconds": 3.3
+  },
+  {
+   "id": "S20",
+   "title": "DVSynq Insight: root-cause workflows -> Brain",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Insight offers 6 root-cause workflows",
+     "ok": true,
+     "evidence": "['screen', 'pods', 'pulse', 'tunnel', 'certs', 'trace']"
+    },
+    {
+     "name": "Safe diagnosis masks evidence before approval",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Local review detects memory and restart signals without a model request",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Insight hands the question to DVSynq Brain",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S20_DVSynq_Insight__root_cause_workflows____Brain.png",
+   "seconds": 0.9
+  },
+  {
+   "id": "S21",
+   "title": "DVSynq Vault + DVSynq Brain / Agents identity",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Vault dialog opens from 'DVSynq Vault'",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain greets as DVSynq Brain with the tagline and Agents",
+     "ok": true,
+     "evidence": "Hi! I'm DVSynq Brain. Think. Connect. Command. I turn plain English into literal CLI, and my DVSynq Agents run commands, trace logs, fix tunnels, manage sessions, SFTP, scripts and write MOPs - and re"
+    },
+    {
+     "name": "approval selector is labelled for DVSynq Agents",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "agent system prompt carries the brand and every module",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S21_DVSynq_Vault___DVSynq_Brain___Agents_identity.png",
+   "seconds": 0.8
+  },
+  {
+   "id": "S22",
+   "title": "Brand on MOP exports (txt / html / sh)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "MOP .txt footer: Generated by DVSynq AI (no personal name in documents)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "MOP .html and .sh carry the product brand only",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "MOP author defaults to DVSynq Agents",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S22_evidence.png",
+   "noshot": true,
+   "seconds": 0.0
+  },
+  {
+   "id": "S23",
+   "title": "Tab colours: every tab its own colour (tab, terminal frame, status bar) + Alt+number",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "5 open tabs, every one with its own colour",
+     "ok": true,
+     "evidence": "['#00E5FF', '#A855F7', '#2EE59D', '#FFB020', '#FF5D7A']"
+    },
+    {
+     "name": "the tab bar shows each tab's colour",
+     "ok": true,
+     "evidence": "['#00E5FF', '#A855F7', '#2EE59D', '#FFB020', '#FF5D7A']"
+    },
+    {
+     "name": "the active terminal is framed in its tab colour",
+     "ok": true,
+     "evidence": "rgb(255, 93, 122) 0px 1px 0px 0px inset"
+    },
+    {
+     "name": "status bar shows the active tab's colour chip",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u23182 switches to the second tab",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S23_Tab_colours__every_tab_its_own_colour__tab__term.png",
+   "seconds": 2.4
+  },
+  {
+   "id": "S24",
+   "title": "Tab colours: colour picker, Auto, and 'one colour per site folder' mode",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "picked colour applied to the tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'Auto' picks a colour no other open tab uses",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'one colour per site folder' mode: same folder -> same colour",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S24_Tab_colours__colour_picker__Auto__and__one_colou.png",
+   "seconds": 1.6
+  },
+  {
+   "id": "S25",
+   "title": "Multi-tab mode - Type: one command typed into 3 selected terminals (grid view, colour-framed)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Multi-tab bar opens with a chip per tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "3 tabs selected via chips",
+     "ok": true,
+     "evidence": "3 of 5 selected"
+    },
+    {
+     "name": "typed into all 3 selected terminals",
+     "ok": true,
+     "evidence": "[True, True, True]"
+    },
+    {
+     "name": "... and not into the unselected DUBLIN-site tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the alpha site tab ran it as its own user",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "recorded in the command history (source multitab)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S25_Multi_tab_mode___Type__one_command_typed_into_3_.png",
+   "seconds": 1.7
+  },
+  {
+   "id": "S26",
+   "title": "Multi-tab mode - Collect: one command on 3 site tabs, results side by side, differences highlighted",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "3 result cards, one per selected tab",
+     "ok": true,
+     "evidence": "['LONDON', 'LONDON-site', 'DUBLIN-site']"
+    },
+    {
+     "name": "each card shows that host's real file (DELTA: standby, order_sync=stopped)",
+     "ok": true,
+     "evidence": "site=DELTA\nrole=standby\ndb_host=dublin-pg-01.prod.local\ntls_min_version=1.3\nmax_sessions=50\norder_sync=stopped\nretention_days=30"
+    },
+    {
+     "name": "differences against the first tab are highlighted",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'outputs differ' summary",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the command is visible in each terminal, not hidden",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "'differences only' hides identical lines",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S26_Multi_tab_mode___Collect__one_command_on_3_site_.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S27",
+   "title": "Multi-tab mode: dangerous commands ask first; select by site folder, All, Invert",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dangerous multi-tab command needs confirmation, with impact",
+     "ok": true,
+     "evidence": "\u26a0 Dangerous command on several tabs\n\u2715\n\nYou are about to run on 3 tab(s):\n\nsudo systemctl restart sshd\nRestarts SSH daemon: may drop the current SSH connection and lock out new logins if the config is broken.\nStops/restarts a system service: dependent traffic will be interrupted.\nRuns with elevated p"
+    },
+    {
+     "name": "Cancel: nothing ran on any tab",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "site folder 'SITES' selects every open tab of that folder",
+     "ok": true,
+     "evidence": "['DUBLIN-site', 'LONDON-site']"
+    },
+    {
+     "name": "Invert selects the other connected tabs",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S27_Multi_tab_mode__dangerous_commands_ask_first__se.png",
+   "seconds": 1.5
+  },
+  {
+   "id": "S28",
+   "title": "Multi-tab with DVSynq Brain: '#' on selected tabs, Brain selects tabs and runs side by side",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "'#' in multi-tab mode: Brain ran on exactly the selected tabs and compared them",
+     "ok": true,
+     "evidence": "Compared 2 tabs (MULTI-AI-OK): max_sessions=200, max_sessions=50, order_sync=running, order_sync=stopped, tls_min_version=1.3\ntest/model-vision \u00b7 0.03s\n\u29c9\n\u21bb"
+    },
+    {
+     "name": "Brain's run appears in the Multi-run panel",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "ticking tabs other than the current one is asked first",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain ticked the site tabs and switched the bar to Collect (select_tabs)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain's comparison shows both roles",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S28_Multi_tab_with_DVSynq_Brain______on_selected_tab.png",
+   "seconds": 1.3
+  },
+  {
+   "id": "S29",
+   "title": "Multi-tab mode keyboard toggle (\u21e7\u2318B)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u21e7\u2318B toggles Multi-tab mode off",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "... and on again",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S29_Multi_tab_mode_keyboard_toggle____B_.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S30",
+   "title": "CLI: dvsynq sessions / version / help",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dvsynq sessions lists all three PROD sessions by folder",
+     "ok": true,
+     "evidence": "            ssh    opsuser@127.0.0.1:2222\n\n  PROD/BRAVO/\n    OSLO                                     ssh    opsuser@127.0.0.1:2222\n\n  PROD/DELTA/\n    DUBLIN-nosftp                            ssh    opsuser@127.0.0.1:2224\n\n  SITES/ALPHA/\n    LONDON-site                              ssh    alpha@127.0.0.1:2222\n\n  SITES/DELTA/\n    DUBLIN-site                              ssh    delta@127.0.0.1:2222\n"
+    },
+    {
+     "name": "--json is machine-readable",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dvsynq version -> DVSynq AI 1.1.41",
+     "ok": true,
+     "evidence": "DVSynq AI 1.1.41\n"
+    },
+    {
+     "name": "help lists connect, sessions, kube, monitor, sftp, ai, ask",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S30_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq sessions",
+     "rc": 0,
+     "out": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Connect \u00b7 5 session(s)\n\n  PROD/ALPHA/\n    LONDON                                   ssh    opsuser@127.0.0.1:2222\n\n  PROD/BRAVO/\n    OSLO                                     ssh    opsuser@127.0.0.1:2222\n\n  PROD/DELTA/\n    DUBLIN-nosftp                            ssh    opsuser@127.0.0.1:2224\n\n  SITES/ALPHA/\n    LONDON-site                              ssh    alpha@127.0.0.1:2222\n\n  SITES/DELTA/\n    DUBLIN-site                              ssh    delta@127.0.0.1:2222\n"
+    },
+    {
+     "cmd": "dvsynq version",
+     "rc": 0,
+     "out": "DVSynq AI 1.1.41\n"
+    },
+    {
+     "cmd": "dvsynq help",
+     "rc": 0,
+     "out": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nusage: dvsynq [-h]\n              {connect,sessions,kube,monitor,sftp,scp,ai,ask,login,history,config,version,help}\n              ...\n\nDVSynq AI 1.1.41 - Think. Connect. Command.\n\npositional arguments:\n  {connect,sessions,kube,monitor,sftp,scp,ai,ask,login,history,config,version,help}\n    connect             open a session tab in DVSynq\n    sessions            list saved sessions\n    kube                Kubernetes health sweep / kubectl view over SSH\n    monitor             DVSynq Pulse: host health\n    sftp                DVSynq Transfer: ls | get | put\n    scp                 DVSynq Transfer: ls | get | put (SCP)\n    ai                  DVSynq Brain chat\n    ask                 DVSynq Brain one question\n    login               browser sign-in (SSO) for a custom AI API, e.g. dvsynq\n                        login \"Company AI\"\n    history             DVSynq Memory command history\n    config              show dvsynq.yaml, or export / import the whole\n                        configuration\n\noptions:\n  -h, --help            show this help message and exit\n\nby Dheeraj Vishwakarma \u00b7 https://www.linkedin.com/in/dheeraj-\nvishwakarma-61350918\n"
+    }
+   ],
+   "seconds": 0.7
+  },
+  {
+   "id": "S31",
+   "title": "CLI: dvsynq connect LONDON-style -> tab opens in the running window",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dvsynq connect hands the session to the running window",
+     "ok": true,
+     "evidence": "opened OSLO in the running DVSynq window\n"
+    },
+    {
+     "name": "a new OSLO tab opened in the window",
+     "ok": true,
+     "evidence": "['LONDON', 'DUBLIN-nosftp', 'OSLO', 'LONDON-site', 'DUBLIN-site', 'OSLO']"
+    },
+    {
+     "name": "unknown session -> clear error, exit 2",
+     "ok": true,
+     "evidence": "dvsynq: no saved session named 'NOPE' (see: dvsynq sessions)\n"
+    }
+   ],
+   "shot": "S31_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq connect OSLO",
+     "rc": 0,
+     "out": "opened OSLO in the running DVSynq window\n"
+    }
+   ],
+   "seconds": 2.5
+  },
+  {
+   "id": "S32",
+   "title": "CLI: dvsynq monitor (DVSynq Pulse in the console)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Pulse table for both hosts",
+     "ok": true,
+     "evidence": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Pulse \u00b7 22:08:06 \u00b7 overall WARN\n  host                     state   lat ms  load/cpu   mem%  disk%    uptime  issues\n  LONDON                   warn       0.6    6.98/4   54.5     69       24m  load 6.98 on 4 CPU\n  DUBLIN-nosftp            warn       0.5    6.98/4   54.5     69       24m  load 6.98 on 4 CPU\n"
+    },
+    {
+     "name": "memory % / disk % columns match the host (~54.8% / 69%)",
+     "ok": true,
+     "evidence": "  LONDON                   warn       0.6    6.98/4   54.5     69       24m  load 6.98 on 4 CPU"
+    }
+   ],
+   "shot": "S32_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq monitor LONDON DUBLIN-nosftp",
+     "rc": 1,
+     "out": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Pulse \u00b7 22:08:06 \u00b7 overall WARN\n  host                     state   lat ms  load/cpu   mem%  disk%    uptime  issues\n  LONDON                   warn       0.6    6.98/4   54.5     69       24m  load 6.98 on 4 CPU\n  DUBLIN-nosftp            warn       0.5    6.98/4   54.5     69       24m  load 6.98 on 4 CPU\n"
+    }
+   ],
+   "seconds": 2.4
+  },
+  {
+   "id": "S33",
+   "title": "CLI: dvsynq sftp / scp put + get (SHA-256) and SCP fallback",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "sftp: put is byte-identical",
+     "ok": true,
+     "evidence": "uploaded /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_sftp.bin (200000 bytes, sftp, 0.0s)\n"
+    },
+    {
+     "name": "sftp: get is byte-identical (via sftp)",
+     "ok": true,
+     "evidence": "downloaded /home/opsuser/uploads/cli_sftp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_sftp.bin (200000 bytes, sftp, 0.0s)\n"
+    },
+    {
+     "name": "scp: put is byte-identical",
+     "ok": true,
+     "evidence": "  File transfer: scp -t -- /home/opsuser/uploads\nuploaded /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_scp.bin (200000 bytes, scp, 0.0s)\n"
+    },
+    {
+     "name": "scp: get is byte-identical (via scp)",
+     "ok": true,
+     "evidence": "  File transfer: scp -f -- /home/opsuser/uploads/cli_scp.bin\ndownloaded /home/opsuser/uploads/cli_scp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_scp.bin (200000 bytes, scp, 0.0s)\n"
+    },
+    {
+     "name": "no-SFTP host: dvsynq sftp falls back to SCP and lists files",
+     "ok": true,
+     "evidence": "logs  (scp)\n  -rw-r--r--        582623  2026-12-24 21:46  install.log\n  -rw-r--r--            54  2026-12-24 21:56  old.log.gz\n  -rw-r--r--           421  2026-12-24 22:07  shop-files.log\n  -rw-r--r--           128  2026-12-24 22:07  svc-a.log\n  -rw-r--r--           136  2026-12-24 22:07  svc-b.log\n"
+    }
+   ],
+   "shot": "S33_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq sftp LONDON put cli_up.bin /home/opsuser/uploads/cli_sftp.bin",
+     "rc": 0,
+     "out": "uploaded /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_sftp.bin (200000 bytes, sftp, 0.0s)\n"
+    },
+    {
+     "cmd": "dvsynq sftp LONDON get ...",
+     "rc": 0,
+     "out": "downloaded /home/opsuser/uploads/cli_sftp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_sftp.bin (200000 bytes, sftp, 0.0s)\n"
+    },
+    {
+     "cmd": "dvsynq scp LONDON put cli_up.bin /home/opsuser/uploads/cli_scp.bin",
+     "rc": 0,
+     "out": "  File transfer: scp -t -- /home/opsuser/uploads\nuploaded /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_scp.bin (200000 bytes, scp, 0.0s)\n"
+    },
+    {
+     "cmd": "dvsynq scp LONDON get ...",
+     "rc": 0,
+     "out": "  File transfer: scp -f -- /home/opsuser/uploads/cli_scp.bin\ndownloaded /home/opsuser/uploads/cli_scp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_scp.bin (200000 bytes, scp, 0.0s)\n"
+    },
+    {
+     "cmd": "dvsynq sftp DUBLIN-nosftp ls /home/opsuser/logs",
+     "rc": 0,
+     "out": "SFTP subsystem unavailable (Channel closed.) - using SCP\n  $ (cd -- /home/opsuser/logs && pwd && { export LC_ALL=C TZ=UTC; if ls -d --time-style=+%s . >/dev/null 2>&1; then ls -la --time-style=+%s; elif ls -dT . >/dev/null 2>&1; then echo @bsd; ls -lanT; else echo @plain; ls -la; fi; })\nDVSynq Transfer \u00b7 DUBLIN-nosftp:/home/opsuser/logs  (scp)\n  -rw-r--r--        582623  2026-12-24 21:46  install.log\n  -rw-r--r--            54  2026-12-24 21:56  old.log.gz\n  -rw-r--r--           421  2026-12-24 22:07  shop-files.log\n  -rw-r--r--           128  2026-12-24 22:07  svc-a.log\n  -rw-r--r--           136  2026-12-24 22:07  svc-b.log\n"
+    }
+   ],
+   "seconds": 6.9
+  },
+  {
+   "id": "S34",
+   "title": "CLI: dvsynq kube (health sweep + previous logs) - real kind cluster",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "health sweep in the console: crashy found, exit 1 (problem)",
+     "ok": true,
+     "evidence": "Back-off restarting failed container app in pod crashy_prod-demo(348c4591-3844-4c2e-9a8f-140d0111a975)\n\n## top pods   $ kubectl top pods -n prod-demo --no-headers 2>/dev/null | sort -k3 -h -r | head -20\n(none)\n\n## pvc not bound   $ kubectl get pvc -n prod-demo --no-headers 2>/dev/null | grep -v Bound | head -20\n(none)\n\n## helm failed   $ helm list -n prod-demo --failed --pending 2>/dev/null\n(none)"
+    },
+    {
+     "name": "previous logs show the root cause",
+     "ok": true,
+     "evidence": " -n prod-demo logs crashy --all-containers --timestamps --previous --tail=300)\n$ kubectl -n prod-demo logs crashy --all-containers --timestamps --tail=300\n2026-12-24T22:07:32.420225345Z starting shop-files\n2026-12-24T22:07:34.424890673Z ERROR: cannot connect to postgres-db:5432 (connection refused)\n"
+    }
+   ],
+   "shot": "S34_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq kube LONDON -n prod-demo",
+     "rc": 1,
+     "out": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Kube \u00b7 LONDON  nodes 1 (NotReady 0) \u00b7 not running 1 \u00b7 restarts>3 0 \u00b7 warnings 1\n\n## nodes   $ kubectl get nodes -o wide\nNAME                   STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION              CONTAINER-RUNTIME\ndvsynq-control-plane   Ready    control-plane   4m1s   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (amd64)   containerd://2.3.4\n\n## not running pods   $ kubectl get pods -n prod-demo -o wide --no-headers | grep -vE 'Running|Completed' | head -60\ncrashy                 0/1   Error     3 (71s ago)   2m7s   10.244.0.7   dvsynq-control-plane   <none>   <none>\n\n## high restarts   $ kubectl get pods -n prod-demo --no-headers | awk '$(NF-1)+0>3 || $4+0>3' | head -40\n(none)\n\n## warning events   $ kubectl get events -n prod-demo --field-selector type=Warning --sort-by=.lastTimestamp | tail -40\nLAST SEEN   TYPE      REASON    OBJECT       MESSAGE\n42s         Warning   BackOff   pod/crashy   Back-off restarting failed container app in pod crashy_prod-demo(348c4591-3844-4c2e-9a8f-140d0111a975)\n\n## top pods   $ kubectl top pods -n prod-demo --no-headers 2>/dev/null | sort -k3 -h -r | head -20\n(none)\n\n## pvc not bound   $ kubectl get pvc -n prod-demo --no-headers 2>/dev/null | grep -v Bound | head -20\n(none)\n\n## helm failed   $ helm list -n prod-demo --failed --pending 2>/dev/null\n(none)\n\n## flux not ready   $ flux get all -A --status-selector ready=false 2>/dev/null | head -40\n(none)\n"
+    },
+    {
+     "cmd": "dvsynq kube LONDON previous -n prod-demo --pod crashy",
+     "rc": 0,
+     "out": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nnote: previous container log not available from the runtime (already rotated/garbage-collected); showing the current container, which holds the last crash (tried: kubectl -n prod-demo logs crashy --all-containers --timestamps --previous --tail=300)\n$ kubectl -n prod-demo logs crashy --all-containers --timestamps --tail=300\n2026-12-24T22:07:32.420225345Z starting shop-files\n2026-12-24T22:07:34.424890673Z ERROR: cannot connect to postgres-db:5432 (connection refused)\n"
+    }
+   ],
+   "seconds": 8.5
+  },
+  {
+   "id": "S35",
+   "title": "CLI: dvsynq ask / ai (DVSynq Brain in the console, tools on the real host)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Noninteractive --yes cannot authorize a terminal command",
+     "ok": true,
+     "evidence": "e56]  [CURRENT TAB]  [PRODUCTION]\n    $ flux get all -A --status-selector ready=false 2>/dev/null | head -40\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Lists Flux objects: all ready=false (in all namespaces)\n    step 2: Keeps only the first 40 lines\n    rejected (no interactive console to ask - use the window)\n    \u2717 rej"
+    },
+    {
+     "name": "the tool step is shown in the console",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Certificate command requires interactive approval",
+     "ok": true,
+     "evidence": " program or script 'for'. DVSynq does not know it: check it before you approve\n    step 2: Runs the program or script 'do'. DVSynq does not know it: check it before you approve (first runs the commands inside $( ) and uses their output)\n    step 3: Runs the program or script 'done'. DVSynq does not know it: check it before you approve\n    rejected (no interactive console to ask - use the window)\n "
+    },
+    {
+     "name": "model received real tool output from the host",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dvsynq ai: interactive chat answers and exits cleanly",
+     "ok": true,
+     "evidence": "nq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Brain \u00b7 type a question; /reset new conversation, /exit to quit\n\nyou \u203a brain \u203a   \u203a Reading the screen of the active tab  [safe]\n| Check | Result |\n|---|---|\n| Pods not Running | 0 |\n\n(K8S-CHIP-OK)\n  (0.0 s \u00b7 1 action(s))\n\nyou \u203a "
+    }
+   ],
+   "shot": "S35_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq ask \"Why are my Kubernetes pods restarting?\" --session LONDON",
+     "rc": 0,
+     "out": "pe=Warning --sort-by=.lastTimestamp | t` on LONDON\n    Runs in: LONDON 127.0.0.1 [taa5b2e56]  [CURRENT TAB]  [PRODUCTION]\n    $ kubectl get events -n prod-demo --field-selector type=Warning --sort-by=.lastTimestamp | tail -40\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Lists events (in namespace prod-demo; on the cluster currently selected in this shell)\n    step 2: Keeps only the last 40 lines\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\n  \u203a Running `kubectl top pods -n prod-demo --no-headers 2>/dev/null | sort -k3 -h -r | head -20` on LONDON  [safe]\n\n  APPROVAL NEEDED [SAFE, only reads]: Running `kubectl top pods -n prod-demo --no-headers 2>/dev/null | sort -k3 -h -r | head -20` on LONDON\n    Runs in: LONDON 127.0.0.1 [taa5b2e56]  [CURRENT TAB]  [PRODUCTION]\n    $ kubectl top pods -n prod-demo --no-headers 2>/dev/null | sort -k3 -h -r | head -20\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Shows CPU and memory use of pods (in namespace prod-demo; on the cluster currently selected in this shell)\n    step 2: Sorts the lines\n    step 3: Keeps only the first 20 lines\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\n  \u203a Running `kubectl get pvc -n prod-demo --no-headers 2>/dev/null | grep -v Bound | head -20` on LONDON  [safe]\n\n  APPROVAL NEEDED [SAFE, only reads]: Running `kubectl get pvc -n prod-demo --no-headers 2>/dev/null | grep -v Bound | head -20` on LONDON\n    Runs in: LONDON 127.0.0.1 [taa5b2e56]  [CURRENT TAB]  [PRODUCTION]\n    $ kubectl get pvc -n prod-demo --no-headers 2>/dev/null | grep -v Bound | head -20\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Lists pvc (in namespace prod-demo; on the cluster currently selected in this shell)\n    step 2: Leaves out lines containing Bound\n    step 3: Keeps only the first 20 lines\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\n  \u203a Running `helm list -n prod-demo --failed --pending 2>/dev/null` on LONDON  [safe]\n\n  APPROVAL NEEDED [SAFE, only reads]: Running `helm list -n prod-demo --failed --pending 2>/dev/null` on LONDON\n    Runs in: LONDON 127.0.0.1 [taa5b2e56]  [CURRENT TAB]  [PRODUCTION]\n    $ helm list -n prod-demo --failed --pending 2>/dev/null\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Lists Helm releases (in namespace prod-demo)\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\n  \u203a Running `flux get all -A --status-selector ready=false 2>/dev/null | head -40` on LONDON  [safe]\n\n  APPROVAL NEEDED [SAFE, only reads]: Running `flux get all -A --status-selector ready=false 2>/dev/null | head -40` on LONDON\n    Runs in: LONDON 127.0.0.1 [taa5b2e56]  [CURRENT TAB]  [PRODUCTION]\n    $ flux get all -A --status-selector ready=false 2>/dev/null | head -40\n    what: Part of: Kubernetes health sweep prod-demo.\n    why: Needed for: Kubernetes health sweep prod-demo.\n    step 1: Lists Flux objects: all ready=false (in all namespaces)\n    step 2: Keeps only the first 40 lines\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\nRestarting pods (CLI-ASK-OK): none found in k8s_health output\n  (0.0 s \u00b7 1 action(s))\n"
+    },
+    {
+     "cmd": "dvsynq ask \"Find certificates expiring in 30 days\" --session LONDON --yes",
+     "rc": 0,
+     "out": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\n  \u203a Running `for f in /home/opsuser/certs/*.crt; do echo \"$f $(openssl x509 -enddate -noout -in $f | cu` on LONDON  [normal]\n\n  APPROVAL NEEDED [CHECK FIRST]: Running `for f in /home/opsuser/certs/*.crt; do echo \"$f $(openssl x509 -enddate -noout -in $f | cu` on LONDON\n    Runs in: LONDON 127.0.0.1 [tfdc90cb1]  [CURRENT TAB]  [PRODUCTION]\n    $ for f in /home/opsuser/certs/*.crt; do echo \"$f $(openssl x509 -enddate -noout -in $f | cut -d= -f2) $(openssl x509 -checkend 2592000 -noout -in $f >/dev/null && echo OK || echo EXPIRING)\"; done\n    ! PRODUCTION system: this changes something, or may.\n    why: read-only certificate check\n    step 1: Runs the program or script 'for'. DVSynq does not know it: check it before you approve\n    step 2: Runs the program or script 'do'. DVSynq does not know it: check it before you approve (first runs the commands inside $( ) and uses their output)\n    step 3: Runs the program or script 'done'. DVSynq does not know it: check it before you approve\n    rejected (no interactive console to ask - use the window)\n    \u2717 rejected by user\nCertificates expiring within 30 days (CERTS-OK): none\n  (0.0 s \u00b7 1 action(s))\n"
+    },
+    {
+     "cmd": "dvsynq ai --session LONDON   (typed: 'Kubernetes health sweep please', then /exit)",
+     "rc": 0,
+     "out": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Brain \u00b7 type a question; /reset new conversation, /exit to quit\n\nyou \u203a brain \u203a   \u203a Reading the screen of the active tab  [safe]\n| Check | Result |\n|---|---|\n| Pods not Running | 0 |\n\n(K8S-CHIP-OK)\n  (0.0 s \u00b7 1 action(s))\n\nyou \u203a "
+    }
+   ],
+   "seconds": 3.6
+  },
+  {
+   "id": "S36",
+   "title": "CLI: dvsynq history + dvsynq config",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "CLI runs are in the shared history (dvsynq.db)",
+     "ok": true,
+     "evidence": "/uploads/cli_scp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_scp.bin\n2026-12-24 22:08 cli        -                  dvsynq ask \"Why are my Kubernetes pods restarting?\"\n2026-12-24 22:08 cli        -                  dvsynq ask \"Find certificates expiring in 30 days\"\n6 shown \u00b7 31 in /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.db\n"
+    },
+    {
+     "name": "history search finds the Kube panel's kubectl commands",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dvsynq config --path -> dvsynq.yaml",
+     "ok": true,
+     "evidence": "/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.yaml\n"
+    },
+    {
+     "name": "dvsynq config shows the YAML without secrets",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S36_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq history --source cli",
+     "rc": 0,
+     "out": "2026-12-24 22:08 cli        LONDON             sftp put /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_sftp.bin\n2026-12-24 22:08 cli        LONDON             sftp get /home/opsuser/uploads/cli_sftp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_sftp.bin\n2026-12-24 22:08 cli        LONDON             scp put /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_up.bin -> /home/opsuser/uploads/cli_scp.bin\n2026-12-24 22:08 cli        LONDON             scp get /home/opsuser/uploads/cli_scp.bin -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/cli_dl_scp.bin\n2026-12-24 22:08 cli        -                  dvsynq ask \"Why are my Kubernetes pods restarting?\"\n2026-12-24 22:08 cli        -                  dvsynq ask \"Find certificates expiring in 30 days\"\n6 shown \u00b7 31 in /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.db\n"
+    },
+    {
+     "cmd": "dvsynq history kubectl --unique",
+     "rc": 0,
+     "out": "2026-12-24 22:07 kube       LONDON             kubectl get pods -n prod-demo -o wide\n2026-12-24 22:07 kube       LONDON             kubectl --context kind-dvsynq -n prod-demo rollout restart deployment web\n2026-12-24 22:08 kube       LONDON             kubectl get pods -n prod-demo -o wide --no-headers | grep -vE 'Running|Completed' | head -60\n2026-12-24 22:08 kube       LONDON             kubectl -n prod-demo logs crashy --all-containers --timestamps --previous --tail=300\n2026-12-24 22:08 kube       LONDON             kubectl -n prod-demo logs crashy --all-containers --timestamps --tail=300\n5 shown \u00b7 31 in /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.db\n"
+    },
+    {
+     "cmd": "dvsynq config",
+     "rc": 0,
+     "out": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n# /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.yaml\n# DVSynq AI configuration - edit while DVSynq is closed, or use Settings in the app.\n# API keys and passwords are NOT stored here (they live encrypted in secrets.json).\ntheme: dvsynq\nterm_theme: auto\nfont_family: Menlo, 'SF Mono', Monaco, monospace\nfont_size: 14\nscrollback: 100000\ncursor_blink: true\ncopy_on_select: true\nright_click_paste: true\ndefault_protocol: ssh\ndefault_username: ''\nlog_all_sessions: false\nkeepalive_seconds: 30\nrestore_last_layout: true\nconfirm_close_tab: true\nputty_path: ''\nwinscp_path: ''\nsftp_auto_open: false\nshow_latency: false\nstart_minimal: true\nsettings_rev: 3\ntree_hosts: false\nshow_cmdbar: true\nhighlight_enabled: true\nlog_timestamps: true\nmop_to_memory: true\ncheatsheet_to_memory: true\nmultiexec: false\ntab_colors: distinct\nhighlight_rules:\n- pattern: \\b(error|errors|fail(ed|ure)?|fatal|exception|panic|denied|refused|crashloopbackoff|oomkilled|evicted|imagepullbackoff|errimagepull|unhealthy|traceback)\\b\n  color: 1;31\n  ignore_case: true\n  enabled: true\n- pattern: \\b(warn(ing)?|deprecated|timeout|timed out|retry(ing)?|backoff|pending|terminating|notready)\\b\n  color: 1;33\n  ignore_case: true\n  enabled: true\n- pattern: \\b(success(ful)?|succeeded|ok|running|ready|completed|healthy|active)\\b\n  color: '32'\n  ignore_case: true\n  enabled: true\n- pattern: \\b(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d+)?\\b\n  color: '36'\n  ignore_case: false\n  enabled: true\nai:\n  provider: openrouter\n  base_url: http://127.0.0.1:49919/v1\n  model: test/model-vision\n  temperature: 0.2\n  max_steps: 25\n  mode: ask\n  max_output_chars: 16000\n  extra_dangerous_patterns: []\n  extra_safe_prefixes: []\n  custom_apis: []\n  stream: true\n  profiles:\n    openrouter:\n      model: test/model-vision\n      base_url: http://127.0.0.1:49919/v1\nbrand: dvsynq\n\n# data folder: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb\n# database:    /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvsynq_e2e_a1n_7ypb/dvsynq.db\n"
+    }
+   ],
+   "seconds": 0.8
+  },
+  {
+   "id": "S37",
+   "title": "CLI: every other option of every command",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "ask --attach sends the file",
+     "ok": true,
+     "evidence": "attached attached.log (text)\nOK: What is in the attached file?\n\n[attachment a2cadcea5] attached.log (text, 45 byt\n  (0.1 s \u00b7 0 action(s))\n"
+    },
+    {
+     "name": "ask --provider with an unknown name is explained",
+     "ok": true,
+     "evidence": "dvsynq: unknown AI provider 'no-such-ai' (custom APIs: none saved)\n"
+    },
+    {
+     "name": "sessions --json with a filter",
+     "ok": true,
+     "evidence": "[\n  {\n    \"id\": \"e46d6c6ab57f\",\n    \"name\": \"LONDON\",\n    \"folder\": \"PROD/ALPHA\",\n    \"protocol\": \"ssh\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 2222,\n    \"username\": \"opsuser\"\n  },\n  {\n    \"id\": \"e418ae1f5aa2\",\n    \"name\": \"LONDON-site\",\n    \"folder\": \"SITES/ALPHA\",\n    \"protocol\": \"ssh\",\n    \"host\": "
+    },
+    {
+     "name": "history --json --limit",
+     "ok": true,
+     "evidence": "[\n  {\n    \"id\": 32,\n    \"ts\": 1798150107.293288,\n    \"source\": \"cli\",\n    \"session\": \"\",\n    \"host\": \"\",\n    \"command\": \"dvsynq ask \\\"What is in the attached file?\\\"\",\n    \"exit_code\": null,\n    \"seconds\": null\n  },\n  {\n    \"id\": 31,\n    \"ts\": 1798150104.607969,\n    \"source\": \"cli\",\n    \"session\": \""
+    },
+    {
+     "name": "sftp --scp uses SCP",
+     "ok": true,
+     "evidence": "logs  (scp)\n  -rw-r--r--        582623  2026-12-24 21:46  install.log\n  -rw-r--r--            54  2026-12-24 21:56  old.log.gz\n  -rw-r--r--           421  2026-12-24 22:07  shop-files.log\n  -rw-r--r--           128  2026-12-24 22:07  svc-a.log\n  -rw-r--r--           136  2026-12-24 22:07  svc-b.log\n"
+    },
+    {
+     "name": "kube nodes",
+     "ok": true,
+     "evidence": "     AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION              CONTAINER-RUNTIME\ndvsynq-control-plane   Ready    control-plane   4m18s   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (amd64)   containerd://2.3.4\n"
+    },
+    {
+     "name": "kube pods",
+     "ok": true,
+     "evidence": ".0.7   dvsynq-control-plane   <none>           <none>\nweb-6bd469df5c-bpc94   1/1     Running   0             2m26s   10.244.0.5   dvsynq-control-plane   <none>           <none>\nweb-6bd469df5c-thbbc   1/1     Running   0             2m26s   10.244.0.6   dvsynq-control-plane   <none>           <none>\n"
+    },
+    {
+     "name": "kube notrunning",
+     "ok": true,
+     "evidence": "NDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl get pods -n prod-demo -o wide --no-headers | grep -vE 'Running|Completed'\ncrashy                 0/1   Error     4 (62s ago)   2m27s   10.244.0.7   dvsynq-control-plane   <none>   <none>\n"
+    },
+    {
+     "name": "kube restarts",
+     "ok": true,
+     "evidence": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl get pods -n prod-demo --no-headers | awk '$4+0>0' | sort -k4 -n -r | head -40\ncrashy                 0/1   Error     4 (64s ago)   2m29s\n"
+    },
+    {
+     "name": "kube events",
+     "ok": true,
+     "evidence": " kubectl get events -n prod-demo --field-selector type=Warning --sort-by=.lastTimestamp | tail -40\nLAST SEEN   TYPE      REASON    OBJECT       MESSAGE\n8s          Warning   BackOff   pod/crashy   Back-off restarting failed container app in pod crashy_prod-demo(348c4591-3844-4c2e-9a8f-140d0111a975)\n"
+    },
+    {
+     "name": "kube deploy",
+     "ok": true,
+     "evidence": "127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl get deploy -n prod-demo -o wide\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES         SELECTOR\nweb    2/2     2            2           2m36s   nginx        nginx:alpine   app=web\n"
+    },
+    {
+     "name": "kube svc",
+     "ok": true,
+     "evidence": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl get svc -n prod-demo -o wide\nNo resources found in prod-demo namespace.\n"
+    },
+    {
+     "name": "kube pvc",
+     "ok": true,
+     "evidence": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl get pvc -n prod-demo\nNo resources found in prod-demo namespace.\n"
+    },
+    {
+     "name": "kube top",
+     "ok": true,
+     "evidence": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl top pods -n prod-demo --no-headers | sort -k3 -h -r | head -30\nerror: Metrics API not available\n"
+    },
+    {
+     "name": "kube contexts",
+     "ok": true,
+     "evidence": "connecting to LONDON (opsuser@127.0.0.1:2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl config get-contexts\nCURRENT   NAME          CLUSTER       AUTHINFO      NAMESPACE\n*         kind-dvsynq   kind-dvsynq   kind-dvsynq\n"
+    },
+    {
+     "name": "kube describe",
+     "ok": true,
+     "evidence": "by the pod\n  Normal   Started    25s (x5 over 2m11s)  kubelet            spec.containers{app}: Container started\n  Warning  BackOff    21s (x4 over 2m4s)   kubelet            spec.containers{app}: Back-off restarting failed container app in pod crashy_prod-demo(348c4591-3844-4c2e-9a8f-140d0111a975)\n"
+    },
+    {
+     "name": "kube logs",
+     "ok": true,
+     "evidence": ":2222) ...\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\n$ kubectl -n prod-demo logs crashy --all-containers --timestamps --tail=20\n2026-12-24T22:08:29.162475541Z starting shop-files\n2026-12-24T22:08:31.088159601Z ERROR: cannot connect to postgres-db:5432 (connection refused)\n"
+    },
+    {
+     "name": "monitor --max 1 --watch repeats until \u2318C, and ends cleanly",
+     "ok": true,
+     "evidence": "25m  load 7.89 on 4 CPU\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Pulse \u00b7 22:09:02 \u00b7 overall WARN\n  host                     state   lat ms  load/cpu   mem%  disk%    uptime  issues\n  LONDON                   warn       3.5    7.58/4   54.1     69       25m  load 7.58 on 4 CPU\nDVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Pulse \u00b7 22:0"
+    },
+    {
+     "name": "config --export --passphrase",
+     "ok": true,
+     "evidence": "exported 5 sessions, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys (encrypted) -> /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/all.json\n"
+    },
+    {
+     "name": "config --import with a wrong passphrase is explained",
+     "ok": true,
+     "evidence": "(2, 'dvsynq: import failed: wrong passphrase - nothing was imported\\n')"
+    },
+    {
+     "name": "config --import --skip-secrets",
+     "ok": true,
+     "evidence": "(0, 5, 'imported (merge): 5 sessions added, 0 updated, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings\\nprevious configuration saved to /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/other_pc/backups/dvsynq-config-20261224-220913-before-import.json\\n')"
+    },
+    {
+     "name": "config --import --replace does not double the sessions",
+     "ok": true,
+     "evidence": "(0, 5, 'lace): 5 sessions added, 0 updated, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys\\nprevious configuration saved to /Users/runner/work/DVSyncmac/DVSyncmac/e2e_out/dvsynq_sweep/fixtures/other_pc/backups/dvsynq-config-20261224-220914-before-import.json\\n')"
+    },
+    {
+     "name": "login --status without a sign-in is explained",
+     "ok": true,
+     "evidence": "dvsynq: no custom AI API None with browser sign-in (saved: none)\n"
+    }
+   ],
+   "shot": "S37_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq ask \"What is in the attached file?\" --attach attached.log --mode readonly",
+     "rc": 0,
+     "out": "attached attached.log (text)\nOK: What is in the attached file?\n\n[attachment a2cadcea5] attached.log (text, 45 byt\n  (0.1 s \u00b7 0 action(s))\n"
+    }
+   ],
+   "seconds": 49.2
+  },
+  {
+   "id": "S38",
+   "title": "DVSynq Transfer: WinSCP-style dual pane - Local (this PC) | Remote, wide view",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "Wide view docks Transfer full-width at the bottom",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Local pane lists this PC's folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Remote pane lists the host folder side by side",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "panes are side by side in wide view",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Places menu offers Home (and Desktop/Downloads/Documents where present)",
+     "ok": true,
+     "evidence": "['Places\u2026', 'Home', 'Desktop', 'Downloads', 'Documents']"
+    }
+   ],
+   "shot": "S38_DVSynq_Transfer__WinSCP_style_dual_pane___Local_.png",
+   "seconds": 1.2
+  },
+  {
+   "id": "S39",
+   "title": "DVSynq Transfer: drag a local folder onto Remote -> recursive upload",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dragging a local folder onto Remote uploads it recursively",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "byte-identical (400 KB binary)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "transfer queue shows files, folders, size and protocol",
+     "ok": true,
+     "evidence": "\u2b06\ndeploy-bundle \u2192 /System/Volumes/Data/home/opsuser/uploads\n\u2713 3 file(s), 2 folder(s) \u00b7 391KB \u00b7 0.12s \u00b7 SFTP"
+    }
+   ],
+   "shot": "S39_DVSynq_Transfer__drag_a_local_folder_onto_Remote.png",
+   "seconds": 0.7
+  },
+  {
+   "id": "S40",
+   "title": "DVSynq Transfer: drag a remote file/folder onto Local -> download (folder-row targets)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dragging a remote file onto Local downloads it into the open folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "dropping on a local folder row targets that folder (deploy-bundle/deploy-bundle)",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S40_DVSynq_Transfer__drag_a_remote_file_folder_onto_.png",
+   "seconds": 4.4
+  },
+  {
+   "id": "S41",
+   "title": "DVSynq Transfer: multi-select, Upload ->, overwrite confirm, F5",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "\u2318click selects several local items",
+     "ok": true,
+     "evidence": "3 items \u00b7 2 selected"
+    },
+    {
+     "name": "Upload -> copies the selection to the remote folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "re-upload asks before overwriting and overwrites after OK",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "F5 in the Remote pane downloads the selection",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S41_DVSynq_Transfer__multi_select__Upload_____overwr.png",
+   "seconds": 6.2
+  },
+  {
+   "id": "S42",
+   "title": "DVSynq Transfer: double-click navigation, New folder, drop from Finder, drag out to Finder",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "double-click opens a local folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Up goes to the parent folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "double-click opens a remote folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "double-click on a remote file downloads it",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "New local folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "files dropped from Finder onto Local are copied into that folder",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "remote files can be dragged out to Finder/desktop (DownloadURL)",
+     "ok": true,
+     "evidence": "application/octet-stream:README.txt:http://127.0.0.1:49920/api/sftp/t77b212f7/download?pat"
+    }
+   ],
+   "shot": "S42_DVSynq_Transfer__double_click_navigation__New_fo.png",
+   "seconds": 7.0
+  },
+  {
+   "id": "S43",
+   "title": "DVSynq Transfer: folder download by drag on the host without SFTP (SCP)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the folder command is visible in the terminal",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "no-SFTP host browses over SCP",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "whole remote folder downloaded over SCP (drag)",
+     "ok": true,
+     "evidence": "['install.log', 'old.log.gz', 'shop-files.log', 'svc-a.log', 'svc-b.log']"
+    }
+   ],
+   "shot": "S43_DVSynq_Transfer__folder_download_by_drag_on_the_.png",
+   "seconds": 3.4
+  },
+  {
+   "id": "S44",
+   "title": "DVSynq Transfer with DVSynq Brain (transfer_files)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "the transfer asked for approval first (DVSynq Agents, ask mode)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "DVSynq Brain downloaded the folder with transfer_files",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Brain's transfer is in the command history",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S44_DVSynq_Transfer_with_DVSynq_Brain__transfer_file.png",
+   "seconds": 0.4
+  },
+  {
+   "id": "S45",
+   "title": "Configuration export: everything to one file, passwords encrypted with a passphrase",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "one file saved to Downloads (native window safe - no browser download needed)",
+     "ok": true,
+     "evidence": "['DVSynq-config-20261224-220940.json']"
+    },
+    {
+     "name": "all sessions, folders, settings, snippets and layouts are in it",
+     "ok": true,
+     "evidence": "['DUBLIN-nosftp', 'DUBLIN-site', 'LONDON', 'LONDON-site', 'OSLO']"
+    },
+    {
+     "name": "passwords and the API key are encrypted, never in plain text",
+     "ok": true,
+     "evidence": "6"
+    },
+    {
+     "name": "dialog shows what was exported",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S45_Configuration_export__everything_to_one_file__pa.png",
+   "seconds": 1.1
+  },
+  {
+   "id": "S46",
+   "title": "Configuration import: preview, wrong passphrase refused, merge restores sessions + passwords + settings, backup first",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "OSLO deleted and theme changed (to be restored)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "a wrong passphrase is refused and nothing is imported",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "merge restored OSLO with its saved password",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "existing sessions updated, not duplicated",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "settings restored (theme back from dracula)",
+     "ok": true,
+     "evidence": "dvsynq"
+    },
+    {
+     "name": "the configuration before the import was backed up",
+     "ok": true,
+     "evidence": "['dvsynq-config-20261224-220942-before-import.json']"
+    },
+    {
+     "name": "Connect panel shows the restored session at once",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S46_Configuration_import__preview__wrong_passphrase_.png",
+   "seconds": 2.4
+  },
+  {
+   "id": "S47",
+   "title": "CLI: dvsynq config --export / --import (move to a new computer)",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "dvsynq config --export writes the same configuration",
+     "ok": true,
+     "evidence": "exported 5 sessions, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys (encrypted) -> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_2x71jopj/cli-export.json\n"
+    },
+    {
+     "name": "dvsynq config --import on a new computer (merge)",
+     "ok": true,
+     "evidence": "mported (merge): 5 sessions added, 0 updated, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys\nprevious configuration saved to /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_newpc_atdh5cnx/backups/dvsynq-config-20261224-220944-before-import.json\n"
+    },
+    {
+     "name": "the new computer has every session",
+     "ok": true,
+     "evidence": "            ssh    opsuser@127.0.0.1:2222\n\n  PROD/BRAVO/\n    OSLO                                     ssh    opsuser@127.0.0.1:2222\n\n  PROD/DELTA/\n    DUBLIN-nosftp                            ssh    opsuser@127.0.0.1:2224\n\n  SITES/ALPHA/\n    LONDON-site                              ssh    alpha@127.0.0.1:2222\n\n  SITES/DELTA/\n    DUBLIN-site                              ssh    delta@127.0.0.1:2222\n"
+    },
+    {
+     "name": "passwords decrypted on the new computer",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S47_cli.png",
+   "noshot": true,
+   "cli": [
+    {
+     "cmd": "dvsynq config --export /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_2x71jopj/cli-export.json",
+     "rc": 0,
+     "out": "exported 5 sessions, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys (encrypted) -> /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_2x71jopj/cli-export.json\n"
+    },
+    {
+     "cmd": "dvsynq config --import /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_home_2x71jopj/Downloads/DVSynq-config-20261224-220940.json",
+     "rc": 0,
+     "out": "imported (merge): 5 sessions added, 0 updated, 7 folders, 0 identities, 0 tunnels, 16 snippets, 0 macros, 1 layouts, settings, 6 passwords/keys\nprevious configuration saved to /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/dvs_newpc_atdh5cnx/backups/dvsynq-config-20261224-220944-before-import.json\n"
+    },
+    {
+     "cmd": "dvsynq sessions",
+     "rc": 0,
+     "out": "DVSynq AI 1.1.41 \u00b7 Think. Connect. Command. \u00b7 by Dheeraj Vishwakarma\nDVSynq Connect \u00b7 5 session(s)\n\n  PROD/ALPHA/\n    LONDON                                   ssh    opsuser@127.0.0.1:2222\n\n  PROD/BRAVO/\n    OSLO                                     ssh    opsuser@127.0.0.1:2222\n\n  PROD/DELTA/\n    DUBLIN-nosftp                            ssh    opsuser@127.0.0.1:2224\n\n  SITES/ALPHA/\n    LONDON-site                              ssh    alpha@127.0.0.1:2222\n\n  SITES/DELTA/\n    DUBLIN-site                              ssh    delta@127.0.0.1:2222\n"
+    }
+   ],
+   "seconds": 2.3
+  },
+  {
+   "id": "S48",
+   "title": "Minimal look (SuperPuTTY style): menu bar + quick connect + sessions; View -> Full toolbar",
+   "status": "PASS",
+   "checks": [
+    {
+     "name": "menu bar File / View / Tools / AI / Help shown",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "only the essentials: logo, menus, quick connect",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "hot-button toolbar hidden (View menu brings it back)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "File menu: New session, Import, Export, Vault, Settings",
+     "ok": true,
+     "evidence": "New session\u2026\n\u2318N\nQuick connect\n\u2318T\n\u2913 Import sessions / restore configuration\u2026\n\u21e7\u2318I\n\u2912 Export configuration (backup)\u2026\n\u21e7\u2318X\nCredential vault\u2026\nSession layouts\u2026\nSession logs\u2026\nOpen text file\u2026\n\u2318O\nSave tab output to file\n\u2318S\nExport output of terminals\u2026\nOpen data folder\nInstall the dvsynq command\u2026\nSettings\u2026\n\u2318,"
+    },
+    {
+     "name": "View menu: quick-access toolbar on/off, show any panel or bar",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Familiar menu bar: File Edit View Session Tools AI Window Help",
+     "ok": true,
+     "evidence": "['File', 'Edit', 'View', 'Session', 'Tools', 'AI', 'Window', 'Help']"
+    },
+    {
+     "name": "The Edit menu opens Edit (Copy, Paste, Find)",
+     "ok": true,
+     "evidence": "Copy\n\u2318C\nPaste\n\u2318V\nSelect all\n\u2318A\nFind in this tab\u2026\n\u2318F\nReplace in copy\u2026\n\u2325\u2318F\nFind next\n\u2318G\nFind previous\n\u21e7F3\nGo to line\u2026\n\u2318L\n\u2611 Option key is Meta (Esc+) in terminals\nFind in all tabs\u2026\n\u21e7\u2318H\nToggle bookmark\n\u2318F"
+    },
+    {
+     "name": "arrow keys move to the next menu (View)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "Window menu lists the open tabs",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "the \u25be Toolbar button expands the quick-access toolbar (menus stay)",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "\u2325\u2318T minimises it again",
+     "ok": true,
+     "evidence": ""
+    },
+    {
+     "name": "full toolbar restored",
+     "ok": true,
+     "evidence": ""
+    }
+   ],
+   "shot": "S48_Minimal_look__SuperPuTTY_style___menu_bar___quic.png",
+   "seconds": 4.1
+  }
+ ],
+ "page_errors": [],
+ "counts": {
+  "PASS": 48,
+  "FAIL": 0,
+  "SKIP": 0
+ },
+ "started": "2026-12-24 22:09:52",
+ "platform": "darwin",
+ "kube": "kind cluster",
+ "model_requests": 15,
+ "brand": {
+  "product": "DVSynq AI",
+  "short": "DVSynq",
+  "tagline": "Think. Connect. Command.",
+  "developer": "Dheeraj Vishwakarma",
+  "linkedin": "https://www.linkedin.com/in/dheeraj-vishwakarma-61350918",
+  "architecture": "macOS-native, local-first, AI-enabled",
+  "colours": {
+   "midnight_black": "#07090D",
+   "electric_cyan": "#00E5FF",
+   "neon_violet": "#A855F7"
+  },
+  "exe": "DVSynq.app",
+  "cli": "dvsynq",
+  "config": "dvsynq.yaml",
+  "database": "dvsynq.db",
+  "version": "1.1.41",
+  "modules": [
+   {
+    "key": "main",
+    "module": "Main application",
+    "name": "DVSynq",
+    "capability": "Intelligent terminal",
+    "where": "Tabs, split/grid views, MultiExec, themes"
+   },
+   {
+    "key": "brain",
+    "module": "AI assistant",
+    "name": "DVSynq Brain",
+    "capability": "Natural language to CLI",
+    "where": "Brain panel; # in the command bar; dvsynq ask"
+   },
+   {
+    "key": "connect",
+    "module": "SSH manager",
+    "name": "DVSynq Connect",
+    "capability": "Multi-session management",
+    "where": "Connect panel: sessions, folders, import, quick connect, tunnels"
+   },
+   {
+    "key": "transfer",
+    "module": "File manager",
+    "name": "DVSynq Transfer",
+    "capability": "SFTP and SCP",
+    "where": "Transfer panel (SFTP or SCP), remote editor; dvsynq sftp"
+   },
+   {
+    "key": "kube",
+    "module": "Kubernetes",
+    "name": "DVSynq Kube",
+    "capability": "Cluster management",
+    "where": "Kube panel: health sweep, pods, logs, events; dvsynq kube"
+   },
+   {
+    "key": "flow",
+    "module": "Automation",
+    "name": "DVSynq Flow",
+    "capability": "Workflow automation",
+    "where": "Flow panel: snippets, macros, Python scripts, button bar"
+   },
+   {
+    "key": "pulse",
+    "module": "Monitoring",
+    "name": "DVSynq Pulse",
+    "capability": "Infrastructure monitoring",
+    "where": "Pulse panel: load, memory, disk, latency, tunnels; dvsynq monitor"
+   },
+   {
+    "key": "insight",
+    "module": "Troubleshooting",
+    "name": "DVSynq Insight",
+    "capability": "AI root cause analysis",
+    "where": "Tunnel doctor, Analyze screen, log digest, trace ID"
+   },
+   {
+    "key": "vault",
+    "module": "Credential manager",
+    "name": "DVSynq Vault",
+    "capability": "Secure credential storage",
+    "where": "Credential vault (key in the macOS Keychain)"
+   },
+   {
+    "key": "memory",
+    "module": "Knowledge base",
+    "name": "DVSynq Memory",
+    "capability": "Local RAG and command history",
+    "where": "Memory panel: runbooks with citations + dvsynq.db history"
+   },
+   {
+    "key": "agents",
+    "module": "AI agents",
+    "name": "DVSynq Agents",
+    "capability": "Assisted operations",
+    "where": "Approval-gated agent runs with impact warnings, MOPs"
+   }
+  ]
+ }
+}
